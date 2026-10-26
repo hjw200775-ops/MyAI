@@ -1,306 +1,93 @@
 {
-  "schema_version": 8,
+  "schema_version": 13,
   "product": "MyAI",
-  "version": "1.7.2",
-  "edition": "Everyday Life Expression Revision",
-  "build_stage": "concrete daily-life planning and plain followups; model semantic limitations remain",
+  "version": "1.7.3",
+  "build_stage": "DEVELOPMENT_PRERELEASE_NOT_ACCEPTED",
   "root": "MyAI/",
-  "baseline": {
-    "archive": "MyAI_V1.7.2_ConversationVerified_Complete.zip",
-    "sha256": "ef026aaa17d6fac1032c39d64bc31dee10721fb38c7ed1e06762f0700daad9d8"
-  },
-  "features": [
-    "ordinary_chat",
-    "vision",
-    "model_switching",
-    "persistent_controls_and_topics",
-    "autonomous_state_and_thought_records",
-    "social_drive_curiosity_receptivity",
-    "event_timing_and_explicit_reminders",
-    "generated_first_meeting_and_casual_thoughts",
-    "night_frequency_reduction",
-    "unanswered_feedback",
-    "cross_conversation_event_delivery",
-    "transactional_idempotent_delivery",
-    "unknown_reconciliation",
-    "background_tray",
-    "separate_notification_policy",
-    "persistent_global_virtual_world",
-    "model_generated_multistep_activities",
-    "own_thoughts_and_questions",
-    "experience_formed_interests",
-    "world_events_as_proactive_topics",
-    "ordinary_reply_world_continuity",
-    "new_empty_chat_opener",
-    "settings_virtual_world_view",
-    "qualitative_speaking_state",
-    "bounded_relevant_memory_cards",
-    "grounded_committed_message_anchor",
-    "same_chat_actual_world_share_lookup",
-    "local_reply_continuation_guidance",
-    "task_and_topic_change_priority",
-    "natural_short_proactive_expression",
-    "explicit_timed_chat_requests",
-    "immediate_local_schedule_registration",
-    "due_public_expression_priority",
-    "cancelled_worker_slot_release",
-    "late_worker_identity_rejection",
-    "bounded_invited_message_retries",
-    "stage_specific_proactive_failure_feedback",
-    "ollama_schema_constrained_proactive_generation_and_review",
-    "relative_path_launcher",
-    "invited_expression_schema",
-    "due_callback_current_expression",
-    "legal_review_topic_enums",
-    "world_plan_and_review_schemas",
-    "night_recorded_share_opportunity",
-    "widget_timer_owner_safe_teardown",
-    "user_only_virtual_planning_clues",
-    "selected_event_only_share_prompt",
-    "all_assistant_reply_echo_detection",
-    "commit_time_expression_recheck",
-    "selected_new_progress_detail_check",
-    "bounded_novel_expression_regeneration",
-    "concrete_small_model_world_steps",
-    "multi_turn_committed_life_anchor",
-    "compact_contextual_followups",
-    "bounded_same_provider_followup_rewrite",
-    "ordinary_reply_and_question_echo_check",
-    "quality_advice_with_observable_defect_confirmation",
-    "action_only_expression_rejection",
-    "honest_followup_failure_without_persisted_stub",
-    "concrete_daily_virtual_life_steps",
-    "compact_fact_only_private_planning",
-    "plain_short_life_followups",
-    "bounded_unrequested_essay_regeneration",
-    "small_model_sampling_profile",
-    "short_clause_echo_detection",
-    "distributed_new_progress_details"
-  ],
-  "not_in_this_phase": [
-    "generated_artwork",
-    "TTS",
-    "Live2D",
-    "intentional_delayed_normal_reply"
+  "source_archive_sha256": "9fb0987ee7021a452906c334a0575e73d4b4621f2277a64dac649651ac5f30e0",
+  "original_manifest_sha256": "f16b86ebd3231115006b95613a443edf534f1254bfff7b148feb7c9cad7d17d7",
+  "original_manifest_mismatches": [
+    "context.py",
+    "core/dialogue_context.py",
+    "core/expression_quality.py",
+    "core/grounded_dialogue.py",
+    "core/life_reply_context.py",
+    "tests/dialogue_scope_test.py",
+    "tests/grounded_dialogue_test.py",
+    "tests/life_reply_context_test.py",
+    "tests/natural_dialogue_test.py"
   ],
   "verification": {
-    "python": "3.14.5",
-    "syntax_files": 110,
-    "offline_entries": [
-      "active_companion_test.py",
-      "autonomous_presence_test.py",
-      "background_lifecycle_test.py",
-      "companion_core_test.py",
-      "companion_test.py",
-      "conversation_continuity_test.py",
-      "deepseek_provider_test.py",
-      "desktop_visibility_test.py",
-      "dynamic_delivery_test.py",
-      "foundations_test.py",
-      "latency_regression_test.py",
-      "local_model_contract_test.py",
-      "natural_dialogue_test.py",
-      "novel_share_test.py",
-      "ollama_provider_test.py",
-      "phase1_review_test.py",
-      "presence_a_test.py",
-      "presence_b2_test.py",
-      "presence_b3_test.py",
-      "presence_b4_test.py",
-      "presence_b5_test.py",
-      "presence_b6_test.py",
-      "presence_b_closeout_test.py",
-      "presence_b_test.py",
-      "proactive_status_test.py",
-      "proactive_transaction_test.py",
-      "proactive_trigger_regression_test.py",
-      "release_packaging_test.py",
-      "settings_test.py",
-      "smoke_test.py",
-      "stability_test.py",
-      "startup_feedback_test.py",
-      "temporal_test.py",
-      "title_resilience_test.py",
-      "ui_foundation_test.py",
-      "virtual_world_test.py",
-      "vision_regression_test.py"
-    ],
-    "cases_current_entry_set": 717,
-    "failed_entries": 0,
-    "test_execution": {
-      "status": "PASS",
-      "entries": [
-        "active_companion_test.py",
-        "autonomous_presence_test.py",
-        "background_lifecycle_test.py",
-        "companion_core_test.py",
-        "companion_test.py",
-        "conversation_continuity_test.py",
-        "deepseek_provider_test.py",
-        "desktop_visibility_test.py",
-        "dynamic_delivery_test.py",
-        "foundations_test.py",
-        "latency_regression_test.py",
-        "local_model_contract_test.py",
-        "natural_dialogue_test.py",
-        "novel_share_test.py",
-        "ollama_provider_test.py",
-        "phase1_review_test.py",
-        "presence_a_test.py",
-        "presence_b2_test.py",
-        "presence_b3_test.py",
-        "presence_b4_test.py",
-        "presence_b5_test.py",
-        "presence_b6_test.py",
-        "presence_b_closeout_test.py",
-        "presence_b_test.py",
-        "proactive_status_test.py",
-        "proactive_transaction_test.py",
-        "proactive_trigger_regression_test.py",
-        "release_packaging_test.py",
-        "settings_test.py",
-        "smoke_test.py",
-        "stability_test.py",
-        "startup_feedback_test.py",
-        "temporal_test.py",
-        "title_resilience_test.py",
-        "ui_foundation_test.py",
-        "virtual_world_test.py",
-        "vision_regression_test.py"
-      ],
-      "cases": 717,
-      "failed_entries": 0,
-      "exit_code": 0,
-      "network_disabled": true,
-      "dotenv_disabled": true,
-      "synthetic_data_only": true,
-      "source_tree_python_hash": "777490967aca038af0a0a9756ab69a8e839559d69ddfd8e7180885cbafb9a82a",
-      "final_modified_entry_rechecks": {
-        "conversation_continuity": {
-          "cases": 40,
-          "status": "PASS"
-        },
-        "active_companion": {
-          "cases": 36,
-          "status": "PASS"
-        },
-        "autonomous_presence": {
-          "cases": 50,
-          "status": "PASS"
-        }
-      },
-      "full_suite_then_final_scoped_rechecks": true
+    "entry_count": 43,
+    "passed_entries": 40,
+    "failed_entries": {
+      "conversation_continuity_test.py": "FAIL",
+      "novel_share_test.py": "TIMEOUT_40S",
+      "virtual_world_test.py": "TIMEOUT_40S"
     },
-    "network_disabled_in_tests": true,
-    "dotenv_disabled_in_tests": true,
-    "synthetic_data_only": true,
-    "live_model_API_tested": true,
-    "live_model_provider": "ollama",
-    "live_model": "qwen3.5:2b",
-    "native_ui_programmatically_tested": true,
-    "native_desktop_manually_tested": false,
-    "installed_python_legacy_schema_check": "PASS",
-    "timezone": "Asia/Shanghai"
+    "results": {
+      "active_companion_test.py": "PASS",
+      "autonomous_presence_test.py": "PASS",
+      "background_lifecycle_test.py": "PASS",
+      "companion_core_test.py": "PASS",
+      "companion_test.py": "PASS",
+      "conversation_continuity_test.py": "FAIL",
+      "deepseek_provider_test.py": "PASS",
+      "desktop_visibility_test.py": "PASS",
+      "dialogue_scope_test.py": "PASS",
+      "dynamic_delivery_test.py": "PASS",
+      "event_novelty_test.py": "PASS",
+      "foundations_test.py": "PASS",
+      "grounded_dialogue_test.py": "PASS",
+      "latency_regression_test.py": "PASS",
+      "life_continuity_test.py": "PASS",
+      "life_reply_context_test.py": "PASS",
+      "local_model_contract_test.py": "PASS",
+      "natural_dialogue_test.py": "PASS",
+      "novel_share_test.py": "TIMEOUT_40S",
+      "ollama_provider_test.py": "PASS",
+      "phase1_review_test.py": "PASS",
+      "presence_a_test.py": "PASS",
+      "presence_b2_test.py": "PASS",
+      "presence_b3_test.py": "PASS",
+      "presence_b4_test.py": "PASS",
+      "presence_b5_test.py": "PASS",
+      "presence_b6_test.py": "PASS",
+      "presence_b_closeout_test.py": "PASS",
+      "presence_b_test.py": "PASS",
+      "proactive_status_test.py": "PASS",
+      "proactive_transaction_test.py": "PASS",
+      "proactive_trigger_regression_test.py": "PASS",
+      "release_packaging_test.py": "PASS",
+      "settings_test.py": "PASS",
+      "smoke_test.py": "PASS",
+      "stability_test.py": "PASS",
+      "startup_feedback_test.py": "PASS",
+      "temporal_test.py": "PASS",
+      "title_resilience_test.py": "PASS",
+      "ui_foundation_test.py": "PASS",
+      "unanchored_dialogue_test.py": "PASS",
+      "virtual_world_test.py": "TIMEOUT_40S",
+      "vision_regression_test.py": "PASS"
+    },
+    "real_model_called": false,
+    "private_database_opened": false,
+    "network_blocked": true,
+    "dotenv_disabled": true,
+    "timeout_limit_seconds": 40,
+    "note": "Combined checks: full-suite attempt before novel_share stalled, then bounded remaining entries; active_companion rerun passed with declared tzlocal dependency. Not a full-suite pass."
   },
-  "delivery_policy": {
-    "unified_60_minute_cooldown": false,
-    "normal_daily_eight_cap": false,
-    "burst_fuse_min_seconds": 120,
-    "burst_fuse_max_per_rolling_hour": 6,
-    "max_unanswered_outreach": 2,
-    "internal_tick_seconds": 30,
-    "first_notice_required": true,
-    "saved_explicit_settings_preserved": true
-  },
-  "privacy_exclusions": [
-    ".env",
-    "real API keys",
-    "user databases and chat history",
-    "logs",
+  "product_code_unchanged_from_uploaded_archive": true,
+  "excluded": [
+    "all sibling _live_evidence* directories",
+    "databases and sidecars",
+    "user settings/history/logs",
     "caches",
+    "virtual environments",
     ".git",
-    ".venv",
-    "work/evidence directories"
+    "work/"
   ],
-  "changes_from_baseline": [
-    {
-      "path": ".env.example",
-      "change": "modified"
-    },
-    {
-      "path": "UPDATE_V1.7.2.md",
-      "change": "modified"
-    },
-    {
-      "path": "UPDATE_V1.7.md",
-      "change": "modified"
-    },
-    {
-      "path": "ai.py",
-      "change": "modified"
-    },
-    {
-      "path": "character.py",
-      "change": "modified"
-    },
-    {
-      "path": "context.py",
-      "change": "modified"
-    },
-    {
-      "path": "core/autonomous_presence.py",
-      "change": "modified"
-    },
-    {
-      "path": "core/autonomous_runtime.py",
-      "change": "modified"
-    },
-    {
-      "path": "core/dialogue_context.py",
-      "change": "modified"
-    },
-    {
-      "path": "core/expression_quality.py",
-      "change": "modified"
-    },
-    {
-      "path": "core/proactive_generation.py",
-      "change": "modified"
-    },
-    {
-      "path": "core/proactive_status.py",
-      "change": "modified"
-    },
-    {
-      "path": "core/virtual_world.py",
-      "change": "modified"
-    },
-    {
-      "path": "llm/config.py",
-      "change": "modified"
-    },
-    {
-      "path": "llm/ollama.py",
-      "change": "modified"
-    },
-    {
-      "path": "tests/active_companion_test.py",
-      "change": "modified"
-    },
-    {
-      "path": "tests/conversation_continuity_test.py",
-      "change": "modified"
-    },
-    {
-      "path": "tests/novel_share_test.py",
-      "change": "modified"
-    },
-    {
-      "path": "tests/ollama_provider_test.py",
-      "change": "modified"
-    }
-  ],
-  "hash_scope": "All files under MyAI/ except MANIFEST.json. Sidecar SHA-256 covers whole ZIP including manifest.",
+  "hash_scope": "All shipped files except MANIFEST.json; external checksum covers complete ZIP.",
   "files": [
     {
       "path": ".env.example",
@@ -309,13 +96,18 @@
     },
     {
       "path": ".gitignore",
-      "size": 369,
-      "sha256": "34e33c490f1f90aee8938d9d41dc812dd0c688503e0033e048f672789231b0e8"
+      "size": 535,
+      "sha256": "648a93e9375f32bef518bf4409df0e3a92dfb5c5aa6ead0cae66898ea67292f4"
     },
     {
       "path": "CHANGELOG.md",
-      "size": 13976,
-      "sha256": "c2def48ec17a56b6963535c59248d756f6aef049e24817d5550f0a65f83f6ecb"
+      "size": 15085,
+      "sha256": "61ff1309d63cf1fd2d570f7a76226702d5c2520724ea4d0f09511d30777a36f4"
+    },
+    {
+      "path": "CURSOR_HANDOFF.md",
+      "size": 12778,
+      "sha256": "840569772a589d18c5bf405a6b6a4d27b7295845f9379a5b512e67a3c131e91c"
     },
     {
       "path": "DIALOGUE_ACCEPTANCE_V1.7.2.md",
@@ -329,13 +121,18 @@
     },
     {
       "path": "QUICKSTART_V1.7.md",
-      "size": 4327,
-      "sha256": "d88b3013e780ee0a2bf8f77da26e7b6ac917106e06e97e06cff6ec53e600ac75"
+      "size": 4594,
+      "sha256": "b9819583f12845d369a514302ab42539bd8405ac6ab2a59b7606b3d3e6ac7fb2"
     },
     {
       "path": "README.md",
-      "size": 7865,
-      "sha256": "95bdf8bb6a430412803dbddfd34ca96aadf86a715c737db37063e29c6eb46bc3"
+      "size": 8358,
+      "sha256": "9257f9746b0774e87788b8f7c230e2ae6ff8ed5229b0b53f14ade7149a1aa525"
+    },
+    {
+      "path": "RELEASE_NOTES_v1.7.3.md",
+      "size": 3634,
+      "sha256": "35ab2ccd199531d9a68a151e45cb2c7a0f0a5cc9bd4580f62f7ce6d7045c1852"
     },
     {
       "path": "UPDATE_V1.7.1.md",
@@ -348,9 +145,29 @@
       "sha256": "8e1bd1d3e6b040dd885f9699979d6e627189f36cd809c4802a721f7bc988066f"
     },
     {
+      "path": "UPDATE_V1.7.3.md",
+      "size": 6582,
+      "sha256": "a14c93d6ff5d878742c5de03e63887873f0d418192803689861f9c56809cb182"
+    },
+    {
+      "path": "UPDATE_V1.7.3_DialogueRepair.md",
+      "size": 5151,
+      "sha256": "2ba40425f60001837e3c867586220bf58e79483f9d867409e1f6461b1b10005e"
+    },
+    {
+      "path": "UPDATE_V1.7.3_GroundedDialogue.md",
+      "size": 4934,
+      "sha256": "3e8f7d130455bb3a0ba2a6fc1d54a4dc211365f75dfc49824c832a9816f49fe4"
+    },
+    {
+      "path": "UPDATE_V1.7.3_HANDOFF.md",
+      "size": 1897,
+      "sha256": "8b3699ebf33cd7c4f9d26faec6330a111202588c039769e2e378dbf8f695dad2"
+    },
+    {
       "path": "UPDATE_V1.7.md",
-      "size": 10270,
-      "sha256": "4b76943a1f06471d4c1063d27939aaea61ddcaab73a1d2951b9036680c172cc5"
+      "size": 10505,
+      "sha256": "fc477710b364817bbf8befe6c099e79623942c92a57d248d3c14248acc3cfd08"
     },
     {
       "path": "affect_state.py",
@@ -359,13 +176,13 @@
     },
     {
       "path": "ai.py",
-      "size": 35607,
-      "sha256": "14804496e437eea415e571129403ffd485385c25985972840f8c038825785ecf"
+      "size": 51080,
+      "sha256": "3ab95eea3e68b55667838649464ff64aa22005b106186d27c644db829ffa552b"
     },
     {
       "path": "app_version.py",
-      "size": 215,
-      "sha256": "0ed802c5741cb35279465b7745eb7942dc651d6b6b238389c884886f48bff4c3"
+      "size": 224,
+      "sha256": "1e3c6c0807024446dae044729092d23bde9b179bd43eae95ee8640e9a2590805"
     },
     {
       "path": "assets/character/xiaoyou_avatar.png",
@@ -374,8 +191,8 @@
     },
     {
       "path": "character.py",
-      "size": 4037,
-      "sha256": "fa4221bac8accae5b1fb388d96f57220ea2ebdbcd607b379d6634c2d7715283e"
+      "size": 4186,
+      "sha256": "49ccbd2046eb4e29cabb553cc753b164208e6cd2b9f711d041829ce52d36f817"
     },
     {
       "path": "companion_events.py",
@@ -389,8 +206,8 @@
     },
     {
       "path": "context.py",
-      "size": 11995,
-      "sha256": "0cc076eede62b4bce51baada06783a1b07e66565ed27e81b9d88a7605aeab61b"
+      "size": 13540,
+      "sha256": "f332470d37226ddce04f2a74d3d635bf0c65f4b0edba5e1f762a4bee04ebab2e"
     },
     {
       "path": "core/__init__.py",
@@ -404,13 +221,18 @@
     },
     {
       "path": "core/autonomous_presence.py",
-      "size": 30070,
-      "sha256": "db0aa19090da2b40472861554581f30095f9b7433802da1c1a46232cb6556f43"
+      "size": 30548,
+      "sha256": "c65f73ca657dec2f1a4effad2e4d5c3ca608dfcf25bef02cbcbac86146c2390b"
     },
     {
       "path": "core/autonomous_runtime.py",
-      "size": 30879,
-      "sha256": "c86d5e6cb9a6b1dc40956398e9e7a452e88661a78c8e48c6171f73d9603e908e"
+      "size": 32406,
+      "sha256": "ccc5c5baf2048736f67e0cd707e66c97b69c530a54ac8b610fdd1e79d753c4bf"
+    },
+    {
+      "path": "core/autonomy_waiting.py",
+      "size": 4447,
+      "sha256": "310ce667ce4dbb168ed1139703548bc2aad9a59eb7c3d5a3ee1b1dcc7c140ca6"
     },
     {
       "path": "core/companion_runtime.py",
@@ -429,8 +251,13 @@
     },
     {
       "path": "core/dialogue_context.py",
-      "size": 18179,
-      "sha256": "d9ae56ff1088a05a1881b36738038450fe061434e79bed0d199acdb5825a0cf4"
+      "size": 24280,
+      "sha256": "6a1637a5ba0b6541769a1f6458fd1d08090dec5724ab3cd52816aac612ef2007"
+    },
+    {
+      "path": "core/event_novelty.py",
+      "size": 3091,
+      "sha256": "6c27b8c5e17839065434da5cad39515afce0da02f114e1f01c04aea02bf6ae1d"
     },
     {
       "path": "core/events.py",
@@ -439,13 +266,38 @@
     },
     {
       "path": "core/expression_quality.py",
-      "size": 5938,
-      "sha256": "1f6a0196d1e02fd0fab609555aeb3262e215a2555610bafd60fcb2f13f04c3c0"
+      "size": 14422,
+      "sha256": "47e35451cdc7b8e5e71156390a96275e304d98244fa2f088a9040446ac2c1504"
     },
     {
       "path": "core/fullscreen.py",
       "size": 2089,
       "sha256": "a37020fef5c8de384c07038e989cafedbd86d6b02c7dd63b291e7fdef5356bb0"
+    },
+    {
+      "path": "core/grounded_dialogue.py",
+      "size": 66673,
+      "sha256": "f77d30a968ccdd49d35401cbf4c9c1a38e9d95f7181894dc3d5563a9155384f9"
+    },
+    {
+      "path": "core/grounded_wording.py",
+      "size": 5724,
+      "sha256": "7cfb3e7b829796a17e86f4c524610dcb92dd7ea94569efd8b9ed82d4fcdbd7bc"
+    },
+    {
+      "path": "core/life_continuity.py",
+      "size": 11369,
+      "sha256": "7a98f0e21d3a9547ab17c3315e64a00f98d79d8a93400482bd865260c939d072"
+    },
+    {
+      "path": "core/life_projection.py",
+      "size": 6221,
+      "sha256": "26c73a7d3f328fea803349b15a3970a38caeb8520acea31bda5bcd2f40f7f57c"
+    },
+    {
+      "path": "core/life_reply_context.py",
+      "size": 22025,
+      "sha256": "77857ae237cb2481178c7b0272ac99695cbc0d41cb599ec71cfc57d14e05a55a"
     },
     {
       "path": "core/presence.py",
@@ -469,13 +321,13 @@
     },
     {
       "path": "core/proactive_generation.py",
-      "size": 3478,
-      "sha256": "4e750cd440f7ecb03ecf38fab30c1a5524e0f587701580871fde1b370597afc7"
+      "size": 3973,
+      "sha256": "a4fec65c9dc5e859d0c0654427b78bb4aee19cde5dd5fd313b0aedf2cc3d3aa4"
     },
     {
       "path": "core/proactive_policy.py",
-      "size": 5369,
-      "sha256": "d967a35b886f28e963be1cab0dbc37bca51d2eacbc2355524c5e5a642757e515"
+      "size": 6136,
+      "sha256": "342c22bc77ac4cf2cfea585d6867d3320ca6c229db669eab4dbd43a85e936971"
     },
     {
       "path": "core/proactive_status.py",
@@ -503,9 +355,14 @@
       "sha256": "468dad160fd4b61e9f222ba31a568635dda3ae0e810d315f7846e41b42dc11bc"
     },
     {
+      "path": "core/unanchored_dialogue.py",
+      "size": 2298,
+      "sha256": "851d28b64f63c629d08932429d086a6e10220265e5e32b1aed69d9613463f4b6"
+    },
+    {
       "path": "core/virtual_world.py",
-      "size": 23864,
-      "sha256": "97689f8b862d410ad088e652ff174a7588997331cdc53c82665bbf445fed28e2"
+      "size": 31551,
+      "sha256": "996e669c92a5b422050ded566adb4ab426e72a3af27593645194c9be66137dec"
     },
     {
       "path": "core/windows_tray.py",
@@ -518,9 +375,19 @@
       "sha256": "70d09e32b68347989bdcc031e48e32c4563372ec2b1cdfed99be44c5b85312d7"
     },
     {
+      "path": "docs/DEVELOPMENT_WORKFLOW.md",
+      "size": 8763,
+      "sha256": "a9cee0e8cd6917aca5dcd415176b436f66252ad1478e08ad74f84eb89f5147e6"
+    },
+    {
       "path": "docs/MYAI_ARCHITECTURE_VISION.md",
       "size": 12849,
       "sha256": "d20fd13fd150b2891c0cfc538897e9223ad9e1b2b7b65fef0c4700d4efe65b95"
+    },
+    {
+      "path": "docs/RELEASE_VALIDATION_v1.7.3.md",
+      "size": 1223,
+      "sha256": "8ca7e5703aeaccbd1793a4d1ba94b0e847665c6710c7bd8ba53a074c0e65f473"
     },
     {
       "path": "docs/STABLE_MERGE_REPORT.md",
@@ -634,8 +501,8 @@
     },
     {
       "path": "llm/ollama.py",
-      "size": 7023,
-      "sha256": "45624ca22983731c5df21e682303cc9fcc9b41d3aad878f252b25ac8837535ad"
+      "size": 7311,
+      "sha256": "c46618bdd9b819b6ca1d037d8da6613c8d5486ad7c3c221f4db646a420790f46"
     },
     {
       "path": "llm/openai_vision.py",
@@ -689,8 +556,8 @@
     },
     {
       "path": "tests/autonomous_presence_test.py",
-      "size": 24348,
-      "sha256": "0903bc21b50ac446322a141c1f84faa2eaf9e5dbf4279b7ab616795fa30c21b0"
+      "size": 25028,
+      "sha256": "d729866e9294b638aefb61aac29e6dbeacd09bf065ebc25d5ce77e0e0df43305"
     },
     {
       "path": "tests/background_lifecycle_test.py",
@@ -709,8 +576,8 @@
     },
     {
       "path": "tests/conversation_continuity_test.py",
-      "size": 14910,
-      "sha256": "fb1c9ae5cd1c3a2697768951ba674760665223720a84ccf0adc70d97c100c543"
+      "size": 16433,
+      "sha256": "d804f9d77394e9136936b5117cdea85e01bb6561e7b9c37c4505e63983753155"
     },
     {
       "path": "tests/deepseek_provider_test.py",
@@ -723,9 +590,19 @@
       "sha256": "c47a4f5248f88d1a5735fe5e5e4f5d0780a4c250cfc981ffd8fbdab397425fe0"
     },
     {
+      "path": "tests/dialogue_scope_test.py",
+      "size": 21724,
+      "sha256": "d9ba1094964208de1f0cd10f4ee64827459394e63eb5ef7ad0581f93007ab489"
+    },
+    {
       "path": "tests/dynamic_delivery_test.py",
       "size": 4097,
       "sha256": "5f765ce0b64c72e08e0294f9393318faba2b70588192fd1d57e58767664d6a7d"
+    },
+    {
+      "path": "tests/event_novelty_test.py",
+      "size": 1782,
+      "sha256": "38f9bbb62f423f3ed0638231464f58f767e62ba8ab5597d0074e274f655bc86b"
     },
     {
       "path": "tests/foundations_test.py",
@@ -733,29 +610,44 @@
       "sha256": "e5b8b6be921f6bf51beb281e2f3201ee59d2a003f93e8c3c440b068b5c24f1af"
     },
     {
+      "path": "tests/grounded_dialogue_test.py",
+      "size": 65615,
+      "sha256": "0680b0f3805d1b56d651a6774ff36a444a51bb12317be8e148a2470711c1fb24"
+    },
+    {
       "path": "tests/latency_regression_test.py",
       "size": 3499,
       "sha256": "2e20fa1eb686c52a9d8c35d4a434ace85ed69bab43da320b932c4f51daa5d716"
     },
     {
+      "path": "tests/life_continuity_test.py",
+      "size": 30766,
+      "sha256": "0fe9448b4d93fd6e017f4c43aad396f39048bb5c6f32f2f52a18c0d896915fdc"
+    },
+    {
+      "path": "tests/life_reply_context_test.py",
+      "size": 17897,
+      "sha256": "90222e8a3442d3eabed280c721ad33316722ce3962fbf9ceaeb76eae6700008c"
+    },
+    {
       "path": "tests/local_model_contract_test.py",
-      "size": 5284,
-      "sha256": "60615b02635cfabf3d94cd9338e294b8c7c7d3b652291a16a848b9387eac0e54"
+      "size": 5503,
+      "sha256": "921a870a394c137dd92b8b94f4d5a97039a70f6adf00e3cbcc39bcc7382fb4c1"
     },
     {
       "path": "tests/natural_dialogue_test.py",
-      "size": 16240,
-      "sha256": "504c6bb9b8bffa4e1ee2701fb12ede693de58b88a95c91f51a75b97d8c3992e2"
+      "size": 16868,
+      "sha256": "9145d71aa1cc1644c67502779525207821a232b6ed627dca4f15b007c55ea5d4"
     },
     {
       "path": "tests/novel_share_test.py",
-      "size": 12375,
-      "sha256": "6c950baf12ad103fe330b42f71cc871d22f2863b137ab065459f82c7fc14c126"
+      "size": 12368,
+      "sha256": "32243964b2f13611c42a9a596797851fedf90370b75407751c010834cdb798b1"
     },
     {
       "path": "tests/ollama_provider_test.py",
-      "size": 11039,
-      "sha256": "9c4135d20b6081faa41e19fff26a269e7a1b347f3ca1de28d61774c81824ad67"
+      "size": 11771,
+      "sha256": "4aebb8d9939513709f4ca759510c628898d2042560ac5b21bab10229dcd3d143"
     },
     {
       "path": "tests/phase1_review_test.py",
@@ -814,8 +706,8 @@
     },
     {
       "path": "tests/proactive_trigger_regression_test.py",
-      "size": 12204,
-      "sha256": "38d19ae9aa4afd8f3399682cd5a966f96a2ed6f56e5d5ae176e4a63584deebe6"
+      "size": 12180,
+      "sha256": "35b932de69c99327ee028d67c3ce28e4f7dc89edd80848aca5e9a00591a4bedf"
     },
     {
       "path": "tests/release_packaging_test.py",
@@ -868,9 +760,14 @@
       "sha256": "f03798e72b5ced1453a283880e922dea59431dc0902340043e39a2dabf58e86c"
     },
     {
+      "path": "tests/unanchored_dialogue_test.py",
+      "size": 3404,
+      "sha256": "f2f60d49c82e48bb14a3721c8d68162ab58726292f984a5b18ebb14a78731f8e"
+    },
+    {
       "path": "tests/virtual_world_test.py",
-      "size": 20881,
-      "sha256": "e6fc33afea6de5e3ce312f8600a462cc406aa5548fb8e25bd8251c54f91036c5"
+      "size": 21440,
+      "sha256": "f353a1e9bc04b06701c411051985c458e10019e20e2312aee40778949146cfcd"
     },
     {
       "path": "tests/vision_regression_test.py",
@@ -992,377 +889,5 @@
       "size": 652,
       "sha256": "6ae9272326f248730c160e1ec3807ba8a85a5bcadb5223ffafd57389c798edbc"
     }
-  ],
-  "startup_fix": {
-    "confirmed_cause": "tzlocal and tzdata absent from installed virtualenv",
-    "changes": [
-      "persistent classified startup errors",
-      "retry on enable or review",
-      "clear-boundaries feedback",
-      "settings save feedback and switch resync"
-    ],
-    "installed_environment_dependencies": {
-      "tzlocal": "5.4.4",
-      "tzdata": "2026.5"
-    },
-    "actual_environment_synthetic_startup_passed": true,
-    "actual_environment_zone": "Asia/Shanghai"
-  },
-  "window_policy": {
-    "navigation_page_required": false,
-    "background_permissions_preserved": true,
-    "ordinary_waiting_keeps_enabled_label": true,
-    "explicit_controls_and_ledger_faults_still_pause": true
-  },
-  "world_policy": {
-    "global_across_conversations": true,
-    "fictional_role_simulation": true,
-    "fixed_rotating_topics_removed": true,
-    "elapsed_time_does_not_complete_steps": true,
-    "real_tool_execution": false,
-    "plan_min_interval_seconds": 900,
-    "plan_max_interval_seconds": 10800,
-    "plan_retry_backoff_seconds": 900,
-    "pending_plan_expiry_seconds": 300,
-    "normal_dialogue_priority_seconds": 120,
-    "private_life_may_continue_while_away": true,
-    "public_delivery_while_away": false,
-    "empty_chat_opening_delay_seconds": 8,
-    "empty_chat_opener_is_user_invited": true,
-    "opener_preserves_real_unanswered_history": true,
-    "event_share_mark_atomic_with_delivery": true,
-    "source_delete_cascades": true
-  },
-  "migration": {
-    "new_tables": [],
-    "added_columns": [],
-    "v172_schema_unchanged": true,
-    "legacy_data_preserved": true,
-    "new_dependencies": []
-  },
-  "dialogue_policy": {
-    "raw_state_kept_for_ui_and_policies": true,
-    "reply_model_gets_qualitative_state": true,
-    "ordinary_history_limit": 30,
-    "memory_card_limit": 8,
-    "world_event_note_limit": 2,
-    "anchor_from_committed_same_chat_messages": true,
-    "actual_share_link_via_original_ledger": true,
-    "topic_notes_rebuilt_after_edit_delete_or_switch": true,
-    "context_assembly_and_turn_classification_API_calls": 0,
-    "normal_reply_truncation_or_rewriting": false,
-    "proactive_text_max_characters": 240,
-    "proactive_guidance_sentences": "1-3",
-    "planner_and_validator_structured_evidence_preserved": true,
-    "explicit_controls_and_persistent_boundaries_preserved": true,
-    "bare_ambiguous_topic_switch_keeps_original_conservative_behavior": true
-  },
-  "synthetic_context_comparison": {
-    "before_system_characters": 5067,
-    "after_system_characters": 1794,
-    "same_synthetic_life_records": true,
-    "model_API_calls": 0,
-    "not_a_general_token_or_cost_guarantee": true
-  },
-  "manual_dialogue_acceptance": {
-    "document": "DIALOGUE_ACCEPTANCE_V1.7.2.md",
-    "status": "PENDING",
-    "real_model_called_during_development": false,
-    "offline_context_tests_do_not_grade_humanlike_dialogue": true
-  },
-  "proactive_trigger_policy": {
-    "new_empty_chat_evaluation_seconds": 8,
-    "scheduled_callback_registration": "local on saved user message",
-    "invited_error_retry_seconds": [
-      30,
-      120
-    ],
-    "invited_max_attempts": 3,
-    "ordinary_silent_retry_seconds": 900,
-    "invited_generator_must_supply_body": true,
-    "due_callback_prompt_rebuilt_without_trailing_old_promise": true,
-    "normal_gap_base_minutes": [
-      5,
-      15
-    ],
-    "normal_recent_input_grace_seconds": 300,
-    "one_unanswered_minimum_minutes": 30,
-    "unsolicited_unanswered_cap": 2,
-    "user_invited_callbacks_exempt_from_casual_unanswered_pause": true,
-    "public_worker_slot_timeout_seconds": 120,
-    "private_worker_slot_timeout_seconds": 90,
-    "operating_system_threads_force_terminated": false,
-    "provider_socket_timeouts_preserved_or_bounded": true,
-    "reliable_delivery_source_unchanged": true,
-    "global_min_send_interval_seconds": 120,
-    "rolling_hour_send_fuse": 6,
-    "night_fresh_recorded_world_share_drive_threshold": 0.6,
-    "night_ordinary_drive_threshold": 0.85,
-    "night_fresh_recorded_world_share_score_surcharge": 0.05,
-    "world_plan_and_review_native_schemas": true,
-    "time_precision_or_ten_minute_delivery_guarantee": false,
-    "raw_model_errors_or_user_chat_in_failure_status": false,
-    "ollama_native_json_schema": true,
-    "independent_review_mandatory": true,
-    "preview_off_notice_and_background_permissions_required": true
-  },
-  "live_acceptance": {
-    "status": "PASS_WITH_MODEL_LIMITATIONS",
-    "provider": "ollama",
-    "model": "qwen3.5:2b",
-    "loopback_only": true,
-    "cloud_model_used": false,
-    "user_database_opened": false,
-    "synthetic_data_only": true,
-    "continuous_rounds": 3,
-    "continuous_ordinary_replies": 6,
-    "continuous_model_calls": 35,
-    "continuous_clock_and_presence_controlled": true,
-    "continuous_natural_timing_claim": false,
-    "model_profile": {
-      "temperature": 0.65,
-      "presence_penalty": 0,
-      "num_ctx": 4096,
-      "think": false
-    },
-    "scenarios": [
-      {
-        "scenario": "continuous_daily_life",
-        "status": "PASS_WITH_MODEL_LIMITATIONS",
-        "shares": 3,
-        "ordinary_replies": 6,
-        "production_transaction": true,
-        "controlled_clock": true
-      },
-      {
-        "scenario": "daily_native_final_source",
-        "status": "PASS",
-        "real_wall_clock": true,
-        "real_windows_sensor": true,
-        "time_acceleration": false,
-        "ui_bubble_verified": true,
-        "seconds_after_input": 370.69,
-        "message_kind": "virtual_world_share",
-        "manual_notification_acceptance": false
-      },
-      {
-        "scenario": "empty_chat_opening",
-        "status": "PASS",
-        "real_wall_clock": true,
-        "real_windows_sensor": true,
-        "time_acceleration": false,
-        "ui_bubble_verified": true,
-        "seconds_after_input": 9.24,
-        "message_kind": "EMPTY_CHAT_OPENING",
-        "manual_notification_acceptance": false
-      },
-      {
-        "scenario": "two_minute_callback",
-        "status": "PASS",
-        "real_wall_clock": true,
-        "real_windows_sensor": true,
-        "time_acceleration": false,
-        "ui_bubble_verified": true,
-        "seconds_after_input": 189.84,
-        "message_kind": "reminder",
-        "manual_notification_acceptance": false
-      },
-      {
-        "scenario": "native_followups_on_preserved_synthetic_receipt",
-        "status": "PASS",
-        "ordinary_replies": 2,
-        "ui_bubbles_verified": true,
-        "original_synthetic_message_and_timestamps_preserved": true,
-        "manual_desktop_notification_acceptance": false
-      }
-    ],
-    "earlier_mixed_revision_runs": [
-      {
-        "run": 1,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 2,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 3,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 4,
-        "status": "ERROR",
-        "delivered_shares": 1
-      },
-      {
-        "run": 5,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 6,
-        "status": "ERROR",
-        "delivered_shares": 2
-      },
-      {
-        "run": 7,
-        "status": "ERROR",
-        "delivered_shares": 2
-      },
-      {
-        "run": 8,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 9,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 10,
-        "status": "ERROR",
-        "delivered_shares": 3
-      },
-      {
-        "run": 11,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 12,
-        "status": "ERROR",
-        "delivered_shares": 3
-      },
-      {
-        "run": 13,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 14,
-        "status": "ERROR",
-        "delivered_shares": 1
-      },
-      {
-        "run": 15,
-        "status": "ERROR",
-        "delivered_shares": 3
-      },
-      {
-        "run": 16,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 17,
-        "status": "ERROR",
-        "delivered_shares": 3
-      },
-      {
-        "run": 18,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 19,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      },
-      {
-        "run": 20,
-        "status": "REVIEW_REQUIRED",
-        "delivered_shares": 3
-      }
-    ],
-    "additional_callback_regression": {
-      "earlier_delivery_passed_but_wording_failed": true,
-      "observed_issue": "把预约主动联系说成用户催回复",
-      "pressure_wording_guard_added": true,
-      "final_real_time_recheck": "PASS"
-    },
-    "content_review": {
-      "concrete_subjects": [
-        "收笔",
-        "挪笔筒",
-        "桌面分区",
-        "擦桌边灰尘"
-      ],
-      "final_sample_contains_grand_philosophical_essay": false,
-      "final_sample_restarts_introduction": false,
-      "final_sample_exact_or_dominant_clause_echo": false,
-      "limitations": [
-        "仍偶有牵强措辞或未记录小细节",
-        "同一小模型的语义审核仍可能误判",
-        "不是长期自然度或人工桌面通知验收"
-      ]
-    }
-  },
-  "novel_expression_policy": {
-    "current_chat_assistant_limit": 24,
-    "global_proactive_limit": 24,
-    "private_plan_uses_assistant_replies": false,
-    "public_share_uses_old_assistant_replies": false,
-    "selected_progress_new_detail_min_normalized_characters": 4,
-    "grounding_is_conservative_detail_check_not_full_semantic_proof": true,
-    "quality_retry_delays_seconds": [
-      30,
-      120
-    ],
-    "max_candidate_attempts": 3,
-    "exhausted_quality_attempts_can_reconsider_world_after_seconds": 60,
-    "never_replay_or_rewrite_rejected_body": true,
-    "independent_review_mandatory": true,
-    "private_plan_share_false_preserved": true,
-    "selected_share_requires_body_without_second_silence_choice": true,
-    "failed_expression_does_not_consume_event_or_quota": true,
-    "reliable_delivery_source_unchanged": true,
-    "distributed_detail_alternative": true
-  },
-  "followup_policy": {
-    "max_fresh_rewrites": 1,
-    "same_captured_provider": true,
-    "recent_assistant_comparison_limit": 24,
-    "selected_recent_turn_limit": 6,
-    "selected_history_character_budget": 1600,
-    "long_previous_reply_excerpt_preserved": true,
-    "persistent_history_edited_by_context_selection": false,
-    "quality_review_for_reason_next_step_and_disagreement": true,
-    "quality_review_is_not_delivery_or_boundary_authority": true,
-    "second_draft_rejected_for_quality_advice_only_with_observable_defect": false,
-    "persistent_boundary_review_still_mandatory": true,
-    "broad_semantic_or_humanlike_guarantee": false,
-    "small_model_life_recent_turns": 2,
-    "everyday_style_review_all_casual_life_followups": true,
-    "explicit_poetic_second_draft_can_be_rejected": true,
-    "non_style_quality_advice_requires_observable_defect": true,
-    "off_topic_advice_requires_refusal_or_missing_anchor_terms": true,
-    "semantic_or_humanlike_guarantee": false
-  },
-  "everyday_expression_policy": {
-    "private_planning_facts_exclude_bookkeeping": true,
-    "personal_user_events_are_not_private_life_clues": true,
-    "model_chosen_activities_and_private_thoughts_preserved": true,
-    "no_preset_story_or_fallback_reply": true,
-    "small_model_life_reply_recent_turns": 2,
-    "full_chat_history_preserved": true,
-    "ordinary_max_fresh_rewrites": 1,
-    "proactive_max_candidate_attempts": 3,
-    "requested_poetry_or_deep_discussion_preserved": true,
-    "qwen35_2b_defaults": {
-      "temperature": 0.65,
-      "presence_penalty": 0
-    },
-    "other_models_keep_sampling_defaults": true,
-    "environment_overrides_supported": true,
-    "progress_floor": "one new four-character detail OR two distinct nonoverlapping new two-character details; generic setting excluded",
-    "unrecorded_people_in_share_rejected": true,
-    "not_a_full_semantic_grounding_proof": true,
-    "weak_model_quality_reviewer_can_misclassify": true,
-    "reliable_delivery_source_unchanged": true,
-    "independent_boundary_review_mandatory": true
-  }
+  ]
 }

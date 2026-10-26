@@ -33,11 +33,20 @@ def acceptable(text, recent=()):
             '我看到你', '我看见你', '检测到你', '你的屏幕', '你正在玩',
             '为什么不回复', '为什么不理', '你不理我', '必须回复', '你很孤独',
             '催我回消息', '催我回复', '催我说话', '你催我', '你催着我',
+            '怎么还没来', '怎么还没回', '我都已经等', '我已经等了', '等你两分钟',
             '连接服务时发生错误', '处理消息失败', '无法连接 Ollama')):
         return False
     clean = normalized(text)
     return bool(clean) and all(SequenceMatcher(None, clean, normalized(old)).ratio() < .85
                                for old in recent)
+
+
+def invitation_issue(text,kind):
+    # A scheduled outbound greeting must not turn the user into the visitor.
+    # Advisory generation failure only: the normal bounded fresh retry applies.
+    if kind=='reminder' and re.search(r'(?:才|又|突然|终于|现在).{0,8}来找我|等(?:了|着)?你|你(?:怎么|咋).{0,6}(?:来|回)',text):
+        return 'invalid_output'
+    return ''
 
 
 def generate(provider, messages, cancelled, *, required=False):

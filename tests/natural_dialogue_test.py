@@ -187,6 +187,22 @@ class ContextIntegrationTests(unittest.TestCase):
         self.assertIn('接住当前的新话题',prompt)
         self.assertNotIn('疏密不均',prompt)
 
+    def test_ordinary_continuation_keeps_the_shared_life_source(self):
+        self.plan()
+        self.advance(6*3600)
+        self.start()
+        self.finish()
+        self.user('那就先这样，我在这边陪你待一会儿。')
+        prompt=self.prompt()
+        self.assertIn('疏密不均',prompt)
+        self.assertIn('已经跟用户分享过',prompt)
+    def test_a_new_question_does_not_borrow_the_shared_life_source(self):
+        self.plan()
+        self.advance(6*3600)
+        self.start()
+        self.finish()
+        self.user('你会下棋吗？')
+        self.assertNotIn('疏密不均',self.prompt())
     def test_actual_shared_event_is_the_reply_anchor(self):
         self.plan()
         self.advance(6*3600)

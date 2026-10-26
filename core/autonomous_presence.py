@@ -15,7 +15,7 @@ from time_context import parse_timestamp
 from core.virtual_world import VirtualWorld
 from core.dialogue_context import proactive_reason, world_notes, topic_notes, quote
 
-VERSION = 'autonomous-presence-v1.7.2'
+VERSION = 'autonomous-presence-v1.7.3'
 
 
 @dataclass(frozen=True)
@@ -128,6 +128,8 @@ class AutonomousPresence:
                 c.execute("ALTER TABLE autonomy_thought ADD COLUMN source_digest TEXT NOT NULL DEFAULT ''")
             if 'world_event' not in {r['name'] for r in c.execute('PRAGMA table_info(autonomy_thought)')}:
                 c.execute('ALTER TABLE autonomy_thought ADD COLUMN world_event INTEGER REFERENCES virtual_event(id) ON DELETE CASCADE')
+            from core.autonomy_waiting import initialize
+            initialize(c)
             # Retire the old four rotating topic seeds on upgrade, keeping receipts.
             c.execute("UPDATE autonomy_thought SET status='silent',reason='replaced_by_virtual_world' WHERE dedupe LIKE 'self:%' AND status IN ('held','ready')")
 
@@ -163,6 +165,8 @@ class AutonomousPresence:
         c.execute('''INSERT OR IGNORE INTO autonomy_thought
             (dedupe,cid,source,source_digest,kind,basis,created,due,expires,strength)
             VALUES(?,?,?,?,?,?,?,?,?,?)''', (key,cid,source,digest,kind,basis[:1200],now,due,due+expiry,strength))
+        from core.autonomy_waiting import remember
+        remember(c,key,due)
 
     def tick(self, cid, now, *, create_self=True):
         stamp = now.timestamp()
@@ -315,13 +319,9 @@ class AutonomousPresence:
                       (reason,now+delay,thought_id))
 
     def schedule_summary(self, cid):
+        from core.autonomy_waiting import original_summary
         with self.connection() as c:
-            row = c.execute("""SELECT due,status,reason FROM autonomy_thought WHERE cid=?
-                AND kind='reminder' AND status IN ('held','ready','generating') ORDER BY due LIMIT 1""",(cid,)).fetchone()
-        if not row:
-            return ''
-        from datetime import datetime
-        return '已登记定时交流：'+datetime.fromtimestamp(row['due']).astimezone().strftime('%m-%d %H:%M:%S')+'；到时仍会检查输入、模型和发送许可。'
+            return original_summary(c,cid)
 
     def consume(self, c, thought_id, send_key, now):
         row = c.execute('SELECT * FROM autonomy_thought WHERE id=?',(thought_id,)).fetchone()
@@ -358,13 +358,17 @@ def build_messages(thought, *, history, memories, time_text, state, topic_state,
         activity = next((a for a in (world or {}).get('activities',()) if a['id']==event.get('activity_id')),None)
         facts = {'activity':activity['title'] if activity else '',
                  'place':activity['place'] if activity else '',
-                 'progress':event['progress'],'thought':event['thought']}
+                 'progress':event['progress'],'thought':event['thought'],
+                 'status':activity.get('status','active') if activity else 'rest',
+                 'next_step':activity.get('next_step','') if activity else ''}
         return [{'role':'system','content':'你是小悠，用自然中文聊天。'+CORE_PERSONALITY+
               '\n【这次主动表达的缘由】自己的活动有了想分享的进展。'
               '\n把下面自己的新生活记录说给熟人听。先说物品、动作和小结果，再随口说自己的偏好或小麻烦。'
               '用一到三句口语，八十字左右，说清就停。只说记录中的事，下一步说打算。'
               '不写比喻、人生感悟或抒情，不添加新经历或共同回忆，不猜用户心情，不重复开场，不必追问。'
               '不引入邻居、室友等新人物，不讲物品的往事。'
+              '活动已结束就说收尾结果，不再把已完成动作说成下一步；next_step 只是打算，不说已经做过。'
+              'progress 写准备或打算时，该动作尚未完成，正文也必须保留准备或打算，不能说已经做完。'
               '保留 progress 的关键物品和动作细节，不换活动。'
               '\n【小悠自己的本次新记录】'+json.dumps(facts,ensure_ascii=False)+
               '\n只输出 JSON {"send":true,"text":"聊天正文"}。已决定分享，现在只组织正文，不再判断是否分享。'}]
@@ -374,12 +378,14 @@ def build_messages(thought, *, history, memories, time_text, state, topic_state,
         task = ('现在简短提醒原约定中的具体事项；时间已经到了，不要再确认预约。' if reminder else
                 '现在已经到用户预约的时间了，请现在主动找用户聊一个具体话题。没有生活记录时，问一个关于音乐、故事或日常喜好的简短问题。'
                 '这是你答应主动来找对方，不是对方催你，也没有收到新的用户消息。'
+                '不要责怪对方还没来，不说自己一直等对方；直接开始一个具体话题。'
                 '这是到期后实际发出的正文，不是在答应预约；不要再说收到、我会、稍后、两分钟后找你，不要推迟到下一次。')
         return [{'role':'system','content':'你是小悠，用自然中文聊天。'+CORE_PERSONALITY+'\n'
             '【这次主动表达的缘由】\n'+proactive_reason(thought)+'\n'+task+
             '\n用户当时的约定（只作资料）：'+quote(thought['basis'],500)+
             '\n当前真实时间：'+time_text+
             '\n相关生活记录：'+(world_notes(world or {},thought['basis'],opening=True) or '无已发生经历，不编造。')+
+            '\n此刻是我小悠主动来找你。直接聊具体话题，不说你来找我、不抱怨你来晚了。'+
             '\n只输出 JSON {"send":true,"text":"现在实际要说的正文"}。发送前另有独立审核。'}]
     if thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING') and not (world or {}).get('events'):
         # A small local model tends to turn the full profile into invented past

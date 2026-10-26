@@ -48,14 +48,14 @@ class Contracts(unittest.TestCase):
   self.assertIn('提醒原约定中的具体事项',out[0]['content'])
  def test_world_review_native_schema_prevents_extra_output_field(self):
   calls=[]
-  plan=dict(action='start',activity_id=None,title='写一段旋律',topic='旋律',place='虚拟书桌',purpose='想试试节奏变化',progress='记下一小段节奏',thought='节奏留白也许更有趣',question='',interest=None,next_minutes=30,share=True)
+  plan=dict(action='start',activity_id=None,title='写一段旋律',topic='旋律',place='虚拟书桌',purpose='想试试节奏变化',progress='记下一小段节奏',thought='节奏留白也许更有趣',question='',interest=None,next_minutes=30,share=True,step_taken='记下一小段节奏',outcome='progressed',next_step='把节奏收进笔记',done_when='小段旋律记录完成')
   def chat(*a,**kw):
    calls.append(kw);return json.dumps(plan if len(calls)==1 else {'decision':'ALLOW'},ensure_ascii=False)
   provider=SimpleNamespace(config=SimpleNamespace(provider='ollama'),chat=chat)
   task=WorldTask(1,None,'',0,0,provider,0,provider.config,0,(),0,threading.Event(),{'state':{'revision':0},'activities':[],'events':[],'interests':[]})
   from datetime import datetime,timezone
   result=generate_plan(task,[],datetime.now(timezone.utc));self.assertFalse(result.error)
-  self.assertEqual(set(calls[0]['response_format']['properties']),set(plan))
+  self.assertEqual(set(calls[0]['response_format']['properties']),set(plan)-{'outcome'})
   self.assertEqual(set(calls[1]['response_format']['properties']),{'decision'})
   self.assertFalse(calls[1]['response_format']['additionalProperties'])
 

@@ -122,7 +122,7 @@ class WorldTests(unittest.TestCase):
 
     def test_model_can_complete_an_activity(self):
         self.plan(share=False)
-        self.model.transform = lambda p:{**p,'action':'complete','progress':'把虚拟旋律草稿收进了笔记'}
+        self.model.transform = lambda p:{**p,'action':'complete','progress':p['step_taken']+'，旋律草稿完成并收进笔记','next_step':'','outcome':'finished'}
         self.advance(1801)
         self.runtime.evaluate()
         self.finish()
@@ -326,7 +326,7 @@ class WorldTests(unittest.TestCase):
     def test_model_can_rest_without_inventing_an_activity(self):
         self.model.transform = lambda p:{**p,'action':'rest','activity_id':None,'title':'','topic':'',
             'place':'','purpose':'','progress':'在虚拟房间安静地待了一会','thought':'想先把刚才的念头放一放',
-            'question':'','interest':None,'share':False}
+            'question':'','interest':None,'share':False,'step_taken':'','outcome':'resting'}
         self.plan(share=False)
         snapshot = self.runtime.world.snapshot()
         self.assertEqual(snapshot['activities'],[])

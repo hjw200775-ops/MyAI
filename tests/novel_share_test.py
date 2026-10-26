@@ -88,7 +88,7 @@ class PureQuality(unittest.TestCase):
   snapshot={'state':{},'activities':[],'events':[],'interests':[]}
   messages=plan_messages(snapshot,[{'role':'user','content':'我喜欢节奏变化'},{'role':'assistant','content':OLD}],(),datetime.now(timezone.utc))
   self.assertNotIn(OLD,json.dumps(messages,ensure_ascii=False));self.assertIn('我喜欢节奏变化',messages[0]['content'])
-  self.assertEqual(plan_fields(snapshot)['action']['enum'],['start','rest'])
+  self.assertEqual(plan_fields(snapshot)['action']['enum'],['start'])
 
 class Pipeline(unittest.TestCase):
  setUp=w.WorldTests.setUp

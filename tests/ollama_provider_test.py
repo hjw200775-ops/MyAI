@@ -54,6 +54,16 @@ class OllamaProviderTests(unittest.TestCase):
                 config = LLMConfig.from_env()
                 self.assertEqual((config.temperature,config.presence_penalty),(0.,.8))
 
+    def test_request_review_sampling_does_not_mutate_the_selected_provider(self):
+        from dataclasses import replace
+        provider=OllamaProvider(replace(self.config,temperature=.65))
+        with patch('llm.ollama.urlopen',return_value=FakeResponse({'message':{'content':'ok'}})) as transport:
+            provider.chat([{'role':'user','content':'synthetic'}],temperature=0)
+            self.assertEqual(json.loads(transport.call_args.args[0].data)['options']['temperature'],0)
+            self.assertEqual(provider.config.temperature,.65)
+            provider.chat([{'role':'user','content':'synthetic'}])
+            self.assertEqual(json.loads(transport.call_args.args[0].data)['options']['temperature'],.65)
+
     def test_sampling_invalid_values_keep_profile_defaults(self):
         with patch.dict(os.environ, {'TEXT_PROVIDER':'ollama','OLLAMA_MODEL':'qwen3.5:2b',
                                     'OLLAMA_TEMPERATURE':'nan','OLLAMA_PRESENCE_PENALTY':'99'}):

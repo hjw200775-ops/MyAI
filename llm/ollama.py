@@ -83,7 +83,8 @@ class OllamaProvider(LLMProvider):
 
     def chat(self, messages: Sequence[Message], *,
              response_format: Mapping[str, Any] | None = None,
-             timeout: float | None = None) -> str:
+             timeout: float | None = None,
+             temperature: float | None = None) -> str:
         if any(isinstance(message.get("content"), list) for message in messages):
             raise VisionNotSupportedError(
                 "Ollama 在 MyAI V1.5 中只处理纯文字；图片仍由 DeepSeek Vision 处理。"
@@ -103,6 +104,10 @@ class OllamaProvider(LLMProvider):
             value = getattr(self.config, name, None)
             if value is not None:
                 payload['options'][name] = value
+        if temperature is not None:
+            if type(temperature) not in (int,float) or not 0<=temperature<=2:
+                raise ValueError('Invalid request temperature')
+            payload['options']['temperature']=temperature
         output_format = self._format(response_format)
         if output_format is not None:
             payload["format"] = output_format

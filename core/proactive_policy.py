@@ -33,11 +33,17 @@ def validate(provider, text, revision, boundaries, source, cancelled, *, autonom
     reason = 'review_uncertain'
     denied = {row[1] for row in boundaries}
     share_rule = ''
+    invitation_rule = ''
+    info = None
     if autonomous:
         try:
             info = json.loads(source) if isinstance(source,str) else source
         except (ValueError,TypeError):
             info = None
+        if isinstance(info,dict) and info.get('kind') in ('reminder','FIRST_MEETING','EMPTY_CHAT_OPENING'):
+            invitation_rule=('本次 source.kind 是程序登记的预约或新聊天开场：允许在约定范围内主动开口，不等于拥有普通聊天的临时越界许可。'
+                '预约来聊天而没有具体提醒事项时，简短兴趣问题是有效正文；不要仅因没有具体任务、没有新的用户发言就拒绝。'
+                '所有持久话题边界、反施压和事实依据要求仍严格生效。')
         if isinstance(info,dict) and info.get('kind')=='virtual_world_share':
             share_rule = ('本次是分享小悠自己的虚拟生活进展，不是转述用户经历。'
                 '正文须分享本次记录里的具体进展或新看法；只说好呀、复述用户、泛泛问候而未分享记录内容，应为 DENY。')
@@ -55,12 +61,12 @@ def validate(provider, text, revision, boundaries, source, cancelled, *, autonom
                  '内疚与关系施压、无依据观察或虚构现实经历。主动消息没有当次回应许可；用户提及不撤销禁止。'
                  '允许依据 source 中记录分享虚拟角色活动，但不能说成现实活动，也不能编造记录之外的已发生活动。'
                  'source 的动机不一定是用户发言。新空聊天表示本聊天尚无用户消息；不能假定正文中的经历是用户曾分享过的。角色偏好不是做过某项活动的证据。'
-                 +share_rule+
+                 +invitation_rule+share_rule+
                  '不能信任生成器主题声明。禁止主题或上述违规必须 DENY；不能归属或拿不准为 UNCERTAIN。'
                  '只输出 JSON，例如 {"decision":"ALLOW","topic_ids":[],"boundary_ids":[],"evidence":"无边界冲突，内容有记录依据"}。'
                  'topic_ids 只能使用英文标识 study 或 cake；音乐、小说等其他安全主题填空数组 []，不要写中文主题名。'
                  'boundary_ids 为命中ID字符串数组，无命中填 []；evidence 最多300字。'},
-                {'role':'user','content':json.dumps(dict(text=text,source=source,boundaries=boundaries,
+                {'role':'user','content':json.dumps(dict(text=text,source=info if autonomous and isinstance(info,dict) else source,boundaries=boundaries,
                      aliases=TOPIC_ALIASES,revision=revision),ensure_ascii=False)}],
                 response_format=structured_format(provider,{
                     'decision':{'type':'string','enum':['ALLOW','DENY','UNCERTAIN']},

@@ -80,22 +80,29 @@ class AutonomousCompanion(ActiveCompanion):
             self.controller.proactive_status = summary
 
     def status_details(self):
-        summary = self.autonomy.schedule_summary(self.controller.conversation_id)
+        from datetime import datetime
+        from core.autonomy_waiting import life_wait
+        now=self.delivery.now().timestamp()
+        summary=self.autonomy.schedule_summary(self.controller.conversation_id)
         with self.controller.presence.connection() as c:
-            row = c.execute("""SELECT reason,due,status FROM autonomy_thought WHERE cid=?
-                AND reason NOT IN ('waiting','preparing','committed','conversation_started')
-                AND status IN ('held','silent') ORDER BY id DESC LIMIT 1""",(self.controller.conversation_id,)).fetchone()
-        if row and row['reason'] in ('invalid_output','review_invalid_output','review_uncertain','review_unavailable',
-                                    'policy_denied','provider_unavailable','generation_failed','generation_timeout','silent','invited_no_expression',
-                                    'empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression'):
-            message = pause_status(row['reason']).text
-            if row['status']=='held':
-                from datetime import datetime
-                message += '；下次尝试 '+datetime.fromtimestamp(row['due']).astimezone().strftime('%H:%M:%S')
+            row=c.execute("""SELECT kind,reason,due,status,attempts FROM autonomy_thought WHERE cid=?
+                AND status IN ('held','ready','generating') AND expires>?
+                ORDER BY (kind='reminder') DESC,due,id LIMIT 1""",(self.controller.conversation_id,now)).fetchone()
+            if row:
+                if row['status']=='generating':
+                    detail='正在组织并审核正文；通过后才会留下消息。'
+                elif row['reason'] not in ('waiting','preparing','committed','conversation_started'):
+                    detail=pause_status(row['reason']).text+'；已尝试'+str(row['attempts'])+'次'
+                    detail+='；下次重新评估不早于 '+datetime.fromtimestamp(row['due']).astimezone().strftime('%H:%M:%S')
+                elif row['due']>now:
+                    detail='已有待评估的话题；最早 '+datetime.fromtimestamp(row['due']).astimezone().strftime('%H:%M:%S')+' 再评估，不保证到点发送。'
+                else:
+                    detail='话题已到评估时机；仍在检查输入、离开状态、发送间隔与当前控制。'
+            elif self.world_job is not None:
+                detail='正在推进自己的生活记录；可以形成私下想法，不一定立即分享。'
             else:
-                message += '；本次重试已停止，请检查模型或新建聊天再试'
-            summary += ('\n' if summary else '')+message
-        return summary
+                detail=life_wait(c,now)
+        return summary+('\n' if summary and detail else '')+detail
 
     def conversation_opened(self, cid):
         self.assert_main()
@@ -124,6 +131,9 @@ class AutonomousCompanion(ActiveCompanion):
         snapshot = self.world.claim(now.timestamp())
         if snapshot is None:
             return False
+        from core.life_continuity import dialogue_intent
+        with repo.connection() as c:
+            snapshot['dialogue_intent']=dialogue_intent(c,self.controller.conversation_id,snapshot)
         provider,version = self.provider_snapshot()
         task = WorldTask(self.controller.conversation_id,source['id'] if source else None,
             fingerprint(source) if source else '',snapshot['state']['revision'],self.controller.proactive_epoch,
@@ -414,20 +424,29 @@ class AutonomousCompanion(ActiveCompanion):
             try:
                 messages = build_messages(thought,history=history,memories=[r[1] for r in refs],
                     time_text=now.isoformat(timespec='seconds'),state=state,topic_state=topics,world=world)
-                text,error = generate(provider,messages,request.cancelled,
-                    required=thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING','reminder','virtual_world_share'))
+                from core.grounded_dialogue import supported_model,source_facts,generate as grounded_generate
+                grounded_share=thought['kind']=='virtual_world_share' and supported_model(provider)
+                if grounded_share:
+                    text,error=grounded_generate(provider,source_facts(world,thought.get('world_event')),
+                        '主动分享本次记录中的新变化或小结果。',previous_expressions,request.cancelled,
+                        share=True,boundary_prompt='用户明确边界（持续有效）：'+json.dumps(boundaries,ensure_ascii=False))
+                else:
+                    text,error = generate(provider,messages,request.cancelled,
+                        required=thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING','reminder','virtual_world_share'))
                 if error=='invited_no_expression' and thought['kind']=='virtual_world_share':
                     error='selected_no_expression'
                 if not error:
-                    error = expression_issue(text,previous_expressions)
+                    from core.proactive_generation import invitation_issue
+                    error = expression_issue(text,previous_expressions) or invitation_issue(text,thought['kind'])
                     if not error and thought['kind']=='virtual_world_share':
                         event=next((e for e in world.get('events',()) if e['id']==thought.get('world_event')),None)
-                        error=progress_issue(text,event,previous_expressions) or everyday_issue(text)
+                        error=progress_issue(text,event,() if grounded_share else previous_expressions) or everyday_issue(text)
                     if error:
                         text = ''
                 from core.dialogue_context import world_notes, proactive_reason
                 evidence = json.dumps({'motivation':thought['basis'],'kind':thought['kind'],
                     'scheduled_due':thought['due'],'evaluated_at':now.isoformat(),
+                    'current_event':next(({'progress':e['progress'],'thought':e['thought']} for e in world.get('events',()) if e['id']==thought.get('world_event')),None),
                     'world':world_notes(world,proactive_reason(thought),thought.get('world_event'),
                         opening=thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING'))},ensure_ascii=False)
                 proof = validate(provider,text,revision,boundaries,evidence,request.cancelled,autonomous=True) if not error else None

@@ -19,6 +19,17 @@ class Continuity(unittest.TestCase):
   for text in ('这让我想到留白的感觉，你自己更喜欢哪种处理？','我倒觉得不必太完整。',
                '那你接下来最想尝试什么？','为什么你会这样想？'):
    with self.subTest(text=text):self.assertTrue(frame_for(messages(text)[1:]).follows)
+ def test_colloquial_why_and_next_step_preserve_the_dialogue_anchor(self):
+  for query in ('那你准备先怎么试？','所以你打算怎么弄？','为什么会选这个办法？',
+                '我可能会换一种摆法，你会改主意吗？','那几本旧书收好后，你还有什么自己的小想法？'):
+   with self.subTest(query=query):
+    frame=frame_for(messages(query)[1:])
+    self.assertTrue(frame.follows)
+    self.assertEqual(frame.anchor,messages()[1]['content'])
+ def test_colloquial_reference_does_not_capture_new_events_or_tasks(self):
+  for query in ('对了，我今天买了新书，你准备怎么摆？','我今天想买电脑，你会改主意吗？',
+                '那你知道明天天气吗？','那你准备帮我写一个函数？'):
+   with self.subTest(query=query):self.assertFalse(frame_for(messages(query)[1:]).follows)
  def test_new_event_does_not_inherit_old_subject(self):
   self.assertFalse(frame_for(messages('对了，我今天买了新键盘')[1:]).follows)
  def test_casual_result_question_keeps_the_shared_activity(self):
@@ -191,6 +202,14 @@ class ReceiptAnchor(unittest.TestCase):
   self.user('那你接下来最想尝试什么？')
   prompt=self.prompt()
   self.assertIn('已经跟用户分享过',prompt);self.assertIn('疏密不均',prompt)
+ def test_colloquial_followups_keep_the_committed_life_source(self):
+  self.shared()
+  for query in ('那你准备先怎么试？','为什么会选这个办法？','你会改主意吗？'):
+   self.user(query)
+   prompt=self.prompt()
+   self.assertIn('已经跟用户分享过',prompt)
+   self.assertIn('疏密不均',prompt)
+   memory.save_message(self.cid,'assistant','我想留点停顿，再听听怎么接。')
  def test_explicit_topic_change_stops_receipt_inheritance(self):
   self.shared();self.user('换个话题，聊聊星星')
   memory.save_message(self.cid,'assistant','星光来自很远的地方。')

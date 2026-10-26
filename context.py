@@ -18,6 +18,21 @@ class ContextOptions:
     vision_context: str | None = None
 
 
+def _life_turn_breaks(frame):
+    """Ordinary short continuations stay on the delivered life thread.
+
+    Questions that were not classified as follow-ups, personal news, topic
+    changes and tasks leave that thread.
+    """
+    if frame.mode in ('continue','answer','disagree','ack'):
+        return False
+    if frame.mode != 'chat':
+        return True
+    personal=any(cue in frame.query for cue in ('今天我','昨天我','我今天','我昨天','我刚','刚才我','我买','我去','对了','顺便','说起来'))
+    questioning=any(cue in frame.query for cue in ('？','?','吗','什么','怎么','谁','哪里'))
+    return personal or questioning or len(frame.query)>40
+
+
 class ContextBuilder:
     """集中构建模型上下文；不负责调用模型或写数据库。"""
 
@@ -104,9 +119,10 @@ class ContextBuilder:
         import json
         from character import CORE_PERSONALITY,PREFERENCES
         sections=['你是陪伴型AI小悠，用自然中文聊天，直接用我和你说话。',CORE_PERSONALITY,
-            '接着当前话题，先直接回答问点，再说一项具体理由或打算。日常两句、八十字左右就够。'
+            '接着当前话题，先直接回答问点。日常两句、八十字左右就够，不要求每句另找一个新理由。'
             '说物品怎么摆、哪里好用、哪里麻烦。小事就是小事，不写散文、诗意比喻或人生道理；用户明确想深聊再展开。'
             '做过的事以生活记录为准，别新增过去经历；新动作说打算。别猜对方心情、用意或经历。'
+            '已有下一步打算时，先接着这一步说具体做法或理由；问后来怎样时，没有新进展就承认还没推进，不续编已完成的剧情。'
             '不重开场、不复述上句、不重复同一道问题、不写括号动作，不把对方叫用户，不声称录音或观察了对方。',
             mood_note(get_emotion()),build_relationship_prompt(),
             '【相关用户记忆】\n'+memory_notes(load_memories(),frame.query_context),
@@ -129,7 +145,14 @@ class ContextBuilder:
             from core.virtual_world import VirtualWorld
             snapshot = VirtualWorld.read(c)
             anchor_event = None
-            if frame.follows and frame.anchor_id is not None:
+            # A delivered life share stays with ordinary continuations. Explicit
+            # topic changes and tasks still leave it. A new question that the
+            # frame did not classify as a follow-up does not borrow it.
+            personal=any(cue in frame.query for cue in ('今天我','昨天我','我今天','我昨天','我刚','刚才我','我买','我去','对了','顺便','说起来'))
+            questioning=any(cue in frame.query for cue in ('？','?','吗','什么','怎么','谁','哪里'))
+            ordinary=(frame.mode=='chat' and frame.anchor_id is not None and len(frame.query)<=40
+                      and not personal and not questioning)
+            if (frame.follows or ordinary) and frame.anchor_id is not None:
                 # Link to the actual committed share in this conversation, never
                 # to an unsent plan, notification click or another chat's reply.
                 event = c.execute('''SELECT e.*,s.message_id AS shared_message_id FROM virtual_event e
@@ -143,7 +166,7 @@ class ContextBuilder:
                         'SELECT * FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 14',(conversation_id,))][::-1]
                     if not any(r.get('id')==event['shared_message_id'] for r in thread):
                         event=None
-                    elif any(frame_for(thread[:i+1]).mode not in ('continue','answer','disagree','ack')
+                    elif any(_life_turn_breaks(frame_for(thread[:i+1]))
                              for i,r in enumerate(thread) if r.get('role')=='user' and r['id']>event['shared_message_id']):
                         event=None
                 if event and VirtualWorld.source_valid(c,event['source'],event['origin_cid'],event['source_digest']):

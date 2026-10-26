@@ -31,7 +31,7 @@ class TriggerTests(unittest.TestCase):
             row=c.execute("SELECT kind,due FROM autonomy_thought WHERE kind='reminder'").fetchone()
             self.assertIsNotNone(row)
             self.assertEqual(row['due'],self.wall.timestamp()+120)
-        self.assertIn('已登记定时交流',self.controller.proactive_status)
+        self.assertIn('原约定',self.controller.proactive_status)
         self.jobs.jobs.clear()  # discard the synthetic ordinary worker, no model call
         self.controller.request_in_progress=False
         self.advance(121);self.start();self.finish();self.assertEqual(self.sent(),1)
@@ -59,7 +59,7 @@ class TriggerTests(unittest.TestCase):
         self.user('两分钟之后主动找我')
         self.controller.request_in_progress=True
         self.runtime.user_message_saved()
-        self.assertIn('已登记定时交流',self.controller.proactive_status)
+        self.assertIn('原约定',self.controller.proactive_status)
         self.advance(121);self.runtime.evaluate()
         self.assertIsNone(self.runtime.inflight)
         self.controller.request_in_progress=False
