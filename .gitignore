@@ -16,6 +16,8 @@ venv/
 *.db
 *.sqlite
 *.sqlite3
+*.proactive.lock
+*.app.lock
 memory.db
 
 # IDE
@@ -25,10 +27,6 @@ memory.db
 # Logs
 logs/
 *.log
-
-# Caches
-cache/
-.cache/
 
 # Build
 build/

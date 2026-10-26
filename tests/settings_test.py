@@ -50,7 +50,8 @@ class SettingsTests(unittest.TestCase):
 
     def test_corrupt_or_incomplete_json_falls_back_safely(self):
         self.path.write_text("{ broken", encoding="utf-8")
-        self.assertEqual(self.service.load(), self.service.defaults())
+        self.assertFalse(self.service.load().proactive_enabled)
+        self.assertIsNotNone(self.service.load_error)
         self.path.write_text(json.dumps({"text_provider": "unknown"}), encoding="utf-8")
         loaded = self.service.load()
         self.assertEqual(loaded.text_provider, "ollama")
@@ -64,7 +65,7 @@ class SettingsTests(unittest.TestCase):
         self.assertNotIn(secret, output)
         self.assertNotIn("api_key", output.lower())
         self.assertEqual(set(json.loads(output)), {
-            "text_provider", "ollama_model", "ollama_base_url"
+            "text_provider", "ollama_model", "ollama_base_url", "proactive_enabled", "proactive_notice_seen", "presence_enabled", "presence_shadow_mode", "background_enabled", "background_proactive_enabled", "notifications_enabled"
         })
 
     def test_provider_hot_switch_and_ollama_updates_leave_vision_unchanged(self):

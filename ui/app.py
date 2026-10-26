@@ -11,21 +11,45 @@ from .ui_prefs import get_ui_prefs_service
 
 
 def create_app() -> MainWindow:
-    prefs_service = get_ui_prefs_service()
-    prefs = prefs_service.load()
-    ctk.set_appearance_mode(prefs.appearance or DEFAULT_APPEARANCE)
-    ctk.set_default_color_theme("blue")
-    ensure_avatar_exists()
-    controller = ChatController()
-    app = MainWindow(controller, prefs_service, prefs)
-    from core.companion_runtime import attach_companion
-    attach_companion(app, controller)
+    from core.proactive_delivery import SingleInstance
+    from memory import DB_PATH
+    owner = SingleInstance(str(DB_PATH.resolve()) + '.app.lock')
+    if not owner.acquire():
+        raise RuntimeError('MyAI 已在运行；请使用已有窗口。')
+    try:
+        prefs_service = get_ui_prefs_service()
+        prefs = prefs_service.load()
+        ctk.set_appearance_mode(prefs.appearance or DEFAULT_APPEARANCE)
+        ctk.set_default_color_theme("blue")
+        ensure_avatar_exists()
+        controller = ChatController()
+        app = MainWindow(controller, prefs_service, prefs)
+    except BaseException:
+        owner.close()
+        raise
+    app._instance_owner = owner
+    app.bind('<Destroy>', lambda event: owner.close() if event.widget is app else None, add='+')
+    try:
+        from core.companion_runtime import attach_companion
+        attach_companion(app, controller)
+        from core.desktop_lifecycle import DesktopLifecycle
+        app.desktop = DesktopLifecycle(app,controller)
+        app.protocol('WM_DELETE_WINDOW',app.desktop.request_close)
+    except BaseException:
+        try:
+            app.destroy()
+        finally:
+            owner.close()
+        raise
     return app
 
 
 def run() -> None:
     app = create_app()
-    app.mainloop()
+    try:
+        app.mainloop()
+    finally:
+        app.destroy()
 
 
 __all__ = ["create_app", "run"]

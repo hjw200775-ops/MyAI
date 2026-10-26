@@ -107,10 +107,10 @@ class UIPrefsTests(unittest.TestCase):
     def test_system_mode_is_accepted(self):
         self.assertEqual(self.service.save(UIPrefs(appearance="system")).appearance, "system")
 
-    def test_settings_module_is_untouched(self):
+    def test_settings_preserves_provider_fields_and_adds_control(self):
         import settings
         self.assertEqual(set(settings.UserSettings.__dataclass_fields__),
-                         {"text_provider", "ollama_model", "ollama_base_url"})
+                         {"text_provider", "ollama_model", "ollama_base_url", "proactive_enabled", "proactive_notice_seen", "presence_enabled", "presence_shadow_mode", "background_enabled", "background_proactive_enabled", "notifications_enabled"})
 
 
 class ModelTests(unittest.TestCase):
@@ -329,16 +329,16 @@ class ControllerTests(unittest.TestCase):
         self.addCleanup(patch.stopall)
         self.controller = ChatController(thread_factory=immediate_thread_factory)
         self.cid = self.controller.new_conversation("新对话")
+        patch.object(controller_module,"prepare_post_reply_tasks",return_value={}).start()
+        patch.object(controller_module,"apply_post_reply_proposal",return_value=(None,None)).start()
 
     def _fake_chat_persisting(self, reply, provider_sentinel, seen):
-        def fake_chat(user_text, conversation_id, image_path=None):
+        def fake_chat(conversation_id, revision, temporal=None, policy=None):
             seen.append(ai._request_provider.get())
-            memory.save_message(conversation_id, "user", user_text, image_path)
-            memory.save_message(conversation_id, "assistant", reply)
-            return reply, None
+            return reply
         return fake_chat
 
-    def test_send_runs_chat_inside_provider_scope_and_triggers_background(self):
+    def test_send_prepares_inside_provider_scope_and_commits_only_in_poll(self):
         sentinel = object()
         seen = []
 
@@ -347,7 +347,7 @@ class ControllerTests(unittest.TestCase):
             return ("用户喜欢蛋糕", "聊蛋糕")
 
         with patch.object(controller_module, "get_default_provider", return_value=sentinel), \
-                patch.object(controller_module, "chat",
+                patch.object(controller_module, "prepare_reply",
                              side_effect=self._fake_chat_persisting("好呀", sentinel, seen)), \
                 patch.object(controller_module, "process_post_reply_tasks",
                              side_effect=fake_post) as post:
@@ -355,22 +355,20 @@ class ControllerTests(unittest.TestCase):
             self.assertTrue(self.controller.request_in_progress)  # cleared only by poll()
             result = self.controller.poll()
 
-        self.assertEqual(seen, [sentinel, sentinel])  # chat + background both scoped
+        self.assertEqual(seen, [sentinel])  # preparation is scoped; unsafe legacy analysis is off
         self.assertEqual(len(result.replies), 1)
         reply = result.replies[0]
         self.assertEqual((reply.conversation_id, reply.reply, reply.persisted), (self.cid, "好呀", True))
         self.assertEqual(len(result.background), 1)
-        self.assertEqual((result.background[0].saved_memory, result.background[0].generated_title),
-                         ("用户喜欢蛋糕", "聊蛋糕"))
-        post.assert_called_once_with("你好", "好呀", self.cid)
+        post.assert_not_called()
         self.assertFalse(self.controller.request_in_progress)
         self.assertEqual([m.kind for m in self.controller.history()],
                          [MessageKind.USER, MessageKind.ASSISTANT])
 
     def test_unsaved_error_reply_is_not_persisted_and_skips_background(self):
         with patch.object(controller_module, "get_default_provider", return_value=object()), \
-                patch.object(controller_module, "chat",
-                             return_value=("连接服务时发生错误：network", None)), \
+                patch.object(controller_module, "prepare_reply",
+                             side_effect=RuntimeError("network")), \
                 patch.object(controller_module, "process_post_reply_tasks") as post:
             self.controller.send("你好")
             result = self.controller.poll()
@@ -380,7 +378,7 @@ class ControllerTests(unittest.TestCase):
 
     def test_worker_exception_becomes_failure_event(self):
         with patch.object(controller_module, "get_default_provider", return_value=object()), \
-                patch.object(controller_module, "chat", side_effect=RuntimeError("boom")):
+                patch.object(controller_module, "prepare_reply", side_effect=RuntimeError("boom")):
             self.controller.send("你好")
             result = self.controller.poll()
         self.assertTrue(result.replies[0].reply.startswith(REQUEST_FAILED_PREFIX))
@@ -395,7 +393,7 @@ class ControllerTests(unittest.TestCase):
             self.controller.select_image(str(picture))
             self.assertEqual(self.controller.selected_image_path, str(picture))
             with patch.object(controller_module, "get_default_provider", return_value=object()), \
-                    patch.object(controller_module, "chat",
+                    patch.object(controller_module, "prepare_reply",
                                  side_effect=self._fake_chat_persisting("看到了", None, seen)), \
                     patch.object(controller_module, "process_post_reply_tasks") as post:
                 self.assertTrue(self.controller.send(""))

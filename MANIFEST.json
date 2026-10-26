@@ -1,0 +1,674 @@
+{
+  "schema_version": 1,
+  "package": "MyAI_V1.7_Complete",
+  "stage": "source consolidation; offline verified; no live API or manual desktop acceptance",
+  "root": "MyAI/",
+  "input_archive": "MyAI(1).zip",
+  "input_sha256": "c6b8af32b35166935a6134dbce59016088de4b6b4d76c710895c2680037b642b",
+  "verification": {
+    "syntax_files": 95,
+    "local_from_import_symbols_checked": 560,
+    "direct_function_calls_checked": 172,
+    "unresolved_local_symbols": 0,
+    "signature_flags": 0,
+    "offline_test_entries": [
+      "active_companion_test.py",
+      "background_lifecycle_test.py",
+      "companion_core_test.py",
+      "companion_test.py",
+      "deepseek_provider_test.py",
+      "foundations_test.py",
+      "latency_regression_test.py",
+      "ollama_provider_test.py",
+      "phase1_review_test.py",
+      "presence_a_test.py",
+      "presence_b2_test.py",
+      "presence_b3_test.py",
+      "presence_b4_test.py",
+      "presence_b5_test.py",
+      "presence_b6_test.py",
+      "presence_b_closeout_test.py",
+      "presence_b_test.py",
+      "proactive_status_test.py",
+      "proactive_transaction_test.py",
+      "settings_test.py",
+      "smoke_test.py",
+      "stability_test.py",
+      "temporal_test.py",
+      "title_resilience_test.py",
+      "ui_foundation_test.py",
+      "vision_regression_test.py",
+      "release_packaging_test.py"
+    ],
+    "unittest_cases_executed": 439,
+    "failed_entries": 0,
+    "network_blocked": true,
+    "live_model_api_tested": false,
+    "native_desktop_manually_tested": false
+  },
+  "excluded_source_files": {
+    ".git": 25,
+    ".venv": 5646,
+    "__pycache__": 123,
+    "work": 23
+  },
+  "changes": [
+    {
+      "path": "README.md",
+      "kind": "modified"
+    },
+    {
+      "path": "UPDATE_V1.7.md",
+      "kind": "added"
+    },
+    {
+      "path": "app_version.py",
+      "kind": "modified"
+    },
+    {
+      "path": "scripts/build_release.py",
+      "kind": "modified"
+    },
+    {
+      "path": "tests/proactive_status_test.py",
+      "kind": "modified"
+    },
+    {
+      "path": "tests/release_packaging_test.py",
+      "kind": "added"
+    }
+  ],
+  "file_hash_scope": "All files under MyAI/ except MANIFEST.json itself. ZIP sidecar hash covers entire archive.",
+  "files": [
+    {
+      "path": ".env.example",
+      "size": 774,
+      "sha256": "0ab3c9d9ebf9114a322ed13b82c7a030c7c620552d188bbddb72d6f75a10dde8"
+    },
+    {
+      "path": ".gitignore",
+      "size": 369,
+      "sha256": "34e33c490f1f90aee8938d9d41dc812dd0c688503e0033e048f672789231b0e8"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size": 13163,
+      "sha256": "355ec1653d16b1fada2d4fba2b5d89028bf80f79eabbaffb9590a79be059d19a"
+    },
+    {
+      "path": "LICENSE",
+      "size": 1091,
+      "sha256": "7e2003311cd0a9f968dd7b1fc38e44be28414207a5f076de5708810fa2bd65bd"
+    },
+    {
+      "path": "README.md",
+      "size": 7038,
+      "sha256": "50d3d0adae6ac9d137738f7046dcff992612c7c4939a4c2021bf3354bb34bed0"
+    },
+    {
+      "path": "UPDATE_V1.7.md",
+      "size": 5452,
+      "sha256": "d806473efdc852f800f6be877c33c6e889800fa939a7103c4908189f32c7cb89"
+    },
+    {
+      "path": "affect_state.py",
+      "size": 1979,
+      "sha256": "bc0031cf05403f83543faa7adb6a91443012ec7577ac712eb50d401fb4cc8eb5"
+    },
+    {
+      "path": "ai.py",
+      "size": 23462,
+      "sha256": "f3c384b640b8c882f9180aa716f5bd7c576f79e6f992a9b5bfa5676c199bd737"
+    },
+    {
+      "path": "app_version.py",
+      "size": 206,
+      "sha256": "cab9f4d738b1f23beeeee4ded8c197019f378fed03a00c91ca87dc7edef60263"
+    },
+    {
+      "path": "assets/character/xiaoyou_avatar.png",
+      "size": 2015422,
+      "sha256": "b52d763a3a17f1d6bec69768b1fd7f549a177dd828cca706c815e7bd1d3547f3"
+    },
+    {
+      "path": "character.py",
+      "size": 3056,
+      "sha256": "90cb661a3d339d3ecdf50e97a12a77bbd88b8e58a6d618a3d263bd716fff8dc9"
+    },
+    {
+      "path": "companion_events.py",
+      "size": 2601,
+      "sha256": "06b5f212b5c4312f85aabab72e8afd56874611249ee6ee5fcb48f7e7a5e594b7"
+    },
+    {
+      "path": "companion_loop.py",
+      "size": 7825,
+      "sha256": "322d6aa0be045f5b6cae57b7c54f3fe348150e5a094214c03ba47e3837111233"
+    },
+    {
+      "path": "context.py",
+      "size": 5206,
+      "sha256": "24ad069a5a1fc2804f4ef67c92fa2739a1033a4aa0971de914635a481774cf35"
+    },
+    {
+      "path": "core/__init__.py",
+      "size": 519,
+      "sha256": "be6f908c72279cc5643bda3208213ffabda8a75080e2f65a74f09e896820387b"
+    },
+    {
+      "path": "core/active_companion.py",
+      "size": 33675,
+      "sha256": "4c6a457e4b45dcdefb94ffea4455b2777253e198b26c97607d4a52fa590852a3"
+    },
+    {
+      "path": "core/companion_runtime.py",
+      "size": 2700,
+      "sha256": "9913e01f948f5199577fb426c20332f5671d38a936657a18caf07248d6c54c06"
+    },
+    {
+      "path": "core/companion_state.py",
+      "size": 4600,
+      "sha256": "8b8452a5edb016ca651eb092c8916a47778356facbfc63681ec4da6ff351c694"
+    },
+    {
+      "path": "core/desktop_lifecycle.py",
+      "size": 5655,
+      "sha256": "59617681bf89ede3ef1f4a861fdece57adf6cdb48dc34bc5d9d1d67f828e60a5"
+    },
+    {
+      "path": "core/events.py",
+      "size": 1820,
+      "sha256": "74c7b4918d443e3b4fb5f6d667c7e268601fc5eb15c0e7c94d9e9886344bd85f"
+    },
+    {
+      "path": "core/fullscreen.py",
+      "size": 2089,
+      "sha256": "a37020fef5c8de384c07038e989cafedbd86d6b02c7dd63b291e7fdef5356bb0"
+    },
+    {
+      "path": "core/presence.py",
+      "size": 44928,
+      "sha256": "7e4e0f677c3d8a595a824b420d4d7e8a5879dde89b0406eb5e87948dbf42fdd8"
+    },
+    {
+      "path": "core/presence_cleanup.py",
+      "size": 8236,
+      "sha256": "83c3f5fa88383949999f61fabca098756080be9828dc707772ec5552982745cd"
+    },
+    {
+      "path": "core/proactive.py",
+      "size": 1989,
+      "sha256": "325ee0a50d015d1ebd727cdaa99187504cadd069f55a6588118ec8b1872f825c"
+    },
+    {
+      "path": "core/proactive_delivery.py",
+      "size": 29715,
+      "sha256": "378e10fb8dfe9d27f7e47f6e31ab5f29621422b6427eb1b1456681c43c376dca"
+    },
+    {
+      "path": "core/proactive_generation.py",
+      "size": 2305,
+      "sha256": "dbc64e86a959415b1a2eb74eac3a67dfa43c3a8233d5575b80e3b52175f27827"
+    },
+    {
+      "path": "core/proactive_policy.py",
+      "size": 3164,
+      "sha256": "4282596c743650a2a250e3e5b8e5a58c32b04fd97dab4868c4b04d0396ad3289"
+    },
+    {
+      "path": "core/proactive_status.py",
+      "size": 5123,
+      "sha256": "ab3f4bc7b1a58a8922736ded2c872a296c10ccc78a2ce3354199f5bc1b3a7de9"
+    },
+    {
+      "path": "core/social_drive.py",
+      "size": 1946,
+      "sha256": "4733e299f90a56fa735d137e845b208055569b78465c5095a5e8d0d72f41951c"
+    },
+    {
+      "path": "core/time_awareness.py",
+      "size": 3048,
+      "sha256": "338578c3140e0a02a30e84a77d7daaf59997cbc2ebb2e1e700f4850605bedf94"
+    },
+    {
+      "path": "core/topic_attention.py",
+      "size": 842,
+      "sha256": "140ce70f275b6b44408d8784ab360794a46cc02574485f8e65b38d41142b640b"
+    },
+    {
+      "path": "core/topic_policy.py",
+      "size": 3089,
+      "sha256": "468dad160fd4b61e9f222ba31a568635dda3ae0e810d315f7846e41b42dc11bc"
+    },
+    {
+      "path": "core/windows_tray.py",
+      "size": 10031,
+      "sha256": "3beac2fda7c8490e96d4464657aefa8e476a73c6ec3f5b74e90db76b04ab69ec"
+    },
+    {
+      "path": "docs/DESIGN_FREEZE.md",
+      "size": 702,
+      "sha256": "70d09e32b68347989bdcc031e48e32c4563372ec2b1cdfed99be44c5b85312d7"
+    },
+    {
+      "path": "docs/MYAI_ARCHITECTURE_VISION.md",
+      "size": 12849,
+      "sha256": "d20fd13fd150b2891c0cfc538897e9223ad9e1b2b7b65fef0c4700d4efe65b95"
+    },
+    {
+      "path": "docs/STABLE_MERGE_REPORT.md",
+      "size": 3062,
+      "sha256": "f64078690ed301cac38ddd21fc4bff6b6cf644d9b96eeff0411ecd57809b19f0"
+    },
+    {
+      "path": "docs/UI_DESIGN.md",
+      "size": 10223,
+      "sha256": "9806dad630a128e26e29b4f3ac118a20ecbc8b8c60a0404890e7c447d3605d49"
+    },
+    {
+      "path": "docs/UI_FILE_MANIFEST.json",
+      "size": 4336,
+      "sha256": "0d39f304ca37c3f7625d29839071cb0d89ca081389d6e4d14d08056f80f3c2b2"
+    },
+    {
+      "path": "docs/V1.6.1_VALIDATION.md",
+      "size": 4553,
+      "sha256": "4025eea6cd79f11cc705915a904eef1e01bedd8d28bf952ea44218056db98533"
+    },
+    {
+      "path": "docs/V1.6_VALIDATION.md",
+      "size": 2816,
+      "sha256": "53fb3b9541e6766c349399820bdc84d46af2df256aa5a4e062248a992f2b6bd2"
+    },
+    {
+      "path": "docs/V1.7_DESIGN.md",
+      "size": 36872,
+      "sha256": "fc413576c2278877b21c034a9d07a45fd6eea68d37e19fcb521e1c062f2c7311"
+    },
+    {
+      "path": "docs/V1.7_LOCAL_ACCEPTANCE.md",
+      "size": 7695,
+      "sha256": "1a14ad38b763124599cf9ab27d479ffd62ca1ee24ea4603783dcc6f6f10025a7"
+    },
+    {
+      "path": "docs/V1.7_PHASE1_PROGRESS.md",
+      "size": 9646,
+      "sha256": "6c6dde31aa76502c3b90daff5fd82cf25f577ebc2e1fb3c2f75dbe4e6fb4a1e0"
+    },
+    {
+      "path": "docs/V1.7_PHASE1_REVIEW.md",
+      "size": 8467,
+      "sha256": "c5de4cd3bef2d25d40f0b6637a0915cdfec783f88935f74f18af0c7d84345bf4"
+    },
+    {
+      "path": "docs/V1.7_PHASE2_DESIGN.md",
+      "size": 37526,
+      "sha256": "139b9163658058edd5242a99507fb087045f9c9a3dedd8f1ffd1aafdd931d070"
+    },
+    {
+      "path": "docs/V1.7_PHASE2_SLICE_A_P2_FIXES.md",
+      "size": 3074,
+      "sha256": "e9bbd021a7799e61f3d9e8f89cea3e360d8f3ab4b63b16471b0d7d15fda5aecb"
+    },
+    {
+      "path": "docs/V1.7_PHASE2_SLICE_A_PROGRESS.md",
+      "size": 6129,
+      "sha256": "7bb2a43b0438fa80b7430c8b551a87c193dffce94b9e909d085ac999b2293c52"
+    },
+    {
+      "path": "docs/V1.7_PHASE2_SLICE_A_REVIEW_FIXES.md",
+      "size": 6010,
+      "sha256": "9fc56c39966d09e6a2d8e30ca3fcd63444b77dc2c46012d236d9e6889e142dca"
+    },
+    {
+      "path": "emotion.py",
+      "size": 1244,
+      "sha256": "e36c6f0d6bf199e275ab38166f6476b79b0ebeac7e49bb263eb220b40065e1e0"
+    },
+    {
+      "path": "foundation_time.py",
+      "size": 1146,
+      "sha256": "c3570931b5caabb07ddf493960188d026bbcdb6a5806fe07cb2590e3890ee1bb"
+    },
+    {
+      "path": "gui.py",
+      "size": 286,
+      "sha256": "f459f136d4c2478196c5385d0e79e238ed13e405e0a8a231902304680c7511a8"
+    },
+    {
+      "path": "llm/__init__.py",
+      "size": 3711,
+      "sha256": "727d4f4fd36155117789d3812a265dc776e4fe1f83f4315a586e091f4650cef6"
+    },
+    {
+      "path": "llm/base.py",
+      "size": 702,
+      "sha256": "60b7a6aed8afa615fe698956c97dc200dd5db494e2ef41f985b201741a9b3df1"
+    },
+    {
+      "path": "llm/config.py",
+      "size": 6314,
+      "sha256": "3773f9d1df804da39d5880f2c2d9fe2577393fea099f46a52f0bbdceaf84eefe"
+    },
+    {
+      "path": "llm/deepseek.py",
+      "size": 2560,
+      "sha256": "4e0a32bc5bd1d274e748ce11ec71601706b2128a9d5f1c2863a13477b5543ad5"
+    },
+    {
+      "path": "llm/deepseek_vision.py",
+      "size": 1246,
+      "sha256": "09b92a990ca4eda48072ce30811eea8338616bf585cea6a9d8a36f02402daf83"
+    },
+    {
+      "path": "llm/diagnostics.py",
+      "size": 5740,
+      "sha256": "2e6814f2d253b27edb441f6514cd42c82d0c876a94272413525fe5de1c356b01"
+    },
+    {
+      "path": "llm/ollama.py",
+      "size": 6826,
+      "sha256": "c2ebae5d75d4b16f634fdd19b7e3fb88fe89146b403ae37214ee0d6f903ee000"
+    },
+    {
+      "path": "llm/openai_vision.py",
+      "size": 7013,
+      "sha256": "4dbc0c7ed4b9c3aa61791b6818b8f77c12a56561ab8f4ef22c41e4e98db1d2ff"
+    },
+    {
+      "path": "media.py",
+      "size": 1965,
+      "sha256": "ec2ce8124761d67734a590c6035c6eb19c5eb4cd545556a106c9891bc0df7351"
+    },
+    {
+      "path": "memory.py",
+      "size": 18935,
+      "sha256": "88da5537e13b6207982b0925a10c3c31e4dcab4edff5d2ce7ead689f7c0d9f3e"
+    },
+    {
+      "path": "memory_retention.py",
+      "size": 5215,
+      "sha256": "092a4052773401b895fe517b50bfc783e4e17b29610dcfeba9ceb8ce4adbee8f"
+    },
+    {
+      "path": "proactive_timeline.py",
+      "size": 8406,
+      "sha256": "a1e53f05e890408237fa5c8c49b8886d4e0850fae4195c82bfca5ea6ccf5929e"
+    },
+    {
+      "path": "relationship.py",
+      "size": 2867,
+      "sha256": "e1ccec47058797d58aebb45701848bf604039c3839acd3bd4f96cc40f95594d5"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 70,
+      "sha256": "4a8120928ffdc21691dcc4111ec814d67da154376844482040e0a8d5a272adc1"
+    },
+    {
+      "path": "scripts/build_release.py",
+      "size": 8542,
+      "sha256": "431b498edf18bdebb615ef3e308d1a407ade7bc7ae247fba0746ffac5e8b72fe"
+    },
+    {
+      "path": "settings.py",
+      "size": 7178,
+      "sha256": "f81b5fb94de659a6d2f8b6479199325b15281c3db734d3656c63374bc4e52813"
+    },
+    {
+      "path": "tests/active_companion_test.py",
+      "size": 25320,
+      "sha256": "42fe426ba60c1834bccf4a92f46819d49fbd01acfc95c1a85bb47362007a1a7e"
+    },
+    {
+      "path": "tests/background_lifecycle_test.py",
+      "size": 18662,
+      "sha256": "0e3cd7b448c33c2ec0042340d7e11a73a70c7b9cd6c90396524b5f8f952d7d7d"
+    },
+    {
+      "path": "tests/companion_core_test.py",
+      "size": 6134,
+      "sha256": "bfa1ee3366eeec98deedf89c817084eec43cfec88e92a7377b3b65f3b3ce9be9"
+    },
+    {
+      "path": "tests/companion_test.py",
+      "size": 10250,
+      "sha256": "099339299b83a98ee900ff89571a54409c036cd66f9f08304a990bc0b106f515"
+    },
+    {
+      "path": "tests/deepseek_provider_test.py",
+      "size": 2296,
+      "sha256": "b85cbb0982fe6fa0fe863bf973b77e92d69d61df857bd1616f9eff670776281e"
+    },
+    {
+      "path": "tests/foundations_test.py",
+      "size": 10284,
+      "sha256": "e5b8b6be921f6bf51beb281e2f3201ee59d2a003f93e8c3c440b068b5c24f1af"
+    },
+    {
+      "path": "tests/latency_regression_test.py",
+      "size": 3499,
+      "sha256": "2e20fa1eb686c52a9d8c35d4a434ace85ed69bab43da320b932c4f51daa5d716"
+    },
+    {
+      "path": "tests/ollama_provider_test.py",
+      "size": 8988,
+      "sha256": "86d09fe5bb72f472fc5ffa7d7bc6a4a31a3700648069e01314ef04e8ccb3aa6b"
+    },
+    {
+      "path": "tests/phase1_review_test.py",
+      "size": 10811,
+      "sha256": "59f50961f6a46fc9462c265f39442f46bd7181be922135f61cb85f8e6e7b08b8"
+    },
+    {
+      "path": "tests/presence_a_test.py",
+      "size": 32056,
+      "sha256": "2e790cdccb7a9968e6c617a172dcfc73062917147a3eeabdd233ac11d8f960ee"
+    },
+    {
+      "path": "tests/presence_b2_test.py",
+      "size": 7579,
+      "sha256": "6709982ba267d39bffe7eb3930024d11fa997be854dd9c862ed9b3ec9a55387a"
+    },
+    {
+      "path": "tests/presence_b3_test.py",
+      "size": 7871,
+      "sha256": "bc35402503e986710cece868bbe1d29b33c98c390d7b825108387f2456fcc58e"
+    },
+    {
+      "path": "tests/presence_b4_test.py",
+      "size": 7792,
+      "sha256": "2287d1a29f9db80af208cdfb7604aed9c4c3ee7ed0731bdb1c72eb9ff466f139"
+    },
+    {
+      "path": "tests/presence_b5_test.py",
+      "size": 8016,
+      "sha256": "8adea5a1f2318aa4e738ee47080feb05d9bbf6b30b0607ca251704d9cc0ba4ec"
+    },
+    {
+      "path": "tests/presence_b6_test.py",
+      "size": 12008,
+      "sha256": "e60147d7b0bb45566ad9d3bc3013fb80a5982f63eeba9b91746e6218a4d32871"
+    },
+    {
+      "path": "tests/presence_b_closeout_test.py",
+      "size": 8461,
+      "sha256": "1f27bc15b040669e62013b01c35ccd0e86a1d4b2ba0c5a36b382a6c2a5f2a986"
+    },
+    {
+      "path": "tests/presence_b_test.py",
+      "size": 3950,
+      "sha256": "7637cd72e2510385cc3aa596d57b06dcc2edd430ce2c4882136a7e704aa5f6f1"
+    },
+    {
+      "path": "tests/proactive_status_test.py",
+      "size": 1773,
+      "sha256": "cca9b16e463a9e11546296acfa44e9fd1aca515cbec48fb4d77a18ec0313a9ef"
+    },
+    {
+      "path": "tests/proactive_transaction_test.py",
+      "size": 15185,
+      "sha256": "fcc4042c6383392fc1080c57822335aeeb5d662689a88fb11784bdcf191f6e65"
+    },
+    {
+      "path": "tests/release_packaging_test.py",
+      "size": 2839,
+      "sha256": "46806162044d8391069f00c5c3a7ef7ff4f3df1b72528edae36c928555279c0e"
+    },
+    {
+      "path": "tests/run_all_offline.py",
+      "size": 1041,
+      "sha256": "23c37759aa840b5ecfedd33e5403d3762f39153abc91e85aabc19efed77cbd48"
+    },
+    {
+      "path": "tests/run_offline.py",
+      "size": 801,
+      "sha256": "ef89f874d8bbb74ddb88db71e84c764cccbda92dd4fd29cffc6cc419d8bcc526"
+    },
+    {
+      "path": "tests/settings_test.py",
+      "size": 4582,
+      "sha256": "d0693bae7313ca88055bba4ab29c349d5efee224ebc1be0aefc32cb735eac70b"
+    },
+    {
+      "path": "tests/smoke_test.py",
+      "size": 9325,
+      "sha256": "99d4b3415115961759f623fe77e919d92e1454aa19f13d501cc2551ea357b5c4"
+    },
+    {
+      "path": "tests/stability_test.py",
+      "size": 6673,
+      "sha256": "389bb92c21a29cc8a5a595d683f38d41ee9490d3658d0a7efc612f0b1e2d6004"
+    },
+    {
+      "path": "tests/temporal_test.py",
+      "size": 7329,
+      "sha256": "c9479e4e60001d19d44645525076b960aa696d230987c96213cd5e2d71ae92e0"
+    },
+    {
+      "path": "tests/title_resilience_test.py",
+      "size": 3263,
+      "sha256": "ce8c172fa1892c7721dfddd705ca756f010f10c265b371d0722e1e1bff7a2c10"
+    },
+    {
+      "path": "tests/ui_foundation_test.py",
+      "size": 23620,
+      "sha256": "f03798e72b5ced1453a283880e922dea59431dc0902340043e39a2dabf58e86c"
+    },
+    {
+      "path": "tests/vision_regression_test.py",
+      "size": 8477,
+      "sha256": "8bd885b769db2c681eb403c3c7e03a755148767e416e6bdd1bdef8ef21d8eaba"
+    },
+    {
+      "path": "time_context.py",
+      "size": 4404,
+      "sha256": "032991a8db4971caa00348dc7ed5805b02f68d4a2fbade3e0f60b6940a058fee"
+    },
+    {
+      "path": "ui/__init__.py",
+      "size": 1592,
+      "sha256": "e51a915a61646290a479e0e926092970f7361aaee39d33ee74944df27f7bc2fd"
+    },
+    {
+      "path": "ui/app.py",
+      "size": 1816,
+      "sha256": "931b5dfc2a38a6af0c1f9199dd0124479ca4170bcc749302de667b5327162376"
+    },
+    {
+      "path": "ui/assets.py",
+      "size": 2983,
+      "sha256": "90170e05d981924fbaf15715a3c03458c1bf05e892c7228c0e77d4061afe2016"
+    },
+    {
+      "path": "ui/chat_history.py",
+      "size": 3329,
+      "sha256": "7e35f28e19b13d4509872eed78694cf73b0da53f9c9b263796751c870b0a5901"
+    },
+    {
+      "path": "ui/chat_view.py",
+      "size": 21547,
+      "sha256": "38b5e1c430d5537cde9c12c5824bb507cd4315542d89640af746b80d9d4b5ab1"
+    },
+    {
+      "path": "ui/controller.py",
+      "size": 28282,
+      "sha256": "8d63fc7f203efcdb9acc713f8dc6f4a15345d0ed2ed4d06e2158f258ebdc68df"
+    },
+    {
+      "path": "ui/dialogs.py",
+      "size": 9356,
+      "sha256": "3c2560e30928cc2f0da91c86545e43c60a15e3da00cc43fd48dfe37a91af4347"
+    },
+    {
+      "path": "ui/icons.py",
+      "size": 5394,
+      "sha256": "545eefbf5927c69744bf4c658a8221db61c2e55b6923c018c6b12d5f81b8d754"
+    },
+    {
+      "path": "ui/input_panel.py",
+      "size": 12281,
+      "sha256": "be0ffd92edd3c325e26bbba32bdd4f8c74b1c681160b0bf5283b9c38ab4981ab"
+    },
+    {
+      "path": "ui/main_window.py",
+      "size": 13148,
+      "sha256": "4499f7b8bb4db4cf4b79c13b59d40cf6536bcf04417a4b970c1ea4815f1575b2"
+    },
+    {
+      "path": "ui/message_bubble.py",
+      "size": 9519,
+      "sha256": "0633068e6b9271f9cd013b88771622bacd0a1c0a14df33fae21ec8cb31f0921c"
+    },
+    {
+      "path": "ui/model_selector.py",
+      "size": 3675,
+      "sha256": "e5e89329977ee3dd91c0f0f971f27250421252de5be310d6faef1db851acc568"
+    },
+    {
+      "path": "ui/models.py",
+      "size": 4113,
+      "sha256": "f62fa2f306f73163282ada447142b06c913e25978990367586096e7778fdda88"
+    },
+    {
+      "path": "ui/pages.py",
+      "size": 29913,
+      "sha256": "637b0545e531ab662445330123566fb9e1388d50ef0b85eb63d6bc9f51788c0e"
+    },
+    {
+      "path": "ui/platform_win.py",
+      "size": 3135,
+      "sha256": "a48a93ce4ff35e2019d166aef7783e869865410d30ee278990c1b98992c4cbca"
+    },
+    {
+      "path": "ui/sidebar.py",
+      "size": 2404,
+      "sha256": "48d58f15503ef0ec3c17dd19544a10290625a2b2665865c2b25906fe3162b9f1"
+    },
+    {
+      "path": "ui/theme.py",
+      "size": 9677,
+      "sha256": "52b376819d2d43a8dbdb20a6c4945a48468df3913f7a60c2d507cd9ad0066501"
+    },
+    {
+      "path": "ui/titlebar.py",
+      "size": 1944,
+      "sha256": "358e6b1646aaba4549fb7d7bf3b381a159201d6d51b30285f6d19afe254ff160"
+    },
+    {
+      "path": "ui/ui_prefs.py",
+      "size": 3899,
+      "sha256": "ebdbb7975be81de82ce628c042eaed14ebd6f1aac3281c0a2bd29285542f8237"
+    },
+    {
+      "path": "ui/widgets.py",
+      "size": 4919,
+      "sha256": "0b1782bf60d48ce1ba8086c33f7349dca3fd778da26ddb94ac7b42938798aac4"
+    },
+    {
+      "path": "user_activity.py",
+      "size": 2016,
+      "sha256": "0c8ef33a744766f24e920ba04d3d45ec6a662f5ebcf3b2270708dbdde76286ed"
+    }
+  ]
+}

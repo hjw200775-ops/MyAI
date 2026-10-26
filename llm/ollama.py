@@ -35,7 +35,7 @@ class OllamaProvider(LLMProvider):
             valid = False
         if not valid:
             raise ProviderCallError(
-                "Ollama 地址无效，请检查 OLLAMA_BASE_URL（例如 http://127.0.0.1:11434）。"
+                "Ollama 地址无效，请检查 OLLAMA_BASE_URL（例如 http://127.0.0.1:11434）。", configuration=True
             )
         return f"{base_url}/api/chat"
 
@@ -89,7 +89,7 @@ class OllamaProvider(LLMProvider):
                 "Ollama 在 MyAI V1.5 中只处理纯文字；图片仍由 DeepSeek Vision 处理。"
             )
         if not self.config.model:
-            raise ProviderCallError("未设置 OLLAMA_MODEL，请在 .env 中填写已安装的模型名。")
+            raise ProviderCallError("未设置 OLLAMA_MODEL，请在 .env 中填写已安装的模型名。", configuration=True)
 
         payload: dict[str, Any] = {
             "model": self.config.model,
@@ -116,10 +116,10 @@ class OllamaProvider(LLMProvider):
             if exc.code == 404:
                 model = safe_label(self.config.model, self.config)
                 raise ProviderCallError(
-                    f"Ollama 未找到模型 {model}。请先运行：ollama pull {model}"
+                    f"Ollama 未找到模型 {model}。请先运行：ollama pull {model}", status_code=404, configuration=True
                 ) from None
             raise ProviderCallError(
-                f"Ollama 返回 HTTP {exc.code}，请确认服务与模型配置正确。"
+                f"Ollama 返回 HTTP {exc.code}，请确认服务与模型配置正确。", status_code=exc.code
             ) from None
         except (URLError, ConnectionError, OSError) as exc:
             if isinstance(exc, (TimeoutError, socket.timeout)) or isinstance(

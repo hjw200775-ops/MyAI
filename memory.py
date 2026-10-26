@@ -316,10 +316,37 @@ def load_message_records(conversation_id, limit=None):
         params = (conversation_id, limit)
     with _conversation_lock, database_connection() as conn:
         rows = conn.execute(query, params).fetchall()
-    return [dict(row) for row in rows]
+        return _mark_proactive_records(conn, rows)
+
+
+
+def _mark_proactive_records(conn, rows):
+    records = [dict(row) for row in rows]
+    for row in records:
+        if row.get('message_type') == 'proactive_text':
+            row['is_proactive'] = True
+    if records and conn.execute("SELECT 1 FROM sqlite_master WHERE name='proactive_sent'").fetchone():
+        ids = [row['id'] for row in records]
+        active = {row[0] for row in conn.execute(
+            'SELECT message_id FROM proactive_sent WHERE message_id BETWEEN ? AND ?', (min(ids),max(ids)))}
+        for row in records:
+            row['is_proactive'] = row['id'] in active or row.get('message_type') == 'proactive_text'
+    return records
+
+
+def load_message_records_since(conversation_id, after_id):
+    with _conversation_lock, database_connection() as conn:
+        rows = conn.execute('SELECT id,conversation_id,role,content,image_path,message_type,created_at FROM messages WHERE conversation_id=? AND id>? ORDER BY id',
+                            (int(conversation_id), int(after_id or 0))).fetchall()
+        return _mark_proactive_records(conn, rows)
 
 
 def save_message(conversation_id, role, content, image_path=None):
+    with _conversation_lock, database_connection() as conn:
+        return save_message_in_transaction(conn, conversation_id, role, content, image_path)
+
+
+def save_message_in_transaction(conn, conversation_id, role, content, image_path=None):
     try:
         conversation_id = int(conversation_id)
     except (TypeError, ValueError):
@@ -331,16 +358,14 @@ def save_message(conversation_id, role, content, image_path=None):
         return None
     message_type = "text_image" if content and image_path else ("image" if image_path else "text")
     now = _now()
-    with _conversation_lock, database_connection() as conn:
-        if conn.execute("SELECT 1 FROM conversations WHERE id=?", (conversation_id,)).fetchone() is None:
-            return None
-        cursor = conn.execute("""
-            INSERT INTO messages(conversation_id,role,content,image_path,message_type,created_at)
-            VALUES(?,?,?,?,?,?)
-        """, (conversation_id, role, content, image_path, message_type, now))
-        conn.execute("UPDATE conversations SET updated_at=? WHERE id=?", (now, conversation_id))
-        return cursor.lastrowid
-
+    if conn.execute("SELECT 1 FROM conversations WHERE id=?", (conversation_id,)).fetchone() is None:
+        return None
+    cursor = conn.execute("""
+        INSERT INTO messages(conversation_id,role,content,image_path,message_type,created_at)
+        VALUES(?,?,?,?,?,?)
+    """, (conversation_id, role, content, image_path, message_type, now))
+    conn.execute("UPDATE conversations SET updated_at=? WHERE id=?", (now, conversation_id))
+    return cursor.lastrowid
 
 def delete_conversation(conversation_id):
     try:
@@ -348,6 +373,10 @@ def delete_conversation(conversation_id):
     except (TypeError, ValueError):
         return False
     with _conversation_lock, database_connection() as conn:
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='proactive_sent'").fetchone():
+            columns = {row['name'] for row in conn.execute('PRAGMA table_info(proactive_sent)')}
+            if 'message_deleted' in columns:
+                conn.execute('UPDATE proactive_sent SET message_deleted=1 WHERE conversation_id=?', (conversation_id,))
         cursor = conn.execute("DELETE FROM conversations WHERE id=?", (conversation_id,))
     return cursor.rowcount > 0
 

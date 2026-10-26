@@ -41,3 +41,25 @@ def build_character_prompt():
 
 【个人偏好】
 {PREFERENCES}"""
+
+# Typed profile preference for Slice A; no claim of a virtual activity.
+PRESENCE_INTEREST = {"source_ref": "default:preferences:cake:v1",
+                     "text": "我挺喜欢蛋糕的，也好奇你喜欢什么口味。"}
+
+# A profile thought, not a claim of eating or baking in the real world.
+PRESENCE_OPINION = {"stance": "喜欢蛋糕；口味适合自己比外观精致更重要",
+                    "reason": "角色 Profile 的食物偏好，重视个人口味",
+                    "source_ref": "default:preferences:cake:opinion:v1"}
+
+# B3: reusable definitions. Only this existing interest is enabled by default.
+from core.topic_policy import TopicPolicy, EvidenceRule
+
+PRESENCE_TOPICS = (TopicPolicy(
+    topic='cake', label='蛋糕', source_ref=PRESENCE_OPINION['source_ref'],
+    stance=PRESENCE_OPINION['stance'], reason=PRESENCE_OPINION['reason'],
+    opening=PRESENCE_INTEREST['text'],
+    evidence_rules=(EvidenceRule(
+        '蛋糕是送人的礼物，收礼的人更看重外观',
+        '自己吃重视口味；送礼时也应重视收礼人的外观偏好',
+        '用户陈述收礼人更看重外观，因此区分自己吃与送礼的场景；尚未独立核实',
+        'b2-evidence-v1'),)),)

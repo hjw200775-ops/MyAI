@@ -6,7 +6,7 @@
 
 MyAI 不是简单的聊天机器人。它尝试构建一个具备长期记忆、角色状态、情绪与关系模型、图片理解、多模型支持，以及主动陪伴基础架构的个人 AI 助手。
 
-> 当前版本：**V1.6.2 — Stable（Companion Loop）**
+> 当前版本：**V1.7 Complete · 源码整合验收**。这是完整源码包；验证范围、启动方法及默认开关见 [UPDATE_V1.7.md](UPDATE_V1.7.md)。
 
 ---
 
@@ -40,7 +40,9 @@ MyAI 不是简单的聊天机器人。它尝试构建一个具备长期记忆、
 - `CompanionState`
 - Time Awareness（时间感知）
 - Proactive Decision（`DecisionEngine` / `ActionReviewer`）
-- Companion Loop（`companion_loop.py`）：后台每 5 分钟 tick 一次，先读取会话、Provider、请求状态与输入框草稿，忙碌时标记 busy 并防止循环任务重叠；**不自动发送消息**
+- V1.7 ActiveCompanion：普通回复提交、Presence 边界、Topic / Opinion、注意力、Social Drive、主动策略与可靠投递；旧 `companion_loop.py` 保留。
+- 后台运行、Windows 系统托盘、原生气泡通知；通知点击可返回对应会话。
+- 首次告知确认和主动陪伴开关控制发送；Presence 默认关闭、shadow 默认开启，完整保留原有设置。
 - User Activity（`user_activity.py`）：用户活动采样
 - Event System：`EventLog`（界面生命周期事件）与 `companion_events`（数据库中的共同经历事件）分开保留
 
@@ -135,7 +137,7 @@ MyAI
 ## Requirements
 
 - Windows 10 / 11
-- Python 3.10+
+- Python 3.10+（本包离线验证使用 Python 3.14；其他版本未在本轮验证）
 - CustomTkinter
 
 ```bash
@@ -177,7 +179,7 @@ python gui.py
 
 ```bash
 python -m compileall -q .
-python tests/run_offline.py tests/foundations_test.py
+python tests/run_all_offline.py
 ```
 
 `tests/run_offline.py` 需要一个目标测试文件作为参数；用同一入口可以运行全部 `tests/*_test.py`。
@@ -194,8 +196,8 @@ python tests/run_offline.py tests/foundations_test.py
 | **V2.0** | Multimodal AI Companion |
 
 - **V1.6.1 — Companion Foundation**：GUI 组件化重构、Companion Core 基础、Memory / Settings 页面、时间感知与主动行为决策基础。
-- **V1.6.2 — Stable（当前）**：基于人工验收的 V1.6.1 UI 稳定版本，增量集成 Companion Loop、User Activity、Decision Engine、Action Review 与 Companion Events；保留原 UI 设计，仅在应用入口接入后台循环并更新版本标记。数据库迁移新增 `companion_events` 表与索引，`pending_actions` 增加 `reviewed_ready` / `review_outcome`。**仍未实现真正的主动发送消息，该能力属于 V1.7。**
-- **V1.7 — Desktop Companion**：主动发送、Live2D 集成、状态表现、桌宠模式。
+- **V1.6.2 — Stable（历史版本）**：基于人工验收的 V1.6.1 UI 稳定版本，增量集成 Companion Loop、User Activity、Decision Engine、Action Review 与 Companion Events；保留原 UI 设计，仅在应用入口接入后台循环并更新版本标记。数据库迁移新增 `companion_events` 表与索引，`pending_actions` 增加 `reviewed_ready` / `review_outcome`。**仍未实现真正的主动发送消息，该能力属于 V1.7。**
+- **V1.7 — Desktop Companion（本源码包）**：Presence、Topic / Opinion、Social Drive、主动发送、可靠投递、后台运行、托盘和通知。Live2D、语音和桌宠模式不在此次恢复源码的交付范围。
 - **V2.0 — Multimodal AI Companion**：多模态理解、语音交互、更完整的人格成长系统。
 
 ---

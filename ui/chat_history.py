@@ -61,8 +61,11 @@ class MessageWindow:
 
     def fetch_new(self) -> list[MessageItem]:
         """回复到达后调用：只返回尚未渲染的持久化消息，并并入窗口。"""
-        fetched = self.source.history(self.conversation_id, limit=NEW_MESSAGE_PROBE)
         last = self.last_id
+        if hasattr(self.source, 'history_since'):
+            fetched = self.source.history_since(self.conversation_id, last)
+        else:
+            fetched = self.source.history(self.conversation_id, limit=NEW_MESSAGE_PROBE)
         new = [m for m in fetched
                if m.message_id is not None and (last is None or m.message_id > last)]
         if last is None and not self.items and fetched:

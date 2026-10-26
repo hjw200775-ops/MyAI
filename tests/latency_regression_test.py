@@ -18,18 +18,21 @@ class LatencyFlowTests(unittest.TestCase):
             {"role": "system", "content": "persona-memory-emotion-relationship"},
             {"role": "user", "content": "你好"},
         ]
-        with patch.object(ai, "save_message", return_value=1) as save, \
+        import memory
+        cid = memory.create_conversation('latency')
+        with patch.object(ai, "save_message", wraps=ai.save_message) as save, \
                 patch.object(ai.default_context_builder, "build_messages", return_value=messages), \
                 patch.object(ai, "_llm_chat", return_value="立即回复") as request, \
                 patch.object(ai, "update_interaction_state") as old_state, \
                 patch.object(ai, "auto_save_memory") as old_memory:
-            reply, saved = ai.chat("你好", conversation_id=7)
+            reply, saved = ai.chat("你好", conversation_id=cid)
 
         self.assertEqual((reply, saved), ("立即回复", None))
         request.assert_called_once_with(messages)
         old_state.assert_not_called()
         old_memory.assert_not_called()
-        self.assertEqual(save.call_count, 2)
+        self.assertEqual(save.call_count, 1)  # assistant uses guarded commit, not plain save
+        self.assertEqual([row[2] for row in memory.load_messages(cid)],['user','assistant'])
 
     def test_auxiliary_work_is_combined_into_one_short_call(self):
         response = {

@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import sqlite3
 import customtkinter as ctk
 
 from . import platform_win, theme
@@ -18,7 +19,7 @@ from .theme import SIZE, SPACING, ctk_color
 from .titlebar import TitleBar
 from .ui_prefs import UIPrefs, UIPrefsService
 
-WINDOW_TITLE = "MyAI V1.6.2 Stable"
+WINDOW_TITLE = theme.APP_VERSION_LABEL
 
 
 def resolve_appearance(mode: str) -> str:
@@ -31,6 +32,7 @@ def resolve_appearance(mode: str) -> str:
 class MainWindow(ctk.CTk):
     def __init__(self, controller: ChatController, prefs_service: UIPrefsService, prefs: UIPrefs):
         super().__init__(fg_color=ctk_color("background"))
+        self._closing = False
         self.controller = controller
         self.prefs_service = prefs_service
         self.prefs = prefs
@@ -45,6 +47,12 @@ class MainWindow(ctk.CTk):
 
         self.titlebar = TitleBar(self)
         self.titlebar.grid(row=0, column=0, columnspan=2, sticky="ew")
+        self._proactive_value = ctk.BooleanVar(value=controller.proactive_enabled)
+        self._proactive_switch = ctk.CTkSwitch(
+            self.titlebar.right_slot, text=("主动陪伴 · 已开启" if controller.proactive_enabled else "主动陪伴 · 已关闭"),
+            variable=self._proactive_value, command=self._toggle_proactive,
+            font=theme.font(theme.FONT.sm))
+        self._proactive_switch.pack(side="right")
 
         self.sidebar = Sidebar(self, on_select=self.show_page)
         self.sidebar.grid(row=1, column=0, sticky="ns")
@@ -78,8 +86,23 @@ class MainWindow(ctk.CTk):
         for page in self.pages.values():
             page.grid(row=0, column=0, sticky="nsew")
 
+        self._proactive_notice = None
+        if not controller.user_settings.proactive_notice_seen:
+            self.container.grid_rowconfigure(0, weight=0)
+            self.container.grid_rowconfigure(1, weight=1)
+            for page in self.pages.values():
+                page.grid_configure(row=1)
+            self._proactive_notice = ctk.CTkFrame(self.container, fg_color=ctk_color("surface"))
+            self._proactive_notice.grid(row=0, column=0, sticky="ew", pady=(0, SPACING.sm))
+            ctk.CTkLabel(self._proactive_notice,
+                text="主动陪伴默认开启：仅在有具体理由时发文字，至少间隔60分钟，每日最多8条。\n"
+                     "跟随已保存的文字模型；选择云端时会发送必要文字。只检测空闲/全屏元数据，不读取屏幕。可随时用顶部开关关闭。",
+                justify="left", wraplength=600, font=theme.font(theme.FONT.sm),
+                text_color=ctk_color("text_secondary")).pack(side="left", padx=SPACING.sm, pady=SPACING.sm)
+            ctk.CTkButton(self._proactive_notice, text="知道了", width=72,
+                         command=self._acknowledge_notice).pack(side="right", padx=SPACING.sm)
         self.show_page("chat")
-        self.after(POLL_INTERVAL_MS, self._poll)
+        self._poll_job = self.after(POLL_INTERVAL_MS, self._poll)
         self.after(50, self.apply_native_theme)
         self.chat_page.input_box.focus()
 
@@ -87,6 +110,8 @@ class MainWindow(ctk.CTk):
     # 页面切换
     # ------------------------------------------------------------------ #
     def show_page(self, key: str) -> None:
+        if self._current_page is not None and key != self._current_page:
+            self.controller.invalidate_proactive()
         page = self.pages[key]
         page.tkraise()
         self.sidebar.set_active(key)
@@ -147,7 +172,62 @@ class MainWindow(ctk.CTk):
     # ------------------------------------------------------------------ #
     # 轮询：worker 结果回到主线程
     # ------------------------------------------------------------------ #
+    def _acknowledge_notice(self):
+        try:
+            self.controller.acknowledge_proactive_notice()
+        except (OSError, ValueError, sqlite3.Error):
+            self.controller.proactive_status = '首次说明确认未能保存，主动陪伴仍暂停'
+            return
+        if self._proactive_notice is not None:
+            self._proactive_notice.destroy()
+            self._proactive_notice = None
+
+    def _toggle_proactive(self):
+        try:
+            self.controller.set_proactive_enabled(self._proactive_value.get())
+        except (OSError, ValueError, sqlite3.Error):
+            self._proactive_switch.configure(text="已关闭 · 保存失败，请重试")
+        else:
+            self._proactive_switch.configure(text="主动陪伴 · 已开启" if self.controller.proactive_enabled else "主动陪伴 · 已关闭")
+        self._proactive_value.set(self.controller.proactive_enabled)
+
+    def show_conversation(self, conversation_id=None):
+        if conversation_id is not None and conversation_id != self.controller.conversation_id:
+            self.chat_page.switch_conversation(conversation_id)
+        elif not self.controller.request_in_progress:
+            self.chat_page.render_current_conversation()
+            self.chat_page.panel.refresh()
+        self.show_page('chat')
+
+    def destroy(self):
+        if getattr(self,'_closing',False):
+            return
+        self._closing = True
+        desktop = getattr(self,'desktop',None)
+        try:
+            if desktop is not None:
+                desktop.close()
+            elif hasattr(self,'controller'):
+                self.controller.close()
+        finally:
+            # Includes poll, delayed scroll/theme/resize and CTk timers. Workers
+            # have cancellation barriers and never schedule Tk callbacks.
+            for job in self.tk.call('after','info'):
+                try: self.after_cancel(job)
+                except Exception: pass
+            super().destroy()
+
     def _poll(self) -> None:
+        if getattr(self,'_closing',False):
+            return
+        desktop = getattr(self,'desktop',None)
+        if desktop is not None:
+            try:
+                desktop.pump()
+            except Exception:
+                self.controller.desktop_status = '托盘操作暂未完成；聊天和后台轮询继续运行。'
+            if desktop.closed:
+                return
         result = self.controller.poll()
         for event in result.replies:
             self.chat_page.on_reply(event)
@@ -156,7 +236,39 @@ class MainWindow(ctk.CTk):
         for event in result.connection_checks:
             for listener in list(self._connection_listeners):
                 listener(event)
-        self.after(POLL_INTERVAL_MS, self._poll)
+        runtime = getattr(self.controller, 'proactive_runtime', None)
+        if runtime is not None and not runtime.closed:
+            for event in runtime.pump():
+                if desktop is not None:
+                    try:
+                        desktop.committed(event,runtime)
+                    except Exception:
+                        # A notification problem cannot block history/UI delivery.
+                        self.controller.desktop_status = '系统通知不可用；聊天记录不受影响。'
+                try:
+                    displayed = self.chat_page.on_proactive(event)
+                except Exception:
+                    # Keep notification for the next poll; committed ID is stable.
+                    continue
+                if displayed:
+                    runtime.acknowledge(event.message_id)
+        self._proactive_value.set(self.controller.proactive_enabled)
+        if self.controller.proactive_status.startswith('关闭未能'):
+            label = '已关闭 · 未能保存，请重试'
+        elif self.controller.proactive_enabled:
+            from core.proactive_status import switch_label
+            info = getattr(runtime,'status_info',None)
+            label = switch_label(True, available=runtime is not None and not runtime.closed,
+                notice=self.controller.user_settings.proactive_notice_seen,
+                blocked=bool(runtime and runtime.delivery.blocked),
+                paused=bool(info and info.paused), preview=bool(info and info.code=='preview'))
+        else:
+            label = '主动陪伴 · 已关闭'
+        if getattr(self, '_last_proactive_label', None) != label:
+            self._proactive_switch.configure(text=label)
+            self._last_proactive_label = label
+        self.settings_page.sync_proactive()
+        self._poll_job = self.after(POLL_INTERVAL_MS, self._poll)
 
 
 __all__ = ["MainWindow", "resolve_appearance", "WINDOW_TITLE"]

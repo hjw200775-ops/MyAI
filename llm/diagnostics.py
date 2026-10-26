@@ -19,6 +19,10 @@ logger.propagate = False
 
 class ProviderCallError(RuntimeError):
     """Contains only a safe, user-facing diagnostic."""
+    def __init__(self, message, *, status_code=None, configuration=False):
+        super().__init__(message)
+        self.status_code = status_code if type(status_code) is int else None
+        self.configuration = bool(configuration)
 
 
 class LocalValidationError(ValueError):

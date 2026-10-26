@@ -43,6 +43,11 @@ EXCLUDE_DIRS = {
     "build",
     "dist",
     ".eggs",
+    "work",
+    "evidence",
+    "data",
+    "history",
+    "memories",
 }
 
 # 这些后缀的文件一律不打包
@@ -71,6 +76,7 @@ EXCLUDE_NAMES = {
     "Thumbs.db",
     "settings.json",
     "memory.db",
+    "ui_prefs.json",
 }
 
 # 例外：虽然形如 .env.*，但这是模板，必须打包
@@ -97,6 +103,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 def detect_version(root: Path) -> str:
     """从 ui/main_window.py 的 WINDOW_TITLE 推断版本号。"""
+    identity = root / "app_version.py"
+    if identity.is_file():
+        match = re.search(r'^APP_VERSION\s*=\s*["\']([0-9]+(?:\.[0-9]+)*)',
+                          identity.read_text(encoding="utf-8"), re.MULTILINE)
+        if match:
+            return match.group(1)
     window = root / "ui" / "main_window.py"
     if window.is_file():
         text = window.read_text(encoding="utf-8", errors="replace")
@@ -114,16 +126,21 @@ def detect_version(root: Path) -> str:
 
 def is_excluded(rel: Path) -> bool:
     """rel 是相对仓库根的路径。"""
-    if rel.name in ALWAYS_INCLUDE:
+    if any(part.lower() in EXCLUDE_DIRS for part in rel.parts[:-1]):
+        return True
+    name = rel.name.lower()
+    if name in ALWAYS_INCLUDE:
         return False
-    if rel.name in EXCLUDE_NAMES:
+    if name in {item.lower() for item in EXCLUDE_NAMES}:
         return True
     # .env / .env.local / .env.production 等，但 .env.example 已在上面放行
-    if rel.name == ".env" or rel.name.startswith(".env."):
+    if name == ".env" or name.startswith(".env."):
         return True
-    if rel.suffix.lower() in EXCLUDE_SUFFIXES:
+    if (rel.suffix.lower() in EXCLUDE_SUFFIXES
+            or any(name.endswith(suffix + tail) for suffix in ('.db', '.sqlite', '.sqlite3')
+                   for tail in ('-wal', '-shm', '-journal'))):
         return True
-    return any(part in EXCLUDE_DIRS for part in rel.parts)
+    return any(part.lower() in EXCLUDE_DIRS for part in rel.parts)
 
 
 def collect(root: Path) -> list[Path]:
@@ -131,9 +148,13 @@ def collect(root: Path) -> list[Path]:
     for dirpath, dirnames, filenames in os.walk(root):
         here = Path(dirpath)
         # 原地剪枝，避免走进 .git / .venv 等大目录
-        dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDE_DIRS)
+        dirnames[:] = sorted(d for d in dirnames if d.lower() not in EXCLUDE_DIRS
+                             and not (here / d).is_symlink()
+                             and not getattr(here / d, 'is_junction', lambda: False)())
         for name in sorted(filenames):
             full = here / name
+            if full.is_symlink():
+                continue
             rel = full.relative_to(root)
             if is_excluded(rel):
                 continue
@@ -154,8 +175,7 @@ def scan_secrets(root: Path, files: list[Path]) -> list[str]:
         for label, pattern in SECRET_PATTERNS:
             for m in pattern.finditer(text):
                 line = text.count("\n", 0, m.start()) + 1
-                snippet = m.group(0)[:16] + "..."
-                problems.append(f"{rel.as_posix()}:{line}  [{label}]  {snippet}")
+                problems.append(f"{rel.as_posix()}:{line}  [{label}]  [redacted]")
     return problems
 
 
@@ -196,7 +216,7 @@ def build(root: Path, version: str, output: Path | None, list_only: bool) -> int
     if output.exists():
         output.unlink()
 
-    prefix = f"MyAI_V{version}"
+    prefix = "MyAI"
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for rel in files:
             zf.write(root / rel, arcname=f"{prefix}/{rel.as_posix()}")

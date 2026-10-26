@@ -2,7 +2,7 @@
 
 数据库 messages.role 仍只允许 'user' / 'assistant'（memory.py 的 CHECK 约束不变）。
 PROACTIVE / SYSTEM 只是展示层分类：
-- PROACTIVE 预留给 V1.7 主动对话，本版不会产生；
+- PROACTIVE 由发送账本关联恢复，数据库 role 仍为 assistant；
 - SYSTEM 用于不入库的临时提示（错误、「已记住」、问候占位）。
 """
 from __future__ import annotations
@@ -37,7 +37,8 @@ class MessageItem:
     @classmethod
     def from_record(cls, row: Mapping[str, Any]) -> "MessageItem":
         return cls(
-            kind=MessageKind.from_role(row.get("role")),
+            kind=(MessageKind.PROACTIVE if row.get("is_proactive") and row.get("role") == "assistant"
+                  else MessageKind.from_role(row.get("role"))),
             content=str(row.get("content") or ""),
             image_name=row.get("image_path") or None,
             created_at=row.get("created_at"),

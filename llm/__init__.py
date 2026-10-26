@@ -19,6 +19,7 @@ from .openai_vision import OpenAIVisionProvider
 from settings import UserSettings, get_settings_service
 
 _default_provider: LLMProvider | None = None
+_text_provider_version = 0
 _vision_provider: LLMProvider | None = None
 
 
@@ -38,7 +39,7 @@ def get_default_provider() -> LLMProvider:
     global _default_provider
     if _default_provider is None:
         settings = get_settings_service().load()
-        _default_provider = create_provider(LLMConfig.from_settings(settings))
+        set_default_provider(create_provider(LLMConfig.from_settings(settings)))
     return _default_provider
 
 
@@ -77,8 +78,19 @@ def get_vision_provider() -> LLMProvider:
 @_synchronized
 def set_default_provider(provider: LLMProvider | None) -> None:
     """供测试或未来设置界面替换 Provider，不触碰 ai.py。"""
-    global _default_provider
+    global _default_provider, _text_provider_version
     _default_provider = provider
+    _text_provider_version += 1
+
+
+@_synchronized
+def get_text_provider_version() -> int:
+    return _text_provider_version
+
+
+@_synchronized
+def get_text_provider_snapshot():
+    return get_default_provider(), _text_provider_version
 
 
 @_synchronized
@@ -90,4 +102,5 @@ def set_vision_provider(provider: LLMProvider | None) -> None:
 __all__ = ["LLMConfig", "VisionConfig", "LLMProvider", "Message", "OllamaProvider",
            "VisionNotSupportedError", "create_provider", "create_vision_provider",
            "get_default_provider", "get_vision_provider", "set_default_provider",
-           "set_vision_provider", "apply_text_settings"]
+           "set_vision_provider", "apply_text_settings", "get_text_provider_version",
+           "get_text_provider_snapshot"]

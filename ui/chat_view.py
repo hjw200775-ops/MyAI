@@ -151,6 +151,16 @@ class ChatPage(ctk.CTkFrame):
         self.input_panel.set_remove_handler(self.clear_selected_image)
         self.input_panel.pack(fill="x", padx=SPACING.lg, pady=(0, SPACING.lg))
 
+        def note_edit(_event):
+            text = self.input_panel.textbox._textbox
+            if text.edit_modified():
+                self.controller.invalidate_proactive()
+                text.edit_modified(False)
+        self.input_panel.textbox._textbox.bind('<<Modified>>', note_edit, add='+')
+        self.input_panel.textbox._textbox.bind('<KeyPress>', lambda _event: self.controller.invalidate_proactive(), add='+')
+        self.input_panel.textbox._textbox.bind('<<Paste>>', lambda _event: self.controller.invalidate_proactive(), add='+')
+        self.input_panel.textbox._textbox.bind('<<Cut>>', lambda _event: self.controller.invalidate_proactive(), add='+')
+        self.input_panel.textbox._textbox.edit_modified(False)
         self._layout_columns()
         self.panel.refresh()
         self.render_current_conversation()
@@ -361,6 +371,31 @@ class ChatPage(ctk.CTkFrame):
             self._thinking.destroy()
             self._thinking = None
 
+    def on_proactive(self, event) -> bool:
+        # No request-state changes, thinking removal, focus, sounds or popups.
+        if event.conversation_id != self.controller.conversation_id or self.window is None:
+            return True
+        if self.controller.request_in_progress:
+            # on_reply owns replacing the temporary user bubble. Do not consume
+            # that user's persisted row before the normal reply handler sees it.
+            return False
+        before = list(self.window.items)
+        try:
+            items = self.window.fetch_new()
+            if items:
+                self._remove_greeting()
+            seen = {bubble.item.message_id for bubble in self.bubbles if bubble.item.message_id is not None}
+            for item in items:
+                if item.message_id not in seen:
+                    self._append(item)
+            if items:
+                self.panel.refresh()
+                self._refresh_title()
+        except Exception:
+            self.window.items = before
+            raise
+        return True
+
     def on_reply(self, event: ReplyEvent) -> None:
         if event.conversation_id == self.controller.conversation_id and self.window is not None:
             self._remove_thinking()
@@ -375,7 +410,8 @@ class ChatPage(ctk.CTkFrame):
             if new_items:
                 self._remove_greeting()
             for item in new_items:
-                self._append(item)
+                if not any(bubble.item.message_id == item.message_id for bubble in self.bubbles):
+                    self._append(item)
             if not event.persisted:
                 self._append_transient(MessageItem.system(event.reply))
             if event.saved_memory:
@@ -412,7 +448,7 @@ class ChatPage(ctk.CTkFrame):
         self._scroll_to_end()
         self.input_panel.clear_text()
         self.clear_selected_image()
-        self.set_input_enabled(False)
+        self.set_input_enabled(True)
         self._on_status("thinking")
 
 

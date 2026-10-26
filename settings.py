@@ -6,7 +6,7 @@ import os
 import tempfile
 import re
 from urllib.parse import urlsplit
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Mapping
 
@@ -60,6 +60,13 @@ class UserSettings:
     text_provider: str = "deepseek"
     ollama_model: str = DEFAULT_OLLAMA_MODEL
     ollama_base_url: str = DEFAULT_OLLAMA_BASE_URL
+    proactive_enabled: bool = True
+    proactive_notice_seen: bool = False
+    presence_enabled: bool = False
+    presence_shadow_mode: bool = True
+    background_enabled: bool = True
+    background_proactive_enabled: bool = True
+    notifications_enabled: bool = True
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> "UserSettings":
@@ -78,6 +85,13 @@ class UserSettings:
         if not isinstance(values, dict):
             return defaults
         return cls(
+            background_enabled=(values.get('background_enabled', True) is True),
+            background_proactive_enabled=(values.get('background_proactive_enabled', True) is True),
+            notifications_enabled=(values.get('notifications_enabled', True) is True),
+            presence_enabled=(values.get("presence_enabled", False) is True),
+            presence_shadow_mode=(values.get("presence_shadow_mode", True) is not False),
+            proactive_enabled=(values.get("proactive_enabled", defaults.proactive_enabled) is True),
+            proactive_notice_seen=(values.get("proactive_notice_seen", False) is True),
             text_provider=_clean_provider(
                 values.get("text_provider"), defaults.text_provider
             ),
@@ -105,15 +119,23 @@ class SettingsService:
         defaults = self.defaults()
         try:
             values = json.loads(self.path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, OSError, UnicodeError, json.JSONDecodeError):
+        except FileNotFoundError:
+            self.load_error = None
             return defaults
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            self.load_error = "主动设置读取失败，已暂停主动陪伴。"
+            return replace(defaults, proactive_enabled=False)
+        self.load_error = None
+        if not isinstance(values, dict):
+            self.load_error = "主动设置格式错误，已暂停主动陪伴。"
+            return replace(defaults, proactive_enabled=False)
         return UserSettings.from_mapping(values, defaults)
 
     def save(self, settings: UserSettings) -> UserSettings:
         clean = UserSettings.from_mapping(asdict(settings), self.defaults())
         secrets = [v for k, v in self.environ.items() if v and
                    any(word in k.upper() for word in ("KEY", "TOKEN", "SECRET", "PASSWORD"))]
-        if any(secret in value for secret in secrets for value in asdict(clean).values()):
+        if any(secret in value for secret in secrets for value in asdict(clean).values() if isinstance(value, str)):
             raise ValueError("模型设置不能包含 API Key 或其他凭据。")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary_path: Path | None = None

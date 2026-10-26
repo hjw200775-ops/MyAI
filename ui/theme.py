@@ -260,7 +260,7 @@ MOTION = MotionScale()
 # 角色化文案（状态系统 / Thinking）
 # --------------------------------------------------------------------------- #
 CHARACTER_NAME = "小悠"
-APP_VERSION_LABEL = "MyAI V1.6.1"
+from app_version import APP_VERSION_LABEL
 
 STATUS_TEXT = {
     "online": "● 小悠在线",

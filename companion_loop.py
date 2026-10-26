@@ -66,7 +66,7 @@ class ActionReviewer:
         if silence is not None and silence < self.config.recent_chat_seconds:
             return 'CANCEL'
         if cooling:
-            return 'CANCEL'
+            return 'DEFER' if now + timedelta(seconds=self.config.delay_seconds) < expires else 'CANCEL'
         if silence is None or not activity.available or activity.busy or activity.user_active:
             return 'DEFER' if now + timedelta(seconds=self.config.delay_seconds) < expires else 'CANCEL'
         if action['action_type'] == 'rest_reminder' and self.config.morning_hour <= now.hour < self.config.evening_hour:
