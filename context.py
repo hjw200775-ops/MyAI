@@ -60,7 +60,22 @@ class ContextBuilder:
 
     def build_messages(self, conversation_id: int, options: ContextOptions | None = None) -> list[dict[str, Any]]:
         options = options or ContextOptions()
-        return [{"role": "system", "content": self.build_system_prompt(options)},
+        system = self.build_system_prompt(options)
+        # The same persisted short-term planning history informs ordinary replies.
+        # This data grants no permission and must not be narrated as lived events.
+        from memory import database_connection
+        import json
+        with database_connection() as c:
+            if c.execute("SELECT 1 FROM sqlite_master WHERE name='autonomy_thought'").fetchone():
+                thoughts = [dict(r) for r in c.execute('''SELECT kind,basis,status,reason FROM autonomy_thought
+                    WHERE cid=? ORDER BY id DESC LIMIT 4''',(conversation_id,))]
+                system += ('\n【近期交流意向记录】'+json.dumps(thoughts,ensure_ascii=False)+
+                           '。这是可衰减的交流计划，不是已经做过的活动；未发送的想法不声称已对用户说过。'
+                           '对未回复不指责、不减信任；不要把用户不回复解释为拒绝关系。')
+            if c.execute("SELECT 1 FROM sqlite_master WHERE name='virtual_world_state'").fetchone():
+                from core.virtual_world import VirtualWorld, context_text
+                system += '\n'+context_text(VirtualWorld.read(c))
+        return [{"role": "system", "content": system},
                 *self.build_recent_messages(conversation_id, options.recent_message_limit)]
 
     def build_proactive_messages(self, *, source_text, history, memories, time_text):

@@ -28,8 +28,8 @@ class StatusTests(unittest.TestCase):
         from ui.main_window import WINDOW_TITLE
         self.assertEqual(APP_VERSION_LABEL,theme_label)
         self.assertEqual(WINDOW_TITLE,APP_VERSION_LABEL)
-        self.assertIn('V1.7 Complete',APP_VERSION_LABEL)
-        self.assertIn('源码整合验收',APP_VERSION_LABEL)
+        self.assertIn('V1.7',APP_VERSION_LABEL)
+        self.assertIn('自主陪伴',APP_VERSION_LABEL)
         self.assertNotIn('Stable',APP_VERSION_LABEL)
 
 

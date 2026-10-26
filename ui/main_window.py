@@ -95,7 +95,7 @@ class MainWindow(ctk.CTk):
             self._proactive_notice = ctk.CTkFrame(self.container, fg_color=ctk_color("surface"))
             self._proactive_notice.grid(row=0, column=0, sticky="ew", pady=(0, SPACING.sm))
             ctk.CTkLabel(self._proactive_notice,
-                text="主动陪伴默认开启：仅在有具体理由时发文字，至少间隔60分钟，每日最多8条。\n"
+                text="确认后，小悠会主动开场、延续话题或分享想法；频率随事件和回应调整，夜间减少闲聊。\n"
                      "跟随已保存的文字模型；选择云端时会发送必要文字。只检测空闲/全屏元数据，不读取屏幕。可随时用顶部开关关闭。",
                 justify="left", wraplength=600, font=theme.font(theme.FONT.sm),
                 text_color=ctk_color("text_secondary")).pack(side="left", padx=SPACING.sm, pady=SPACING.sm)

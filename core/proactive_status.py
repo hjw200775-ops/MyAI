@@ -11,6 +11,12 @@ class ProactiveStatus:
 
 
 TEXT = {
+    'background_disabled': '按你的后台设置暂缓主动交流；回到 MyAI 窗口后继续评估',
+    'burst_fuse': '短时间主动消息过多，暂缓发送；现有聊天记录保留',
+    'night_mode': '夜间降低闲聊频率，有明确动机时仍可留下消息',
+    'motivation_wait': '继续想想；有合适的话题再来找你',
+    'away': '等你回到电脑旁再交流',
+    'autonomy_state_invalid': '交流状态或时间待核对，主动发送已暂停',
     'cooldown': '发送间隔冷却中，暂不发送主动消息',
     'restart_cooldown': '重启恢复冷却中，暂不发送主动消息',
     'cross_day_observation': '跨日或恢复观察期内，暂不发送主动消息',
@@ -49,12 +55,21 @@ TEXT = {
     'quiet_hours': '处于静默时段，暂不发送主动消息',
     'draft': '等待你完成当前输入',
     'reply_in_progress': '正在回复你的消息，暂缓主动交流',
-    'window_hidden': '当前未处于可见聊天窗口，暂缓主动交流',
+    'window_hidden': '窗口状态尚不可用，等待窗口恢复后继续评估',
     'preview': '自主交流仅预览：不会发送消息',
     'provider_fault': '模型配置或认证需检查，保存模型设置后再试',
     'waiting_local_model': '等待本地模型恢复',
     'policy_blocked': '当前候选未通过发送许可检查',
 }
+
+# Ordinary waiting is an enabled policy evaluating its next opportunity.
+# These presentation flags never grant permission or bypass runtime checks.
+WAITING_CODES = frozenset({
+    'cooldown','restart_cooldown','cross_day_observation','resume_observation',
+    'reconciliation_cooldown','midnight_guard','unanswered','low_attention',
+    'low_social_drive','low_motivation','motivation_wait','night_mode','away',
+    'draft','reply_in_progress','window_hidden','control_changed','stale_request',
+})
 
 
 def pause_status(code, until=None):
@@ -65,7 +80,7 @@ def pause_status(code, until=None):
             text += '，至 ' + datetime.fromtimestamp(until).astimezone().isoformat(timespec='minutes')
         else:
             text += '，等待明确截止时间或由你解除'
-    return ProactiveStatus(code,text)
+    return ProactiveStatus(code,text,code not in WAITING_CODES)
 
 
 def delivery_status(reason):

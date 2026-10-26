@@ -113,6 +113,11 @@ class DesktopLifecycle:
         if (event.message_id<=self.startup_watermark or not self.is_background()
                 or not self.controller.user_settings.notifications_enabled or not self.tray_ready):
             return
+        # Message delivery is independent from native alerts: fullscreen, active
+        # input and night suppress the alert, never roll back or resend a message.
+        check = getattr(runtime,'notification_allowed',None)
+        if check is not None and not check():
+            return
         try:
             self.tray.notify(event.conversation_id,event.message_id)
         except Exception:

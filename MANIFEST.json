@@ -1,22 +1,57 @@
 {
-  "schema_version": 1,
-  "package": "MyAI_V1.7_Complete",
-  "stage": "source consolidation; offline verified; no live API or manual desktop acceptance",
+  "schema_version": 3,
+  "product": "MyAI",
+  "version": "1.7.1",
+  "edition": "Virtual World and Autonomous Topics",
+  "build_stage": "persistent virtual activities, own thoughts, and empty-chat openers; verified offline; live model and manual desktop acceptance pending",
   "root": "MyAI/",
-  "input_archive": "MyAI(1).zip",
-  "input_sha256": "c6b8af32b35166935a6134dbce59016088de4b6b4d76c710895c2680037b642b",
+  "baseline": {
+    "archive": "MyAI_V1.7_WindowStateFixed_Complete.zip",
+    "sha256": "40cfeff4d5a499aa40e9c7e467b5eb745ae2b9270b90cda5320b08a9bdd1b30e"
+  },
+  "features": [
+    "ordinary_chat",
+    "vision",
+    "model_switching",
+    "persistent_controls_and_topics",
+    "autonomous_state_and_thought_records",
+    "social_drive_curiosity_receptivity",
+    "event_timing_and_explicit_reminders",
+    "generated_first_meeting_and_casual_thoughts",
+    "night_frequency_reduction",
+    "unanswered_feedback",
+    "cross_conversation_event_delivery",
+    "transactional_idempotent_delivery",
+    "unknown_reconciliation",
+    "background_tray",
+    "separate_notification_policy",
+    "persistent_global_virtual_world",
+    "model_generated_multistep_activities",
+    "own_thoughts_and_questions",
+    "experience_formed_interests",
+    "world_events_as_proactive_topics",
+    "ordinary_reply_world_continuity",
+    "new_empty_chat_opener",
+    "settings_virtual_world_view"
+  ],
+  "not_in_this_phase": [
+    "generated_artwork",
+    "TTS",
+    "Live2D",
+    "intentional_delayed_normal_reply"
+  ],
   "verification": {
-    "syntax_files": 95,
-    "local_from_import_symbols_checked": 560,
-    "direct_function_calls_checked": 172,
-    "unresolved_local_symbols": 0,
-    "signature_flags": 0,
-    "offline_test_entries": [
+    "python": "3.14.5",
+    "syntax_files": 103,
+    "offline_entries": [
       "active_companion_test.py",
+      "autonomous_presence_test.py",
       "background_lifecycle_test.py",
       "companion_core_test.py",
       "companion_test.py",
       "deepseek_provider_test.py",
+      "desktop_visibility_test.py",
+      "dynamic_delivery_test.py",
       "foundations_test.py",
       "latency_regression_test.py",
       "ollama_provider_test.py",
@@ -31,54 +66,110 @@
       "presence_b_test.py",
       "proactive_status_test.py",
       "proactive_transaction_test.py",
+      "release_packaging_test.py",
       "settings_test.py",
       "smoke_test.py",
       "stability_test.py",
+      "startup_feedback_test.py",
       "temporal_test.py",
       "title_resilience_test.py",
       "ui_foundation_test.py",
-      "vision_regression_test.py",
-      "release_packaging_test.py"
+      "virtual_world_test.py",
+      "vision_regression_test.py"
     ],
-    "unittest_cases_executed": 439,
+    "cases_current_entry_set": 569,
     "failed_entries": 0,
-    "network_blocked": true,
-    "live_model_api_tested": false,
-    "native_desktop_manually_tested": false
+    "network_disabled_in_tests": true,
+    "dotenv_disabled_in_tests": true,
+    "synthetic_data_only": true,
+    "live_model_API_tested": false,
+    "native_desktop_manually_tested": false,
+    "installed_python_synthetic_migration_check": "PASS",
+    "timezone": "Asia/Shanghai"
   },
-  "excluded_source_files": {
-    ".git": 25,
-    ".venv": 5646,
-    "__pycache__": 123,
-    "work": 23
+  "delivery_policy": {
+    "unified_60_minute_cooldown": false,
+    "normal_daily_eight_cap": false,
+    "burst_fuse_min_seconds": 120,
+    "burst_fuse_max_per_rolling_hour": 6,
+    "max_unanswered_outreach": 2,
+    "internal_tick_seconds": 30,
+    "first_notice_required": true,
+    "saved_explicit_settings_preserved": true
   },
-  "changes": [
+  "privacy_exclusions": [
+    ".env",
+    "real API keys",
+    "user databases and chat history",
+    "logs",
+    "caches",
+    ".git",
+    ".venv",
+    "work/evidence directories"
+  ],
+  "changes_from_baseline": [
+    {
+      "path": "QUICKSTART_V1.7.md",
+      "change": "modified"
+    },
     {
       "path": "README.md",
-      "kind": "modified"
+      "change": "modified"
+    },
+    {
+      "path": "UPDATE_V1.7.1.md",
+      "change": "added"
     },
     {
       "path": "UPDATE_V1.7.md",
-      "kind": "added"
+      "change": "modified"
     },
     {
       "path": "app_version.py",
-      "kind": "modified"
+      "change": "modified"
     },
     {
-      "path": "scripts/build_release.py",
-      "kind": "modified"
+      "path": "context.py",
+      "change": "modified"
     },
     {
-      "path": "tests/proactive_status_test.py",
-      "kind": "modified"
+      "path": "core/autonomous_presence.py",
+      "change": "modified"
     },
     {
-      "path": "tests/release_packaging_test.py",
-      "kind": "added"
+      "path": "core/autonomous_runtime.py",
+      "change": "modified"
+    },
+    {
+      "path": "core/proactive_policy.py",
+      "change": "modified"
+    },
+    {
+      "path": "core/virtual_world.py",
+      "change": "added"
+    },
+    {
+      "path": "tests/autonomous_presence_test.py",
+      "change": "modified"
+    },
+    {
+      "path": "tests/desktop_visibility_test.py",
+      "change": "modified"
+    },
+    {
+      "path": "tests/virtual_world_test.py",
+      "change": "added"
+    },
+    {
+      "path": "ui/controller.py",
+      "change": "modified"
+    },
+    {
+      "path": "ui/pages.py",
+      "change": "modified"
     }
   ],
-  "file_hash_scope": "All files under MyAI/ except MANIFEST.json itself. ZIP sidecar hash covers entire archive.",
+  "hash_scope": "All files under MyAI/ except MANIFEST.json. Sidecar SHA-256 covers whole ZIP including manifest.",
   "files": [
     {
       "path": ".env.example",
@@ -92,8 +183,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "size": 13163,
-      "sha256": "355ec1653d16b1fada2d4fba2b5d89028bf80f79eabbaffb9590a79be059d19a"
+      "size": 13976,
+      "sha256": "c2def48ec17a56b6963535c59248d756f6aef049e24817d5550f0a65f83f6ecb"
     },
     {
       "path": "LICENSE",
@@ -101,14 +192,24 @@
       "sha256": "7e2003311cd0a9f968dd7b1fc38e44be28414207a5f076de5708810fa2bd65bd"
     },
     {
+      "path": "QUICKSTART_V1.7.md",
+      "size": 4306,
+      "sha256": "dea5f68ef57b72cee9879fe258d8aae258720f2eaf51ec7034a4e6bc0b260b8f"
+    },
+    {
       "path": "README.md",
-      "size": 7038,
-      "sha256": "50d3d0adae6ac9d137738f7046dcff992612c7c4939a4c2021bf3354bb34bed0"
+      "size": 7695,
+      "sha256": "af0749ea4c7f5b2424cc94806f32c563d40c25388bf84970061c885fe8595b42"
+    },
+    {
+      "path": "UPDATE_V1.7.1.md",
+      "size": 7894,
+      "sha256": "03bc005f485315ddd6402a92fd21fce7bfc87fd2f635b81bef049687efe2b6f9"
     },
     {
       "path": "UPDATE_V1.7.md",
-      "size": 5452,
-      "sha256": "d806473efdc852f800f6be877c33c6e889800fa939a7103c4908189f32c7cb89"
+      "size": 10251,
+      "sha256": "e9738b6af32c75c65231e7512593ef7b117324397fbb9a17c4121207bbc2e16d"
     },
     {
       "path": "affect_state.py",
@@ -122,8 +223,8 @@
     },
     {
       "path": "app_version.py",
-      "size": 206,
-      "sha256": "cab9f4d738b1f23beeeee4ded8c197019f378fed03a00c91ca87dc7edef60263"
+      "size": 209,
+      "sha256": "7274b9892fb350bf031964d862536800c7de944d226076ddea3dae3c63887e45"
     },
     {
       "path": "assets/character/xiaoyou_avatar.png",
@@ -147,8 +248,8 @@
     },
     {
       "path": "context.py",
-      "size": 5206,
-      "sha256": "24ad069a5a1fc2804f4ef67c92fa2739a1033a4aa0971de914635a481774cf35"
+      "size": 6416,
+      "sha256": "2ac1f263c0e99a1f23560c6eb2c8894df87e8ed74b45f88c7d32aebdcac45f08"
     },
     {
       "path": "core/__init__.py",
@@ -157,13 +258,23 @@
     },
     {
       "path": "core/active_companion.py",
-      "size": 33675,
-      "sha256": "4c6a457e4b45dcdefb94ffea4455b2777253e198b26c97607d4a52fa590852a3"
+      "size": 33700,
+      "sha256": "8875e437059f413f6a5bf4bc96e202fcb99f5aa0b5819ae4c6482c8ae1b2d37e"
+    },
+    {
+      "path": "core/autonomous_presence.py",
+      "size": 20877,
+      "sha256": "4f9bd2b8d22102e08203d681ab4fcdf5a3a68d31a22db8a16608f4325aa0317f"
+    },
+    {
+      "path": "core/autonomous_runtime.py",
+      "size": 23918,
+      "sha256": "3f23e36e733da930cf8d3179164c1a113679f8a17290410eca463354e276b4e9"
     },
     {
       "path": "core/companion_runtime.py",
-      "size": 2700,
-      "sha256": "9913e01f948f5199577fb426c20332f5671d38a936657a18caf07248d6c54c06"
+      "size": 3827,
+      "sha256": "6f5771a7b600b2eb400bc04c103181806ce2574e25d1d5d49e2ed3c883556c8c"
     },
     {
       "path": "core/companion_state.py",
@@ -172,8 +283,8 @@
     },
     {
       "path": "core/desktop_lifecycle.py",
-      "size": 5655,
-      "sha256": "59617681bf89ede3ef1f4a861fdece57adf6cdb48dc34bc5d9d1d67f828e60a5"
+      "size": 5950,
+      "sha256": "95e5ee0e22c1ee48cb660aead077aeeadd8263707dcbe1eaf5724c4f3d4ec956"
     },
     {
       "path": "core/events.py",
@@ -187,8 +298,8 @@
     },
     {
       "path": "core/presence.py",
-      "size": 44928,
-      "sha256": "7e4e0f677c3d8a595a824b420d4d7e8a5879dde89b0406eb5e87948dbf42fdd8"
+      "size": 45486,
+      "sha256": "a478c8d573659faa3f0a147282e4d6a17418633edc376f8689ad7d10d18c5e71"
     },
     {
       "path": "core/presence_cleanup.py",
@@ -202,8 +313,8 @@
     },
     {
       "path": "core/proactive_delivery.py",
-      "size": 29715,
-      "sha256": "378e10fb8dfe9d27f7e47f6e31ab5f29621422b6427eb1b1456681c43c376dca"
+      "size": 31079,
+      "sha256": "86fd579e491e7341e113c70543dc32134965901aba84bc80974c1671b984adea"
     },
     {
       "path": "core/proactive_generation.py",
@@ -212,13 +323,13 @@
     },
     {
       "path": "core/proactive_policy.py",
-      "size": 3164,
-      "sha256": "4282596c743650a2a250e3e5b8e5a58c32b04fd97dab4868c4b04d0396ad3289"
+      "size": 3428,
+      "sha256": "4ab9e84b75c31aada2197dc58ed8aabc6b35aaba6fca9654c8ae01c1e5405fed"
     },
     {
       "path": "core/proactive_status.py",
-      "size": 5123,
-      "sha256": "ab3f4bc7b1a58a8922736ded2c872a296c10ccc78a2ce3354199f5bc1b3a7de9"
+      "size": 6158,
+      "sha256": "ab3e7d1bfcaca95cf394b814bb05e6ba424c11e6653a1315658080b0889129bd"
     },
     {
       "path": "core/social_drive.py",
@@ -239,6 +350,11 @@
       "path": "core/topic_policy.py",
       "size": 3089,
       "sha256": "468dad160fd4b61e9f222ba31a568635dda3ae0e810d315f7846e41b42dc11bc"
+    },
+    {
+      "path": "core/virtual_world.py",
+      "size": 20404,
+      "sha256": "041e530c04c263edc2ce0870c7fcf922644d34107f4733342a1b2050b4676d05"
     },
     {
       "path": "core/windows_tray.py",
@@ -412,13 +528,18 @@
     },
     {
       "path": "settings.py",
-      "size": 7178,
-      "sha256": "f81b5fb94de659a6d2f8b6479199325b15281c3db734d3656c63374bc4e52813"
+      "size": 7223,
+      "sha256": "e4ce815dfb28cf200c94cc29217de2a9fcfe8ecc62ce7ef7969ace1b2e55a422"
     },
     {
       "path": "tests/active_companion_test.py",
-      "size": 25320,
-      "sha256": "42fe426ba60c1834bccf4a92f46819d49fbd01acfc95c1a85bb47362007a1a7e"
+      "size": 25503,
+      "sha256": "4ab46f97efc60de361c8286f385a605052436aa62daab0736bf092fd21bd29c2"
+    },
+    {
+      "path": "tests/autonomous_presence_test.py",
+      "size": 23502,
+      "sha256": "de6df414599dc12c6d86467b81808e12beab5dc0063d2c0df623dc15f779c5c0"
     },
     {
       "path": "tests/background_lifecycle_test.py",
@@ -439,6 +560,16 @@
       "path": "tests/deepseek_provider_test.py",
       "size": 2296,
       "sha256": "b85cbb0982fe6fa0fe863bf973b77e92d69d61df857bd1616f9eff670776281e"
+    },
+    {
+      "path": "tests/desktop_visibility_test.py",
+      "size": 7655,
+      "sha256": "c47a4f5248f88d1a5735fe5e5e4f5d0780a4c250cfc981ffd8fbdab397425fe0"
+    },
+    {
+      "path": "tests/dynamic_delivery_test.py",
+      "size": 4097,
+      "sha256": "5f765ce0b64c72e08e0294f9393318faba2b70588192fd1d57e58767664d6a7d"
     },
     {
       "path": "tests/foundations_test.py",
@@ -462,8 +593,8 @@
     },
     {
       "path": "tests/presence_a_test.py",
-      "size": 32056,
-      "sha256": "2e790cdccb7a9968e6c617a172dcfc73062917147a3eeabdd233ac11d8f960ee"
+      "size": 32133,
+      "sha256": "8bec32093a6a653775c5769b391ab7d80acff4b96250c12d9fd36518708bcb21"
     },
     {
       "path": "tests/presence_b2_test.py",
@@ -502,8 +633,8 @@
     },
     {
       "path": "tests/proactive_status_test.py",
-      "size": 1773,
-      "sha256": "cca9b16e463a9e11546296acfa44e9fd1aca515cbec48fb4d77a18ec0313a9ef"
+      "size": 1758,
+      "sha256": "13c9ded8a4edac3302b05fd835406e2b4f7ef4dd4b0b1c94f9b66965b2571e96"
     },
     {
       "path": "tests/proactive_transaction_test.py",
@@ -541,6 +672,11 @@
       "sha256": "389bb92c21a29cc8a5a595d683f38d41ee9490d3658d0a7efc612f0b1e2d6004"
     },
     {
+      "path": "tests/startup_feedback_test.py",
+      "size": 6402,
+      "sha256": "a895178230ee28b4ac2bbf79eacf180a97909fc3b7e693941bfc6fb17b0e70fa"
+    },
+    {
       "path": "tests/temporal_test.py",
       "size": 7329,
       "sha256": "c9479e4e60001d19d44645525076b960aa696d230987c96213cd5e2d71ae92e0"
@@ -554,6 +690,11 @@
       "path": "tests/ui_foundation_test.py",
       "size": 23620,
       "sha256": "f03798e72b5ced1453a283880e922dea59431dc0902340043e39a2dabf58e86c"
+    },
+    {
+      "path": "tests/virtual_world_test.py",
+      "size": 20812,
+      "sha256": "e4e4238f15b71ca0c1f1e5a88fcf8a13c25dd9657cea9948661229651af266f9"
     },
     {
       "path": "tests/vision_regression_test.py",
@@ -572,8 +713,8 @@
     },
     {
       "path": "ui/app.py",
-      "size": 1816,
-      "sha256": "931b5dfc2a38a6af0c1f9199dd0124479ca4170bcc749302de667b5327162376"
+      "size": 1897,
+      "sha256": "a5153e37573a14571b70c8e797980e9f30ad2d6baba3d1b9516eaa40032357a8"
     },
     {
       "path": "ui/assets.py",
@@ -587,13 +728,13 @@
     },
     {
       "path": "ui/chat_view.py",
-      "size": 21547,
-      "sha256": "38b5e1c430d5537cde9c12c5824bb507cd4315542d89640af746b80d9d4b5ab1"
+      "size": 21668,
+      "sha256": "81d8df2c82d109968d27bea39c84572e6f786c5b90459e2e395b37a2ff7f7281"
     },
     {
       "path": "ui/controller.py",
-      "size": 28282,
-      "sha256": "8d63fc7f203efcdb9acc713f8dc6f4a15345d0ed2ed4d06e2158f258ebdc68df"
+      "size": 30338,
+      "sha256": "77787c77e453c519904b239dc0659783218677e5e8d15447e6a1bb49cf74edd3"
     },
     {
       "path": "ui/dialogs.py",
@@ -612,8 +753,8 @@
     },
     {
       "path": "ui/main_window.py",
-      "size": 13148,
-      "sha256": "4499f7b8bb4db4cf4b79c13b59d40cf6536bcf04417a4b970c1ea4815f1575b2"
+      "size": 13163,
+      "sha256": "ac276a9939650150f3ca54692f0da12f90f3887af53e49b33f844ebf2c6040c5"
     },
     {
       "path": "ui/message_bubble.py",
@@ -632,8 +773,8 @@
     },
     {
       "path": "ui/pages.py",
-      "size": 29913,
-      "sha256": "637b0545e531ab662445330123566fb9e1388d50ef0b85eb63d6bc9f51788c0e"
+      "size": 32502,
+      "sha256": "171226ce200a4a9387b5c52474c3e17891efeb2403d49566bff247dacdfd8e56"
     },
     {
       "path": "ui/platform_win.py",
@@ -670,5 +811,56 @@
       "size": 2016,
       "sha256": "0c8ef33a744766f24e920ba04d3d45ec6a662f5ebcf3b2270708dbdde76286ed"
     }
-  ]
+  ],
+  "startup_fix": {
+    "confirmed_cause": "tzlocal and tzdata absent from installed virtualenv",
+    "changes": [
+      "persistent classified startup errors",
+      "retry on enable or review",
+      "clear-boundaries feedback",
+      "settings save feedback and switch resync"
+    ],
+    "installed_environment_dependencies": {
+      "tzlocal": "5.4.4",
+      "tzdata": "2026.5"
+    },
+    "actual_environment_synthetic_startup_passed": true,
+    "actual_environment_zone": "Asia/Shanghai"
+  },
+  "window_policy": {
+    "navigation_page_required": false,
+    "background_permissions_preserved": true,
+    "ordinary_waiting_keeps_enabled_label": true,
+    "explicit_controls_and_ledger_faults_still_pause": true
+  },
+  "world_policy": {
+    "global_across_conversations": true,
+    "fictional_role_simulation": true,
+    "fixed_rotating_topics_removed": true,
+    "elapsed_time_does_not_complete_steps": true,
+    "real_tool_execution": false,
+    "plan_min_interval_seconds": 900,
+    "plan_max_interval_seconds": 10800,
+    "plan_retry_backoff_seconds": 900,
+    "pending_plan_expiry_seconds": 300,
+    "normal_dialogue_priority_seconds": 120,
+    "private_life_may_continue_while_away": true,
+    "public_delivery_while_away": false,
+    "empty_chat_opening_delay_seconds": 8,
+    "empty_chat_opener_is_user_invited": true,
+    "opener_preserves_real_unanswered_history": true,
+    "event_share_mark_atomic_with_delivery": true,
+    "source_delete_cascades": true
+  },
+  "migration": {
+    "new_tables": [
+      "virtual_world_state",
+      "virtual_activity",
+      "virtual_event",
+      "virtual_interest"
+    ],
+    "added_column": "autonomy_thought.world_event",
+    "legacy_data_preserved": true,
+    "retired_candidates": "old self:* fixed rotating topics; sent history retained"
+  }
 }

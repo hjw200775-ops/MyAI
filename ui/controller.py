@@ -70,6 +70,8 @@ class ChatController:
     def __init__(self, *, thread_factory: Callable[..., threading.Thread] | None = None):
         self.closed = False
         self.desktop_status = ""
+        self.proactive_runtime_error = ''
+        self.proactive_feedback = ''
         self._thread_factory = thread_factory or (
             lambda **kw: threading.Thread(daemon=True, **kw))
         self._result_queue: "queue.Queue[ReplyEvent]" = queue.Queue()
@@ -216,10 +218,30 @@ class ChatController:
         if runtime is not None:
             runtime.status = self.proactive_status
 
+        if enabled and self.proactive_runtime_error and getattr(self,'_runtime_factory',None) is not None:
+            self.retry_proactive_runtime()
+
     def clear_presence_boundaries(self):
         """Explicit user UI action, never inferred from model output."""
         self.invalidate_all()
         self.presence.resume(clear_boundaries=True)
+        self.proactive_feedback = ('解除指令已保存；控制存储状态仍需重新启动检查。' if self.presence.failed
+                                  else '已解除你设置的话题限制和暂停。')
+        runtime = getattr(self,'proactive_runtime',None)
+        if runtime is not None and not runtime.closed:
+            runtime.next_tick = runtime.delivery.monotonic()
+
+    def retry_proactive_runtime(self):
+        runtime = getattr(self,'proactive_runtime',None)
+        if runtime is not None and not runtime.closed:
+            return runtime
+        factory = getattr(self,'_runtime_factory',None)
+        if factory is None:
+            self.proactive_runtime_error = self.proactive_runtime_error or '主动运行时尚未启动，请重新打开 MyAI'
+            self.proactive_status = self.proactive_runtime_error
+            return None
+        self.proactive_status = '正在启动主动陪伴'
+        return factory()
 
     def set_presence_mode(self, enabled, *, shadow=True):
         """Explicit UI choice; enabling never bypasses the existing notice."""
@@ -273,6 +295,23 @@ class ChatController:
         self.invalidate_all()
         self.conversation_id = int(conversation_id)
         self.clear_image()
+        self._notify_conversation_opened()
+
+    def _notify_conversation_opened(self):
+        runtime = getattr(self,'proactive_runtime',None)
+        opened = getattr(runtime,'conversation_opened',None)
+        if runtime is not None and not runtime.closed and callable(opened):
+            try:
+                opened(self.conversation_id)
+            except (sqlite3.Error,ValueError):
+                self.proactive_status = '空聊天开场暂不可用，稍后重试；普通聊天仍可使用'
+
+    def virtual_world_summary(self):
+        runtime = getattr(self,'proactive_runtime',None)
+        world = getattr(runtime,'world',None)
+        if world is None:
+            return '小悠的虚拟世界会在自主运行时启动后继续。'
+        return world.describe()
 
     def new_conversation(self, title: str = "新对话") -> int:
         self.switch_conversation(create_conversation(title))
@@ -288,6 +327,7 @@ class ChatController:
         if delete_conversation(conversation_id) and was_current:
             remaining = list_conversations()
             self.conversation_id = remaining[0][0] if remaining else create_conversation()
+            self._notify_conversation_opened()
             return True
         return False
 

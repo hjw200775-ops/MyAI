@@ -123,10 +123,11 @@ class SliceA(unittest.TestCase):
         self.repo.now=lambda:1000;self.repo.accept('我很忙')
         with self.repo.connection() as c:self.assertFalse(self.repo.allows_proactive(c,1e9))
 
-    def test_defaults_are_disabled_and_shadow(self):
+    def test_phase2_defaults_enable_autonomy_after_notice(self):
         from settings import UserSettings
-        self.assertFalse(UserSettings().presence_enabled)
-        self.assertTrue(UserSettings().presence_shadow_mode)
+        self.assertTrue(UserSettings().presence_enabled)
+        self.assertFalse(UserSettings().presence_shadow_mode)
+        self.assertFalse(UserSettings().proactive_notice_seen)
 
     def pipeline(self, welcome=True, shadow=False):
         self.wall=datetime(2026,10,18,9,tzinfo=timezone.utc);self.mono=0
@@ -502,7 +503,7 @@ class SliceA(unittest.TestCase):
     def test_unanswered_status_not_reported_as_boundary(self):
         runtime=self.pipeline();self.deliver(runtime);self.advance(3601);runtime.evaluate()
         self.assertEqual(runtime.status_info.code,'unanswered')
-        self.assertTrue(runtime.status_info.paused)
+        self.assertFalse(runtime.status_info.paused)
         self.assertNotIn('边界',runtime.status)
         self.assertIn('未回复',runtime.status)
 

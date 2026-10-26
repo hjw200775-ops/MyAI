@@ -53,6 +53,7 @@ class Request:
     cancelled: threading.Event
     boundary_revision: int = 0
     boundaries: tuple = ()
+    thought_id: int = 0
 
 
 @dataclass(frozen=True)

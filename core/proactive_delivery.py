@@ -73,8 +73,10 @@ class Ticket:
 
 
 class DeliveryService:
-    def __init__(self, db_path, quota_zone, *, utc=None, monotonic=None):
+    def __init__(self, db_path, quota_zone, *, utc=None, monotonic=None, dynamic=False):
         self.db_path = Path(db_path)
+        self.dynamic = bool(dynamic)
+        self.quota_slots = 1000 if self.dynamic else 8
         self.zone = ZoneInfo(quota_zone)
         self.utc = utc or (lambda: datetime.now(timezone.utc))
         self.monotonic = monotonic or time.monotonic
@@ -104,11 +106,22 @@ class DeliveryService:
                         message_id INTEGER NOT NULL UNIQUE, conversation_id INTEGER NOT NULL,
                         checked_utc TEXT NOT NULL, confirmed_utc TEXT);
                     CREATE TABLE IF NOT EXISTS proactive_quota (
-                        day TEXT NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 8),
+                        day TEXT NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 1000),
                         send_key TEXT NOT NULL, PRIMARY KEY(day,slot), UNIQUE(day,send_key));
                     CREATE TABLE IF NOT EXISTS proactive_fault (
                         id INTEGER PRIMARY KEY CHECK(id=1), reason TEXT NOT NULL);
                 ''')
+                quota_sql = conn.execute("SELECT sql FROM sqlite_master WHERE name='proactive_quota'").fetchone()[0]
+                if 'BETWEEN 1 AND 8)' in quota_sql:
+                    # Preserve every receipt and both midnight holds in one migration.
+                    conn.execute('BEGIN IMMEDIATE')
+                    conn.execute('ALTER TABLE proactive_quota RENAME TO proactive_quota_v1')
+                    conn.execute('''CREATE TABLE proactive_quota (
+                        day TEXT NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 1000),
+                        send_key TEXT NOT NULL, PRIMARY KEY(day,slot), UNIQUE(day,send_key))''')
+                    conn.execute('INSERT INTO proactive_quota SELECT * FROM proactive_quota_v1')
+                    conn.execute('DROP TABLE proactive_quota_v1')
+                    conn.commit()
                 columns = {row['name'] for row in conn.execute('PRAGMA table_info(proactive_sent)')}
                 if 'message_deleted' not in columns:
                     conn.execute('ALTER TABLE proactive_sent ADD COLUMN message_deleted INTEGER NOT NULL DEFAULT 0')
@@ -234,7 +247,7 @@ class DeliveryService:
             LEFT JOIN messages m ON m.id=s.message_id''').fetchall()
         holds = {}
         for row in conn.execute('SELECT day,slot,send_key FROM proactive_quota'):
-            if type(row['slot']) is not int or not 1 <= row['slot'] <= 8:
+            if type(row['slot']) is not int or not 1 <= row['slot'] <= 1000:
                 return True, []
             holds.setdefault(row['send_key'], set()).add(row['day'])
         keys = {row['send_key'] for row in rows}
@@ -381,15 +394,19 @@ class DeliveryService:
                 raise DeliveryBlocked(self.blocked)
             if now < cutoff:
                 raise DeliveryBlocked('reconciliation_cooldown')
-        if self.had_history and mono-self.started < 3600:
+        if self.had_history and mono-self.started < (30 if self.dynamic else 3600):
             raise DeliveryBlocked('restart_cooldown')
-        if self.cross_day and mono-self.started < 600:
+        if self.cross_day and mono-self.started < (30 if self.dynamic else 600):
             raise DeliveryBlocked('cross_day_observation')
-        if self.last_confirmed_mono is not None and mono-self.last_confirmed_mono < 3600:
+        minimum = 120 if self.dynamic else 3600
+        if self.last_confirmed_mono is not None and mono-self.last_confirmed_mono < minimum:
             raise DeliveryBlocked('cooldown')
         last = conn.execute('SELECT confirmed_utc FROM proactive_sent ORDER BY rowid DESC LIMIT 1').fetchone()
-        if last and (last[0] is None or (now-datetime.fromisoformat(last[0])).total_seconds() < 3600):
+        if last and (last[0] is None or (now-datetime.fromisoformat(last[0])).total_seconds() < minimum):
             raise DeliveryBlocked('cooldown')
+        if self.dynamic and conn.execute('''SELECT COUNT(*) FROM proactive_sent
+                WHERE julianday(checked_utc)>julianday(?)-1.0/24''', (now.isoformat(),)).fetchone()[0] >= 6:
+            raise DeliveryBlocked('burst_fuse')
 
     @contextmanager
     def transaction(self):
@@ -433,7 +450,7 @@ class DeliveryService:
             self.require_integrity(conn)
             self.check_limits(conn, now, mono)
             for day in (self.day(now), (now.astimezone(self.zone).date()+timedelta(days=1)).isoformat()):
-                if conn.execute('SELECT COUNT(*) FROM proactive_quota WHERE day=?', (day,)).fetchone()[0] >= 8:
+                if conn.execute('SELECT COUNT(*) FROM proactive_quota WHERE day=?', (day,)).fetchone()[0] >= self.quota_slots:
                     raise DeliveryBlocked('daily_limit')
 
     def commit(self, ticket, text, *, final_review, dry_run=False, fault=None, validate=None):
@@ -483,7 +500,7 @@ class DeliveryService:
                 days = {self.day(now), (now.astimezone(self.zone).date()+timedelta(days=1)).isoformat()}
                 for day in days:
                     used = {r[0] for r in conn.execute('SELECT slot FROM proactive_quota WHERE day=?', (day,))}
-                    slot = next((n for n in range(1,9) if n not in used), None)
+                    slot = next((n for n in range(1,self.quota_slots+1) if n not in used), None)
                     if slot is None:
                         raise DeliveryBlocked('daily_limit')
                     conn.execute('INSERT INTO proactive_quota VALUES(?,?,?)', (day, slot, ticket.send_key))

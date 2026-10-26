@@ -6,7 +6,7 @@
 
 MyAI 不是简单的聊天机器人。它尝试构建一个具备长期记忆、角色状态、情绪与关系模型、图片理解、多模型支持，以及主动陪伴基础架构的个人 AI 助手。
 
-> 当前版本：**V1.7 Complete · 源码整合验收**。这是完整源码包；验证范围、启动方法及默认开关见 [UPDATE_V1.7.md](UPDATE_V1.7.md)。
+> 当前版本：**V1.7.1 · 自主陪伴 · 虚拟世界**。完整源码包，新增跨聊天的虚拟活动、持续想法、自主话题和新空聊天开场。范围与限制见 [UPDATE_V1.7.1.md](UPDATE_V1.7.1.md)，启动见 [QUICKSTART_V1.7.md](QUICKSTART_V1.7.md)。
 
 ---
 
@@ -40,9 +40,13 @@ MyAI 不是简单的聊天机器人。它尝试构建一个具备长期记忆、
 - `CompanionState`
 - Time Awareness（时间感知）
 - Proactive Decision（`DecisionEngine` / `ActionReviewer`）
-- V1.7 ActiveCompanion：普通回复提交、Presence 边界、Topic / Opinion、注意力、Social Drive、主动策略与可靠投递；旧 `companion_loop.py` 保留。
+- 自主存在：每 30 秒本地更新交流倾向、好奇与回应反馈；持久保存近期交流意向，不依赖用户输入才推进。
+- 动态主动：首次见面生成开场，事件跟进、延续、共同记忆、好奇与闲聊；结合时间、关系、情绪和回应决定表达。
+- `AutonomousCompanion` 使用原 `DeliveryService` 事务、幂等与 UNKNOWN 对账；普通聊天、Presence 边界与角色观点机制保留。
 - 后台运行、Windows 系统托盘、原生气泡通知；通知点击可返回对应会话。
-- 首次告知确认和主动陪伴开关控制发送；Presence 默认关闭、shadow 默认开启，完整保留原有设置。
+- 新配置默认启用自主交流、关闭仅预览；首次说明确认前不生成或发送。已有配置中的显式关闭、预览选择继续保留。
+- 夜间降频；其他应用和全屏不禁止消息入库，通知另行降低强度。未回复会降低主动频率，连续两条未回应后等待真实输入。
+- 完整使用方法见 [QUICKSTART_V1.7.md](QUICKSTART_V1.7.md)。
 - User Activity（`user_activity.py`）：用户活动采样
 - Event System：`EventLog`（界面生命周期事件）与 `companion_events`（数据库中的共同经历事件）分开保留
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 from tkinter import messagebox
 
 import sqlite3
+import time
 import customtkinter as ctk
 
 from . import theme
@@ -294,8 +295,8 @@ class SettingsPage(ctk.CTkFrame):
         self._proactive_value = ctk.BooleanVar(value=controller.proactive_enabled)
         ctk.CTkSwitch(proactive_card, text="允许小悠主动发文字消息", variable=self._proactive_value,
                       command=self._toggle_proactive).pack(anchor="w", padx=SPACING.lg, pady=SPACING.sm)
-        _body_label(proactive_card, "平衡型 · 至少间隔60分钟 · 每日最多8条 · 22:00–05:00静默。")
-        _body_label(proactive_card, "自主交流可基于小悠的兴趣开口；未回应时会暂停。默认关闭，预览不发送。")
+        _body_label(proactive_card, "按事件和交流动机安排时机，不再统一等待60分钟或每天限8条；夜间降低闲聊频率。")
+        _body_label(proactive_card, "小悠可以自己找话题；未回复时降低主动程度，连续两条未回应后等待你回来。游戏和全屏时可留下消息，减少弹窗。")
         self._presence_value = ctk.BooleanVar(value=controller.user_settings.presence_enabled)
         self._presence_shadow = ctk.BooleanVar(value=controller.user_settings.presence_shadow_mode)
         ctk.CTkSwitch(proactive_card, text="启用自主交流", variable=self._presence_value,
@@ -307,8 +308,17 @@ class SettingsPage(ctk.CTkFrame):
         self._proactive_status = ctk.CTkLabel(proactive_card, text="", justify="left", anchor="w",
             wraplength=SIZE.content_max-64, font=theme.font(FONT.sm), text_color=ctk_color("text_secondary"))
         self._proactive_status.pack(fill="x", padx=SPACING.lg, pady=(0,SPACING.sm))
-        _quiet_button(proactive_card, "核对时间 / 重查账本", self._review_proactive, width=160).pack(
+        _quiet_button(proactive_card, "重试启动 / 核对发送状态", self._review_proactive, width=200).pack(
             anchor="w", padx=SPACING.lg, pady=(0,SPACING.sm))
+
+        world_card = Card(column)
+        world_card.pack(fill='x',padx=SPACING.sm,pady=(0,SPACING.md))
+        _section_label(world_card,'小悠的世界')
+        _body_label(world_card,'小悠会延续自己的虚拟活动、积累兴趣和想法，选择想与你分享的话题。构思会使用当前文字模型；仅预览时不调用。')
+        self._world_status = ctk.CTkLabel(world_card,text='',justify='left',anchor='w',
+            wraplength=SIZE.content_max-64,font=theme.font(FONT.sm),text_color=ctk_color('text_secondary'))
+        self._world_status.pack(fill='x',padx=SPACING.lg,pady=(0,SPACING.md))
+        self._world_refresh_at = 0.
 
         background_card = Card(column)
         background_card.pack(fill='x',padx=SPACING.sm,pady=(0,SPACING.md))
@@ -322,7 +332,7 @@ class SettingsPage(ctk.CTkFrame):
             self._background_values[key] = value
             ctk.CTkSwitch(background_card,text=label,variable=value,
                 command=self._toggle_background).pack(anchor='w',padx=SPACING.lg,pady=SPACING.sm)
-        _body_label(background_card,'主动交流仍受总开关、暂停、话题限制、静默和额度约束。关闭后台运行时，× 最小化到任务栏；真正退出请用托盘“退出 MyAI”。')
+        _body_label(background_card,'虚拟世界构思和主动交流遵守总开关、预览、暂停与后台权限；夜间降低闲聊和弹窗。关闭后台运行时，× 最小化到任务栏；真正退出请用托盘“退出 MyAI”。')
         self._desktop_status = ctk.CTkLabel(background_card,text='',justify='left',anchor='w',
             wraplength=SIZE.content_max-64,font=theme.font(FONT.sm))
         self._desktop_status.pack(fill='x',padx=SPACING.lg,pady=(0,SPACING.sm))
@@ -424,15 +434,19 @@ class SettingsPage(ctk.CTkFrame):
         try:
             self.controller.clear_presence_boundaries()
         except Exception:
-            self.controller.proactive_status = '解除未能保存，继续保持限制'
+            self.controller.proactive_feedback = '解除未能保存，继续保持限制，请重试。'
         self.sync_proactive()
 
     def _toggle_presence(self):
         try:
             self.controller.set_presence_mode(self._presence_value.get(), shadow=self._presence_shadow.get())
-        except (OSError, ValueError):
+        except (OSError, ValueError, sqlite3.Error):
             self._presence_value.set(self.controller.user_settings.presence_enabled)
             self._presence_shadow.set(self.controller.user_settings.presence_shadow_mode)
+            self.controller.proactive_feedback = '自主交流设置未能保存，请重试。'
+        else:
+            self.controller.proactive_feedback = ('设置已保存：仅预览，不发送。' if self.controller.user_settings.presence_shadow_mode
+                else '自主交流设置已保存。')
         self.sync_proactive()
 
     def _toggle_proactive(self):
@@ -454,16 +468,36 @@ class SettingsPage(ctk.CTkFrame):
             value.set(getattr(self.controller.user_settings,key))
         self._desktop_status.configure(text=self.controller.desktop_status)
         self._proactive_value.set(self.controller.proactive_enabled)
-        zone = getattr(self.controller, 'proactive_zone', '待确认')
-        text = self.controller.proactive_status+'\n额度时区：'+zone
+        self._presence_value.set(self.controller.user_settings.presence_enabled)
+        self._presence_shadow.set(self.controller.user_settings.presence_shadow_mode)
+        zone = getattr(self.controller, 'proactive_zone', '尚未初始化')
+        error = getattr(self.controller,'proactive_runtime_error','')
+        feedback = getattr(self.controller,'proactive_feedback','')
+        text = (error or self.controller.proactive_status)+'\n发送记录时区：'+zone
+        if feedback:
+            text += '\n'+feedback
         if getattr(self, '_last_proactive_text', None) != text:
             self._proactive_status.configure(text=text)
             self._last_proactive_text = text
+        world_label = getattr(self,'_world_status',None)
+        if world_label is not None and time.monotonic() >= getattr(self,'_world_refresh_at',0.):
+            self._world_refresh_at = time.monotonic()+2
+            try:
+                world_text = self.controller.virtual_world_summary()
+            except (sqlite3.Error,ValueError):
+                world_text = '暂时无法读取虚拟生活记录，请稍后重试。'
+            if world_text != getattr(self,'_last_world_text',None):
+                world_label.configure(text=world_text)
+                self._last_world_text = world_text
 
     def _review_proactive(self):
         runtime = getattr(self.controller, 'proactive_runtime', None)
         if runtime is None or runtime.closed:
-            return
+            runtime = self.controller.retry_proactive_runtime()
+            if runtime is None:
+                self.controller.proactive_feedback = '启动未成功，请先解决上方显示的问题后重试。'
+                self.sync_proactive()
+                return
         try:
             if runtime.delivery.blocked in ('clock_rollback','clock_discontinuity','clock_recovery_review_required'):
                 from tkinter import messagebox
@@ -472,7 +506,9 @@ class SettingsPage(ctk.CTkFrame):
                     return
                 runtime.delivery.confirm_corrected_time()
             runtime.reconcile_delivery()
+            runtime.next_tick = runtime.delivery.monotonic()
             self.controller.proactive_status = '已重新检查；未解决的时间或账本问题会继续暂停'
+            self.controller.proactive_feedback = '已重新检查主动运行时和发送账本。'
         except Exception:
             self.controller.proactive_status = '时间或账本尚未确认，继续暂停主动发送'
         self.sync_proactive()

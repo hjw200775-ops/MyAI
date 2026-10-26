@@ -72,7 +72,9 @@ class PipelineTests(unittest.TestCase):
                     conn.execute('DELETE FROM '+table)
         self.clock=Clock();self.threads=Threads()
         self.controller=ChatController(thread_factory=self.threads)
-        self.controller.user_settings=replace(self.controller.user_settings,proactive_enabled=True,proactive_notice_seen=True)
+        # Explicit Phase-1 compatibility fixture; application defaults use autonomy.
+        self.controller.user_settings=replace(self.controller.user_settings,proactive_enabled=True,proactive_notice_seen=True,
+                                              presence_enabled=False,presence_shadow_mode=True)
         self.controller.proactive_enabled=True
         self.controller.companion=self.controller.companion.update(proactive_enabled=True)
         self.cid=self.controller.conversation_id

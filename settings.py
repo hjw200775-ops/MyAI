@@ -62,8 +62,8 @@ class UserSettings:
     ollama_base_url: str = DEFAULT_OLLAMA_BASE_URL
     proactive_enabled: bool = True
     proactive_notice_seen: bool = False
-    presence_enabled: bool = False
-    presence_shadow_mode: bool = True
+    presence_enabled: bool = True
+    presence_shadow_mode: bool = False
     background_enabled: bool = True
     background_proactive_enabled: bool = True
     notifications_enabled: bool = True
@@ -88,8 +88,8 @@ class UserSettings:
             background_enabled=(values.get('background_enabled', True) is True),
             background_proactive_enabled=(values.get('background_proactive_enabled', True) is True),
             notifications_enabled=(values.get('notifications_enabled', True) is True),
-            presence_enabled=(values.get("presence_enabled", False) is True),
-            presence_shadow_mode=(values.get("presence_shadow_mode", True) is not False),
+            presence_enabled=(values.get("presence_enabled", defaults.presence_enabled) is True),
+            presence_shadow_mode=(values.get("presence_shadow_mode", defaults.presence_shadow_mode) is not False),
             proactive_enabled=(values.get("proactive_enabled", defaults.proactive_enabled) is True),
             proactive_notice_seen=(values.get("proactive_notice_seen", False) is True),
             text_provider=_clean_provider(

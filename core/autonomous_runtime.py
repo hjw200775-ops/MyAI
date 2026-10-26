@@ -1,0 +1,428 @@
+"""Autonomous planning on the original single-owner reliable delivery service."""
+from datetime import timedelta
+import queue
+import sqlite3
+import threading
+import json
+
+from core.active_companion import ActiveCompanion, Request, Source, Generated, ProactiveMessageEvent
+from core.autonomous_presence import AutonomousPresence, interruption, build_messages, VERSION
+from core.proactive_delivery import DeliveryBlocked, UnknownCommit
+from core.proactive_generation import generate, acceptable
+from core.proactive_policy import validate, matches
+from core.proactive_status import pause_status
+from time_context import parse_timestamp
+from user_activity import ActivityState
+from core.virtual_world import WorldTask, generate_plan, fingerprint
+
+
+class AutonomousCompanion(ActiveCompanion):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.delivery.dynamic:
+            raise ValueError('Autonomous runtime requires dynamic delivery policy')
+        self.autonomy = AutonomousPresence(self.controller.presence.connection)
+        from dataclasses import replace
+        self.loop.config = replace(self.loop.config,tick_seconds=30)
+        self.next_tick = self.delivery.monotonic()
+        self.last_interruption = None
+        self.snapshot_reason = None
+        self.current_thought = None
+        self.world = self.autonomy.world
+        self.world_job = None
+        self.world_queue = queue.Queue()
+        self.conversation_opened(self.controller.conversation_id)
+
+    def cancel_pending(self):
+        task = getattr(self,'world_job',None)
+        if task is not None:
+            task.cancelled.set()
+        super().cancel_pending()
+
+    def conversation_opened(self, cid):
+        self.assert_main()
+        self.autonomy.open_empty(cid,self.delivery.now().astimezone())
+        self.next_tick = min(self.next_tick,self.delivery.monotonic()+8)
+
+    def _maybe_start_world(self, now):
+        if self.world_job is not None or self.inflight is not None or not self.world.due(now.timestamp()):
+            return False
+        repo = self.controller.presence
+        with repo.connection() as c:
+            recent = c.execute("SELECT created_at FROM messages WHERE role='user' ORDER BY id DESC LIMIT 1").fetchone()
+            when = parse_timestamp(recent[0]) if recent else None
+            # Continuous ordinary dialogue takes priority over background planning.
+            if when is not None and now.timestamp()-when.timestamp() < 120:
+                return False
+            history = [dict(r) for r in c.execute('''SELECT role,content FROM messages
+                WHERE conversation_id=? AND image_path IS NULL ORDER BY id DESC LIMIT 8''',(self.controller.conversation_id,))][::-1]
+            for row in history:
+                row['content'] = row['content'][:1200]
+            source = c.execute("SELECT * FROM messages WHERE conversation_id=? AND role='user' AND image_path IS NULL ORDER BY id DESC LIMIT 1",
+                               (self.controller.conversation_id,)).fetchone()
+            boundaries = tuple((r['id'],r['topic'],r['level'],r['scope']) for r in repo.blocked_topics(c))
+            revision = repo.state(c)['revision']
+            latest = self.autonomy.latest_user(c)
+        snapshot = self.world.claim(now.timestamp())
+        if snapshot is None:
+            return False
+        provider,version = self.provider_snapshot()
+        task = WorldTask(self.controller.conversation_id,source['id'] if source else None,
+            fingerprint(source) if source else '',snapshot['state']['revision'],self.controller.proactive_epoch,
+            provider,version,getattr(provider,'config',None),revision,boundaries,latest,threading.Event(),snapshot)
+        self.world_job = task
+        self.status = '小悠正在自己的虚拟世界里构思；有想分享的内容再来找你'
+        try:
+            self.thread_factory(target=lambda:self.world_queue.put(generate_plan(task,history,now))).start()
+        except Exception:
+            self.world_job = None
+            task.cancelled.set()
+            self.world.defer(now.timestamp(),'world_plan_failed')
+        return True
+
+    def _pump_world(self):
+        while True:
+            try:
+                result = self.world_queue.get_nowait()
+            except queue.Empty:
+                return
+            task = result.task
+            if task is not self.world_job:
+                continue
+            self.world_job = None
+            now = self.delivery.now().astimezone()
+            try:
+                if (self.closed or task.cancelled.is_set() or self.cleanup_required or
+                    not self.controller.proactive_enabled or not self.controller.companion.proactive_enabled or
+                    not self.controller.user_settings.proactive_notice_seen or
+                    not self.controller.user_settings.presence_enabled or self.controller.user_settings.presence_shadow_mode or
+                    self.dry_run or task.epoch != self.controller.proactive_epoch or
+                    now.timestamp()-task.snapshot['state']['updated'] > 300 or
+                    task.provider is not self.provider_getter() or task.provider_version != self.provider_version_getter() or
+                    task.provider_config != getattr(task.provider,'config',None) or not self._boundary_bridge()):
+                    continue
+                _,_,safe = self._snapshot()
+                if not safe and self.snapshot_reason != 'away':
+                    continue
+                self.delivery.preflight()
+                with self.controller.presence.connection() as c:
+                    if (self.autonomy.latest_user(c) != task.latest_user or
+                        self.controller.presence.state(c)['revision'] != task.boundary_revision):
+                        continue
+                if result.error or result.plan is None:
+                    self.world.defer(now.timestamp(),result.error)
+                    if result.error == 'configuration_required':
+                        self.provider_fault = (task.provider,task.provider_config)
+                        self._pause('provider_fault')
+                    else:
+                        self.status = '这次虚拟活动构思未完成，已有记录保留，稍后再想'
+                    continue
+                event = self.world.apply(task,result.plan,now.timestamp())
+                if event is not None:
+                    self.autonomy.tick(self.controller.conversation_id,now)
+                    self.next_tick = min(self.next_tick,self.delivery.monotonic()+30)
+                    self.status = '小悠的虚拟生活有了新的进展；正在考虑是否与你分享'
+                else:
+                    self.world.defer(now.timestamp(),'stale_or_invalid_plan')
+                    self.status = '这次构思与已有记录不一致，保留原有活动，稍后再想'
+            except Exception as exc:
+                self._failure_status(exc)
+
+    def _snapshot(self):
+        now = self.delivery.now().astimezone()
+        self.snapshot_reason = None
+        try:
+            ui = self.read_ui()
+            activity = self.activity.read(now)
+            full = self.fullscreen.read()
+            self.last_interruption = interruption(activity,full,hour=now.hour)
+            background = (ui.background and self.controller.user_settings.background_enabled
+                          and self.controller.user_settings.background_proactive_enabled)
+            visible = background if ui.background else ui.visible
+            valid = (visible and not ui.text.strip() and not self.controller.selected_image_path
+                     and not self.controller.request_in_progress and not self.last_interruption.away)
+            if not valid:
+                self.snapshot_reason = ('background_disabled' if ui.background and not background else
+                    'window_hidden' if not visible else
+                    'draft' if ui.text.strip() or self.controller.selected_image_path else
+                    'reply_in_progress' if self.controller.request_in_progress else 'away')
+            return now,activity,valid
+        except Exception:
+            self.snapshot_reason = 'window_hidden'
+            return now,ActivityState(),False
+
+    def _boundary_bridge(self):
+        # Absence of a reply adjusts motivation; it never revokes explicit controls.
+        repo = self.controller.presence
+        with repo.connection() as c:
+            reason,until = repo.control_block_reason(c,self.delivery.now().timestamp())
+            repo.last_block_reason,repo.last_block_until = reason,until
+            return not reason
+
+    def _candidate(self, conn, now, cid=None):
+        row = conn.execute('SELECT familiarity FROM relationship_state WHERE id=1').fetchone()
+        relation = float(row[0])/100 if row else 0.
+        mood = self.loop.affect.get()
+        emotions = dict(conn.execute('SELECT name,value FROM emotion_state'))
+        valence = mood.valence + (float(emotions.get('happiness',0))-float(emotions.get('sadness',0)))/200
+        return self.autonomy.choose(conn,self.controller.conversation_id if cid is None else cid,now,
+            self.last_interruption.cost if self.last_interruption else .6,
+            relationship=relation,affect=valence)
+
+    def _eligibility(self, conn, request):
+        repo = self.controller.presence
+        now = self.delivery.now().astimezone()
+        if repo.control_block_reason(conn,now.timestamp())[0] or repo.state(conn)['revision']!=request.boundary_revision:
+            return False
+        if self.autonomy.latest_user(conn)!=request.global_user_id:
+            return False
+        row = conn.execute('SELECT * FROM autonomy_thought WHERE id=?',(request.thought_id,)).fetchone()
+        if (not row or row['cid']!=request.ticket.conversation_id or row['status']!='generating'
+                or row['action_id']!=request.ticket.action_id or row['expires']<=now.timestamp()):
+            return False
+        if row['world_event'] is not None and not self.world.event_valid(conn,row['world_event']):
+            return False
+        if row['source']:
+            source = conn.execute("SELECT * FROM messages WHERE id=? AND role='user' AND conversation_id=?",
+                                  (row['source'],row['cid'])).fetchone()
+            if (not source or Source(source['id'],source['content'],source['created_at'])!=request.source
+                    or request.source.digest!=row['source_digest']):
+                return False
+        if self._memories(conn,request.source,now)!=request.memory_refs:
+            return False
+        candidate,_,_ = self._candidate(conn,now,request.ticket.conversation_id)
+        return bool(candidate and candidate['id']==request.thought_id)
+
+    def _final_review(self, request):
+        if (not self._request_current(request) or not self.controller.user_settings.presence_enabled
+                or self.controller.user_settings.presence_shadow_mode):
+            return False
+        _,_,safe = self._snapshot()
+        if not safe:
+            return False
+        with self.delivery.connection() as c:
+            action = c.execute('SELECT * FROM pending_actions WHERE id=?',(request.ticket.action_id,)).fetchone()
+            return bool(action and action['status'] in ('pending','deferred') and self._eligibility(c,request))
+
+    def _request_current(self, request):
+        # Targets may be a prior conversation's scheduled event. A UI switch
+        # still changes the epoch and invalidates any expression already in flight.
+        return self._boundary_bridge() and not (self.closed or request.cancelled.is_set() or self.cleanup_required
+            or not self.controller.proactive_enabled or not self.controller.companion.proactive_enabled
+            or not self.controller.user_settings.proactive_notice_seen
+            or request.controller_epoch!=self.controller.proactive_epoch
+            or request.provider is not self.provider_getter()
+            or request.provider_version!=self.provider_version_getter()
+            or request.provider_config!=getattr(request.provider,'config',None))
+
+    def _validate(self, conn, request, text, proof=None):
+        if not matches(proof,text,request.boundary_revision) or not self._eligibility(conn,request):
+            return False
+        blocked = self.controller.presence.blocked_topics(conn)
+        if any(r['topic']=='unknown' or r['topic'] in proof.topics for r in blocked):
+            return False
+        recent = [r[0] for r in conn.execute('''SELECT m.content FROM proactive_sent s
+            JOIN messages m ON m.id=s.message_id ORDER BY s.rowid DESC LIMIT 20''')]
+        if not acceptable(text,recent):
+            return False
+        return self.autonomy.consume(conn,request.thought_id,request.ticket.send_key,self.delivery.now().timestamp())
+
+    def evaluate(self):
+        self.assert_main()
+        if self.closed:
+            return
+        self.next_tick = self.delivery.monotonic()+30
+        try:
+            now = self.delivery.now().astimezone()
+            # Even disabled/preview modes keep local state, never generate or deliver.
+            state = self.autonomy.tick(self.controller.conversation_id,now)
+            with self.controller.presence.connection() as c:
+                pending_cids = {r[0] for r in c.execute("SELECT DISTINCT cid FROM autonomy_thought WHERE status IN ('held','generating') AND expires>?",(now.timestamp(),))}
+                unread_cids = {r[0] for r in c.execute('''SELECT DISTINCT conversation_id FROM messages m
+                    WHERE role='user' AND id>COALESCE((SELECT last_input FROM autonomy_state s WHERE s.cid=m.conversation_id),0)
+                    ORDER BY id DESC LIMIT 20''')}
+            for cid in (pending_cids|unread_cids)-{self.controller.conversation_id}:
+                self.autonomy.tick(cid,now,create_self=False)
+            self.sync_enabled()
+            if self.cleanup_required:
+                self.cancel_pending()
+            if not self.delivery.enabled:
+                self._pause('notice' if not self.controller.user_settings.proactive_notice_seen else 'disabled')
+                return
+            if not self.controller.user_settings.presence_enabled:
+                self._pause('disabled')
+                return
+            if not self._boundary_bridge():
+                self._presence_pause()
+                return
+            now,_,safe = self._snapshot()
+            if not safe and self.snapshot_reason != 'away':
+                self._pause(self.snapshot_reason or 'window_hidden')
+                return
+            if self.inflight or self.world_job is not None:
+                return
+            if self.provider_fault is not None:
+                self._pause('provider_fault')
+                return
+            self.delivery.preflight()
+            if self.controller.user_settings.presence_shadow_mode or self.dry_run:
+                self._pause('preview')
+                return
+            if not safe:
+                self._maybe_start_world(now)
+                self._pause('away')
+                return
+            with self.controller.presence.connection() as c:
+                thought,reason,due = self._candidate(c,now)
+                for cid in pending_cids|unread_cids:
+                    if cid==self.controller.conversation_id:
+                        continue
+                    candidate,_,_ = self._candidate(c,now,cid)
+                    if (candidate and candidate['kind'] in ('reminder','event_followup','welcome_back','topic_continue')
+                            and (not thought or candidate['strength']>thought['strength'])):
+                        thought,reason = candidate,'ready'
+                if thought:
+                    denied = {r['topic'] for r in self.controller.presence.blocked_topics(c)}
+                    from core.presence import topics_in
+                    if 'unknown' in denied or topics_in(thought['basis']) & denied:
+                        c.execute("UPDATE autonomy_thought SET status='silent',reason='topic_boundary' WHERE id=?",(thought['id'],))
+                        thought,reason = None,'topic_boundary'
+            if not thought:
+                if not self._maybe_start_world(now):
+                    self._pause(reason)
+                return
+            self.current_thought = thought
+            if self.controller.user_settings.presence_shadow_mode or self.dry_run:
+                self._pause('preview')
+                return
+            if thought['cid']!=self.controller.conversation_id:
+                state = self.autonomy.snapshot(thought['cid'])['state']
+            self._start_thought(thought,state)
+        except UnknownCommit:
+            self.cancel_pending()
+            self._pause('unknown_commit')
+        except ValueError:
+            self._pause('autonomy_state_invalid')
+        except Exception as exc:
+            self._failure_status(exc)
+
+    def _start_thought(self, thought, state):
+        now = self.delivery.now().astimezone()
+        old = self.timeline.get(thought['action_id']) if thought['action_id'] else None
+        if old and old['status'] in ('pending','deferred'):
+            self.timeline.cancel(old['id'])
+        action_id = self.timeline.create(thought['kind'],str(thought['id']),now-timedelta(seconds=1),
+            now+timedelta(minutes=5),payload={'thought_id':thought['id'],'version':VERSION},
+            target_conversation_id=thought['cid'],candidate_key=f'autonomy:{thought["id"]}:{thought["attempts"]}')
+        self.autonomy.mark_attempt(thought['id'],action=action_id)
+        ticket = self.delivery.ticket(action_id,thought['cid'])
+        provider,version = self.provider_snapshot()
+        repo = self.controller.presence
+        with repo.connection() as c:
+            row = c.execute('SELECT * FROM messages WHERE id=?',(thought['source'],)).fetchone() if thought['source'] else None
+            source = Source(row['id'],row['content'],row['created_at']) if row else Source(0,thought['basis'],str(thought['created']))
+            if thought['source'] and (not row or source.digest!=thought['source_digest']):
+                c.execute("UPDATE autonomy_thought SET status='silent',reason='source_changed' WHERE id=?",(thought['id'],))
+                c.execute("UPDATE pending_actions SET status='cancelled',reviewed_ready=0 WHERE id=?",(action_id,))
+                return
+            history = [dict(r) for r in c.execute('SELECT * FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 8',(thought['cid'],))][::-1]
+            refs = self._memories(c,source,now)
+            boundaries = tuple((r['id'],r['topic'],r['level'],r['scope']) for r in repo.blocked_topics(c))
+            revision = repo.state(c)['revision']
+            global_id = self.autonomy.latest_user(c)
+            topics = repo.topic_snapshot(c,thought['cid'])
+            world = self.world.snapshot(c)
+        request = Request(ticket,self.controller.proactive_epoch,provider,getattr(provider,'config',None),
+                          version,source,global_id,refs,threading.Event(),revision,boundaries,thought['id'])
+        self.inflight = request
+        self.status = ('正在组织空聊天的主动开场' if thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING')
+                       else '有了一个想聊的话题，正在组织表达')
+        def worker():
+            try:
+                messages = build_messages(thought,history=history,memories=[r[1] for r in refs],
+                    time_text=now.isoformat(timespec='seconds'),state=state,topic_state=topics,world=world)
+                text,error = generate(provider,messages,request.cancelled)
+                evidence = json.dumps({'motivation':thought['basis'],'world':world},ensure_ascii=False)
+                proof = validate(provider,text,revision,boundaries,evidence,request.cancelled,autonomous=True) if not error else None
+                if proof is not None and proof.decision!='ALLOW':
+                    text,error = '','invalid_output'
+            except Exception:
+                text,error,proof = '','generation_failed',None
+            self.queue.put(Generated(request,text,error,proof))
+        try:
+            self.thread_factory(target=worker).start()
+        except Exception:
+            self.inflight = None
+            self._discard(request,'generation_failed')
+
+    def _discard(self, request, reason):
+        self.timeline.cancel(request.ticket.action_id)
+        self.autonomy.finish_attempt(request.thought_id,reason,self.delivery.now().timestamp())
+        if reason not in ('context_changed','delivery_deferred'):
+            self.world.defer(self.delivery.now().timestamp(),reason)
+
+    def notification_allowed(self):
+        now = self.delivery.now().astimezone()
+        try:
+            info = interruption(self.activity.read(now),self.fullscreen.read(),hour=now.hour)
+            return info.notify
+        except Exception:
+            return False
+
+    def pump(self):
+        if self.closed:
+            return []
+        self.assert_main()
+        if self.delivery.monotonic()>=self.next_heartbeat:
+            self.next_heartbeat = self.delivery.monotonic()+5
+            try:
+                if self.delivery.blocked in ('unknown_commit','commit_boundary_review_required','reconciliation_required'):
+                    self.reconcile_delivery()
+                self.delivery.heartbeat()
+            except Exception as exc:
+                self.cancel_pending()
+                self._failure_status(exc)
+        self._pump_world()
+        while True:
+            try:
+                result = self.queue.get_nowait()
+            except queue.Empty:
+                break
+            request = result.request
+            if request is not self.inflight:
+                continue
+            self.inflight = None
+            try:
+                if not self._final_review(request):
+                    self._discard(request,'context_changed')
+                    self.status = '情境已变化，旧表达已丢弃，稍后重新考虑'
+                    continue
+                if result.error:
+                    self._discard(request,result.error)
+                    if result.error=='configuration_required':
+                        self.provider_fault = (request.provider,request.provider_config)
+                    self._pause('provider_fault' if self.provider_fault else
+                                'waiting_local_model' if result.error=='waiting_local_model' else 'motivation_wait')
+                    continue
+                mid = self.delivery.commit(request.ticket,result.text,final_review=lambda:self._final_review(request),
+                    validate=lambda c:self._validate(c,request,result.text,result.proof))
+                if mid is not None:
+                    self.notifications[mid] = ProactiveMessageEvent(request.ticket.conversation_id,mid)
+                    self.status = '已留下消息；会根据你的回应调整主动程度'
+            except UnknownCommit:
+                # consume(thought) and message/ledger committed together; never retry the body.
+                self.cancel_pending()
+                self._pause('unknown_commit')
+            except Exception as exc:
+                try:
+                    self._discard(request,'delivery_deferred')
+                except sqlite3.Error:
+                    pass
+                self._failure_status(exc)
+        if self.delivery.monotonic()>=self.next_tick:
+            self.evaluate()
+        self.controller.proactive_status = self.status
+        with self.loop._lock:
+            self.loop._snapshot = {'phase':self.status,'inflight':self.inflight is not None,
+                                   'blocked':self.delivery.blocked,'autonomy':True}
+        return list(self.notifications.values())

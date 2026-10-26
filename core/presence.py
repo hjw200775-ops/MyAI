@@ -91,13 +91,15 @@ def classify_all(text):
         controls.append(Control('disable'))
     clauses = re.split(r'[，,。；;！!\n]|并且|同时|并',text)
     for clause in clauses:
-        mute = any(x in clause for x in ('暂停','静音','勿扰','免打扰','别打扰','不要打扰'))
+        mute = any(x in clause for x in ('暂停','静音','勿扰','免打扰','别打扰','不要打扰',
+                                        '别主动找我','不要主动找我','别主动联系我','不要主动联系我'))
         busy = (any(x in clause for x in ('我忙','我要忙','我很忙'))
                 or re.search(r'我.{0,6}(?:很忙|忙着|要忙|得忙|需要忙|在忙|正忙)',clause))
         if busy:
             controls.append(Control('busy',seconds=duration_seconds(clause)))
         if mute:
-            controls.append(Control('mute',seconds=duration_seconds(clause)))
+            controls.append(Control('mute_today' if '今天' in clause and not duration_seconds(clause) else 'mute',
+                                    seconds=duration_seconds(clause)))
         reject = (any(x in clause for x in ('别说','不要说','别聊','不聊','不想聊','不要谈','别谈',
                      '不要问','别问','不要主动问','别主动问','不提','别提','不要提','不想再聊',
                      '不愿聊','换个话题','结束这个话题','别再','不要再'))
@@ -299,8 +301,12 @@ class PresenceRepository:
                 for index, control in enumerate(controls):
                     if control.kind == 'disable':
                         c.execute('UPDATE presence_control SET disabled=1 WHERE id=1')
-                    elif control.kind in ('busy','mute'):
+                    elif control.kind in ('busy','mute','mute_today'):
                         until = now+control.seconds if control.seconds else 1e30
+                        if control.kind=='mute_today':
+                            from datetime import timedelta
+                            until = (datetime.fromtimestamp(now).astimezone()+timedelta(days=1)).replace(
+                                hour=0,minute=0,second=0,microsecond=0).timestamp()
                         field = 'busy_until' if control.kind == 'busy' else 'mute_until'
                         c.execute(f'UPDATE presence_control SET {field}=? WHERE id=1',(until,))
                     elif control.kind in ('stop_current','long_term'):

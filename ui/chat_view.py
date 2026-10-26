@@ -310,7 +310,8 @@ class ChatPage(ctk.CTkFrame):
         self.window = MessageWindow(self.controller, cid)
         items = self.window.load_latest()
         self._ensure_older_button()
-        self._greeting_bubble = self._append(self.controller.greeting()) if not items else None
+        autonomous = getattr(getattr(self.controller,'user_settings',None),'presence_enabled',False)
+        self._greeting_bubble = self._append(self.controller.greeting()) if not items and not autonomous else None
         for item in items:
             self._append(item)
         for item in self._transients.get(cid, []):

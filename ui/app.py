@@ -31,6 +31,7 @@ def create_app() -> MainWindow:
     app.bind('<Destroy>', lambda event: owner.close() if event.widget is app else None, add='+')
     try:
         from core.companion_runtime import attach_companion
+        controller._runtime_factory = lambda: attach_companion(app, controller)
         attach_companion(app, controller)
         from core.desktop_lifecycle import DesktopLifecycle
         app.desktop = DesktopLifecycle(app,controller)
