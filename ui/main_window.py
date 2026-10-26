@@ -213,7 +213,10 @@ class MainWindow(ctk.CTk):
             # Includes poll, delayed scroll/theme/resize and CTk timers. Workers
             # have cancellation barriers and never schedule Tk callbacks.
             for job in self.tk.call('after','info'):
-                try: self.after_cancel(job)
+                # Each widget owns its registered Tcl commands. Calling the
+                # root's after_cancel on a child's timer deletes that command
+                # without updating the child's registry, breaking its destroy.
+                try: self.tk.call('after','cancel',job)
                 except Exception: pass
             super().destroy()
 

@@ -62,7 +62,6 @@ def build_relationship_prompt():
         "familiar": "可以在相关时偶尔引用记忆，语气更放松，也可以更直接地表达不同意见。",
         "close": "你们已经很熟悉；可以自然联系过去的交流并更坦率，但不要肉麻、占有或预设恋爱关系。",
     }[state["stage"]]
-    return f"""当前关系阶段：{state['stage']}（仅表示交流熟悉度，不代表恋爱身份）
-信任：{state['trust']:.1f}；熟悉：{state['familiarity']:.1f}；亲近：{state['closeness']:.1f}
-{guidance}
-这些数值只用于内部调节称呼距离、记忆引用频率、直接程度和熟悉感，禁止向用户报出。"""
+    # Numeric state remains in storage/UI and policy calculations. The speaking
+    # model only needs the resulting social distance, not a debug dashboard.
+    return guidance+'\n熟悉程度不预设恋爱身份；不要向用户报告关系等级或评分。'

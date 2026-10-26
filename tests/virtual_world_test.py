@@ -18,7 +18,7 @@ class WorldModel(fixtures.Model):
         if '虚拟世界规划器' in messages[0]['content']:
             plan = json.loads(super().chat(messages,**kwargs))
             return json.dumps(self.transform(plan) if self.transform else plan,ensure_ascii=False)
-        if '【当前动机与事实】' in messages[0]['content'] and 'virtual_world_share' in messages[0]['content']:
+        if '【这次主动表达的缘由】' in messages[0]['content'] and '自己的活动有了想分享的进展' in messages[0]['content']:
             self.calls.append(messages)
             self.outputs += 1
             return json.dumps({'send':True,'text':'我在虚拟笔记里试了雨滴一样的节奏，发现疏密不均反而更有趣。你更喜欢整齐还是自由的节奏？'},ensure_ascii=False)
@@ -150,11 +150,12 @@ class WorldTests(unittest.TestCase):
 
     def test_ordinary_reply_reads_world_activity_and_own_thought(self):
         self.plan(share=False)
+        self.user('你刚才在想什么？')
         from context import default_context_builder
         prompt = default_context_builder.build_messages(self.cid)[0]['content']
-        self.assertIn('小悠虚拟世界的已记录生活',prompt)
+        self.assertIn('与你这轮聊天有关的生活记忆',prompt)
         self.assertIn('疏密不均',prompt)
-        self.assertIn('尚未通过主动投递分享',prompt)
+        self.assertIn('还没跟用户分享过',prompt)
 
     def test_world_panel_shows_specific_progress(self):
         self.plan(share=False)

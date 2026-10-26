@@ -50,6 +50,24 @@ def _boolean(raw: str | None, default: bool) -> bool:
     return default
 
 
+def _ollama_sampling(model):
+    # The 2B companion profile needs grounded short turns. Its model-file
+    # presence penalty otherwise pushes continuations away from named objects.
+    small = model.rsplit('/', 1)[-1].lower() == 'qwen3.5:2b'
+    result = {}
+    for name, default, low, high in (('temperature', .65 if small else None, 0., 2.),
+                                   ('presence_penalty', 0. if small else None, -2., 2.)):
+        raw = os.getenv('OLLAMA_'+name.upper())
+        try:
+            value = float(raw) if raw is not None else default
+            if value is not None and (not math.isfinite(value) or not low <= value <= high):
+                value = default
+        except (TypeError, ValueError):
+            value = default
+        result[name] = value
+    return result
+
+
 @dataclass(frozen=True)
 class LLMConfig:
     provider: str = "deepseek"
@@ -60,6 +78,8 @@ class LLMConfig:
     keep_alive: str = "10m"
     num_ctx: int = 4096
     think: bool = False
+    temperature: float | None = None
+    presence_penalty: float | None = None
 
     @classmethod
     def from_env(cls) -> "LLMConfig":
@@ -84,6 +104,7 @@ class LLMConfig:
                 keep_alive=os.getenv("OLLAMA_KEEP_ALIVE", "10m").strip() or "10m",
                 num_ctx=_bounded_int(os.getenv("OLLAMA_NUM_CTX"), 4096, 512, 32768),
                 think=_boolean(os.getenv("OLLAMA_THINK"), False),
+                **_ollama_sampling(os.getenv("OLLAMA_MODEL", "qwen3.5:2b").strip()),
             )
         return cls(
             provider=provider,
@@ -109,6 +130,7 @@ class LLMConfig:
                 keep_alive=os.getenv("OLLAMA_KEEP_ALIVE", "10m").strip() or "10m",
                 num_ctx=_bounded_int(os.getenv("OLLAMA_NUM_CTX"), 4096, 512, 32768),
                 think=_boolean(os.getenv("OLLAMA_THINK"), False),
+                **_ollama_sampling(settings.ollama_model),
             )
         return cls(
             provider="deepseek",

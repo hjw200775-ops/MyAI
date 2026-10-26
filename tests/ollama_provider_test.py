@@ -46,6 +46,39 @@ class OllamaProviderTests(unittest.TestCase):
             model="qwen3.5:4b", timeout=61,
         )
 
+    def test_small_companion_profile_and_explicit_sampling(self):
+        with patch.dict(os.environ, {'TEXT_PROVIDER':'ollama','OLLAMA_MODEL':'qwen3.5:2b'}):
+            config = LLMConfig.from_env()
+            self.assertEqual((config.temperature,config.presence_penalty),(.65,0.))
+            with patch.dict(os.environ, {'OLLAMA_TEMPERATURE':'0','OLLAMA_PRESENCE_PENALTY':'0.8'}):
+                config = LLMConfig.from_env()
+                self.assertEqual((config.temperature,config.presence_penalty),(0.,.8))
+
+    def test_sampling_invalid_values_keep_profile_defaults(self):
+        with patch.dict(os.environ, {'TEXT_PROVIDER':'ollama','OLLAMA_MODEL':'qwen3.5:2b',
+                                    'OLLAMA_TEMPERATURE':'nan','OLLAMA_PRESENCE_PENALTY':'99'}):
+            config = LLMConfig.from_env()
+            self.assertEqual((config.temperature,config.presence_penalty),(.65,0.))
+
+    def test_other_model_retains_its_sampling_without_overrides(self):
+        with patch.dict(os.environ, {'TEXT_PROVIDER':'ollama','OLLAMA_MODEL':'another:4b'}):
+            config = LLMConfig.from_env()
+            self.assertIsNone(config.temperature)
+            self.assertIsNone(config.presence_penalty)
+
+    def test_sampling_options_reach_local_request_without_editing_messages(self):
+        from dataclasses import replace
+        config=replace(self.config,temperature=.65,presence_penalty=0.)
+        captured={}
+        def fake_open(request,timeout):
+            captured.update(json.loads(request.data.decode('utf8')))
+            return FakeResponse({'message':{'content':'杯子放这里顺手多了。'}})
+        messages=[{'role':'user','content':'后来怎么样了？'}]
+        with patch('llm.ollama.urlopen',side_effect=fake_open):
+            OllamaProvider(config).chat(messages)
+        self.assertEqual(captured['options'],{'num_ctx':4096,'temperature':.65,'presence_penalty':0.})
+        self.assertEqual(captured['messages'],messages)
+
     def test_request_construction_and_json_mode(self):
         captured = {}
 
@@ -97,8 +130,9 @@ class OllamaProviderTests(unittest.TestCase):
 
         self.assertEqual(captured["messages"], messages)
         system = captured["messages"][0]["content"]
-        for expected in ("角色：小悠", "用户喜欢 Python", "开心：60.0", "信任且熟悉"):
+        for expected in ("角色：小悠", "用户喜欢 Python", "心情轻快", "信任且熟悉"):
             self.assertIn(expected, system)
+        self.assertNotIn('开心：60.0',system)
         self.assertEqual(captured["messages"][1:], [
             {"role": "user", "content": "之前聊过的内容"},
             {"role": "assistant", "content": "我记得。"},

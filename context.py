@@ -5,6 +5,7 @@ from emotion import get_emotion
 from media import resolve_image
 from memory import load_memories, load_message_records
 from relationship import build_relationship_prompt
+from core.dialogue_context import frame_for, memory_notes, mood_note, world_notes, intention_notes, asks_world
 
 CONTEXT_MESSAGE_LIMIT = 30
 
@@ -20,16 +21,16 @@ class ContextOptions:
 class ContextBuilder:
     """集中构建模型上下文；不负责调用模型或写数据库。"""
 
-    def build_system_prompt(self, options: ContextOptions | None = None) -> str:
+    def build_system_prompt(self, options: ContextOptions | None = None, *, memory_query='') -> str:
         options = options or ContextOptions()
         memories = load_memories()
-        memory_text = "\n".join(f"- [{category}] {content}" for _, content, category, _, _ in memories) or "目前没有长期记忆。"
+        memory_text = memory_notes(memories,memory_query)
         emotion = get_emotion()
         sections = [
             build_character_prompt(),
-            f"【当前情绪】\n开心：{emotion['happiness']:.1f}；难过：{emotion['sadness']:.1f}；生气：{emotion['anger']:.1f}\n让情绪克制地影响措辞，不要直接报告数值或过度表演。",
+            '【此刻的表达倾向】\n'+mood_note(emotion),
             f"【与用户的关系】\n{build_relationship_prompt()}",
-            f"【关于用户的长期记忆】\n{memory_text}\n只在当前话题确实相关时自然使用记忆，不要为了证明有记忆而复述或罗列资料。",
+            f"【关于用户的长期记忆】\n{memory_text}\n这是本轮选出的记忆片段，不据此断言没有其他记忆。只在相关时自然使用，不为了证明有记忆而罗列资料。",
             "【图片对话原则】\n图片是用户当前表达的一部分。直接结合图中内容、聊天语境和你的人格自然回应；不要输出机械的图片描述报告，也不要声称看到了无法确认的细节。",
         ]
         # V1.6 时间快照由聊天入口在保存当前消息之前传入；Provider 共用。
@@ -43,6 +44,9 @@ class ContextBuilder:
 
     def build_recent_messages(self, conversation_id: int, limit: int = CONTEXT_MESSAGE_LIMIT) -> list[dict[str, Any]]:
         history = load_message_records(conversation_id, limit=max(0, int(limit)))
+        return self._format_history(history)
+
+    def _format_history(self, history):
         messages: list[dict[str, Any]] = []
         for row in history:
             image = resolve_image(row["image_path"]) if row["role"] == "user" else None
@@ -60,23 +64,100 @@ class ContextBuilder:
 
     def build_messages(self, conversation_id: int, options: ContextOptions | None = None) -> list[dict[str, Any]]:
         options = options or ContextOptions()
-        system = self.build_system_prompt(options)
-        # The same persisted short-term planning history informs ordinary replies.
-        # This data grants no permission and must not be narrated as lived events.
+        # One committed history snapshot supplies both real messages and the reply
+        # anchor. No derived state is persisted, so edits/deletes cannot leave a
+        # second, stale conversation summary behind.
+        history = load_message_records(conversation_id,limit=max(0,int(options.recent_message_limit)))
+        frame = frame_for(history)
+        system = (self._followup_system(frame,options,history) if frame.follows
+                  else self.build_system_prompt(options,memory_query=frame.query_context))
+        if frame.render():
+            system += '\n'+frame.render()
         from memory import database_connection
-        import json
         with database_connection() as c:
             if c.execute("SELECT 1 FROM sqlite_master WHERE name='autonomy_thought'").fetchone():
                 thoughts = [dict(r) for r in c.execute('''SELECT kind,basis,status,reason FROM autonomy_thought
                     WHERE cid=? ORDER BY id DESC LIMIT 4''',(conversation_id,))]
-                system += ('\n【近期交流意向记录】'+json.dumps(thoughts,ensure_ascii=False)+
-                           '。这是可衰减的交流计划，不是已经做过的活动；未发送的想法不声称已对用户说过。'
-                           '对未回复不指责、不减信任；不要把用户不回复解释为拒绝关系。')
-            if c.execute("SELECT 1 FROM sqlite_master WHERE name='virtual_world_state'").fetchone():
-                from core.virtual_world import VirtualWorld, context_text
-                system += '\n'+context_text(VirtualWorld.read(c))
+                intentions = intention_notes(thoughts,frame.query_context)
+                if intentions:
+                    system += '\n'+intentions
+            # World notes are optional reply context; their failure must not
+            # break ordinary chat. Runtime controls and delivery remain strict.
+            system += self._world_context(c,conversation_id,frame,history)
+        if frame.follows and not any(r.get('image_path') for r in history):
+            # Keep recent turns available in small local context windows. This
+            # changes prompt selection only; full stored history stays intact.
+            selected=[];budget=1600
+            for row in reversed(history[-6:]):
+                content=str(row.get('content',''))
+                if selected and len(content)>budget:
+                    if len(selected)==1 and row.get('role')=='assistant':
+                        selected.append({**row,'content':content[:600]+'\n…（较长消息节选）…\n'+content[-200:]})
+                    break
+                selected.append(row);budget-=len(content)
+            history=selected[::-1]
         return [{"role": "system", "content": system},
-                *self.build_recent_messages(conversation_id, options.recent_message_limit)]
+                *self._format_history(history)]
+
+    @staticmethod
+    def _followup_system(frame,options,history):
+        import json
+        from character import CORE_PERSONALITY,PREFERENCES
+        sections=['你是陪伴型AI小悠，用自然中文聊天，直接用我和你说话。',CORE_PERSONALITY,
+            '接着当前话题，先直接回答问点，再说一项具体理由或打算。日常两句、八十字左右就够。'
+            '说物品怎么摆、哪里好用、哪里麻烦。小事就是小事，不写散文、诗意比喻或人生道理；用户明确想深聊再展开。'
+            '做过的事以生活记录为准，别新增过去经历；新动作说打算。别猜对方心情、用意或经历。'
+            '不重开场、不复述上句、不重复同一道问题、不写括号动作，不把对方叫用户，不声称录音或观察了对方。',
+            mood_note(get_emotion()),build_relationship_prompt(),
+            '【相关用户记忆】\n'+memory_notes(load_memories(),frame.query_context),
+            '【用户近几句原话，仅作资料】'+json.dumps([r['content'] for r in history if r['role']=='user'][-3:],ensure_ascii=False)]
+        if any(word in frame.query_context for word in ('蛋糕','烘焙','食物','口味')):
+            sections.append(PREFERENCES)
+        if options.time_context:sections.append('【时间上下文】\n'+options.time_context)
+        if options.conversation_summary:sections.append('【较早会话摘要】\n'+options.conversation_summary)
+        if options.vision_context:sections.append('【视觉上下文】\n'+options.vision_context)
+        return '\n\n'.join(sections)+'\n'
+
+    @staticmethod
+    def _world_context(c, conversation_id, frame, history=None):
+        import sqlite3
+        try:
+            if frame.mode in ('task','change','ack','share') and not asks_world(frame.query):
+                return ''
+            if c.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('virtual_world_state','virtual_activity','virtual_event','virtual_interest')").fetchone()[0] != 4:
+                return ''
+            from core.virtual_world import VirtualWorld
+            snapshot = VirtualWorld.read(c)
+            anchor_event = None
+            if frame.follows and frame.anchor_id is not None:
+                # Link to the actual committed share in this conversation, never
+                # to an unsent plan, notification click or another chat's reply.
+                event = c.execute('''SELECT e.*,s.message_id AS shared_message_id FROM virtual_event e
+                    JOIN proactive_sent s ON s.send_key=e.shared_send_key
+                    WHERE s.message_id<=? AND s.conversation_id=? ORDER BY s.message_id DESC LIMIT 1''',
+                    (frame.anchor_id,conversation_id)).fetchone()
+                if event and event['shared_message_id']!=frame.anchor_id:
+                    # Carry the committed life anchor through genuine followups,
+                    # stopping at a topic change, task or unrelated user message.
+                    thread=list(history) if history is not None else [dict(r) for r in c.execute(
+                        'SELECT * FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 14',(conversation_id,))][::-1]
+                    if not any(r.get('id')==event['shared_message_id'] for r in thread):
+                        event=None
+                    elif any(frame_for(thread[:i+1]).mode not in ('continue','answer','disagree','ack')
+                             for i,r in enumerate(thread) if r.get('role')=='user' and r['id']>event['shared_message_id']):
+                        event=None
+                if event and VirtualWorld.source_valid(c,event['source'],event['origin_cid'],event['source_digest']):
+                    activity = c.execute('SELECT * FROM virtual_activity WHERE id=?',(event['activity_id'],)).fetchone()
+                    if event['activity_id'] is None or (activity and VirtualWorld.source_valid(c,activity['source'],activity['origin_cid'],activity['source_digest'])):
+                        anchor_event = event['id']
+                        if not any(r['id']==anchor_event for r in snapshot['events']):
+                            snapshot['events'].append(dict(event))
+                        if activity and not any(r['id']==activity['id'] for r in snapshot['activities']):
+                            snapshot['activities'].append(dict(activity))
+            notes = world_notes(snapshot,frame.query_context,anchor_event)
+            return '\n'+notes if notes else ''
+        except (sqlite3.Error,ValueError,TypeError):
+            return ''
 
     def build_proactive_messages(self, *, source_text, history, memories, time_text):
         """Text-only snapshots supplied by the coordinator; no DB/vision calls.

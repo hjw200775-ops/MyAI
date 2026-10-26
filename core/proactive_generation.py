@@ -4,6 +4,24 @@ import re
 from difflib import SequenceMatcher
 
 
+def structured_format(provider, properties):
+    # Ollama already supports a native schema in its provider adapter. Constrain
+    # small local models at decoding, rather than hoping they infer field types.
+    if getattr(getattr(provider,'config',None),'provider',None) == 'ollama':
+        return {'type':'object','properties':properties,'required':list(properties),'additionalProperties':False}
+    return {'type':'json_object'}
+
+
+def json_object(raw):
+    # Accept one whole fenced JSON object, never extract an object from prose or
+    # silently repair malformed fields. All semantic/schema checks still apply.
+    if isinstance(raw,str):
+        fenced = re.fullmatch(r'\s*```(?:json)?\s*\n(.*?)\n```\s*',raw,re.DOTALL)
+        if fenced:
+            raw = fenced[1]
+    return json.loads(raw)
+
+
 def normalized(text):
     return re.sub(r'[\W_]+', '', text).lower()
 
@@ -14,6 +32,7 @@ def acceptable(text, recent=()):
     if any(cue in text for cue in (
             '我看到你', '我看见你', '检测到你', '你的屏幕', '你正在玩',
             '为什么不回复', '为什么不理', '你不理我', '必须回复', '你很孤独',
+            '催我回消息', '催我回复', '催我说话', '你催我', '你催着我',
             '连接服务时发生错误', '处理消息失败', '无法连接 Ollama')):
         return False
     clean = normalized(text)
@@ -21,12 +40,16 @@ def acceptable(text, recent=()):
                                for old in recent)
 
 
-def generate(provider, messages, cancelled):
+def generate(provider, messages, cancelled, *, required=False):
     """Return structured outcomes, never user-visible transport error strings."""
     if cancelled.is_set():
         return '', 'cancelled'
     try:
-        raw = provider.chat(messages, response_format={'type': 'json_object'})
+        fields = {'send':{'type':'boolean'},'text':{'type':'string','maxLength':240}}
+        if required:
+            fields['send']['enum'] = [True]
+            fields['text']['minLength'] = 1
+        raw = provider.chat(messages, response_format=structured_format(provider,fields),timeout=60)
     except Exception as exc:
         # No fallback provider lookup, connection checks or sensitive exception text.
         from llm.diagnostics import ProviderCallError
@@ -40,11 +63,11 @@ def generate(provider, messages, cancelled):
     if cancelled.is_set():
         return '', 'cancelled'
     try:
-        value = json.loads(raw)
+        value = json_object(raw)
         if not isinstance(value, dict) or type(value.get('send')) is not bool:
             return '', 'invalid_output'
         if value['send'] is False:
-            return '', 'silent'
+            return '', 'invited_no_expression' if required else 'silent'
         text = value.get('text')
         return (text.strip(), '') if acceptable(text) else ('', 'invalid_output')
     except (ValueError, TypeError):

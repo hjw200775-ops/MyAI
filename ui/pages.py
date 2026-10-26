@@ -296,6 +296,7 @@ class SettingsPage(ctk.CTkFrame):
         ctk.CTkSwitch(proactive_card, text="允许小悠主动发文字消息", variable=self._proactive_value,
                       command=self._toggle_proactive).pack(anchor="w", padx=SPACING.lg, pady=SPACING.sm)
         _body_label(proactive_card, "按事件和交流动机安排时机，不再统一等待60分钟或每天限8条；夜间降低闲聊频率。")
+        _body_label(proactive_card, "新空聊天约8秒后评估开场；支持“两分钟之后主动找我”。定时安排和失败原因会显示在下方，实际发送仍需模型生成并通过审核。")
         _body_label(proactive_card, "小悠可以自己找话题；未回复时降低主动程度，连续两条未回应后等待你回来。游戏和全屏时可留下消息，减少弹窗。")
         self._presence_value = ctk.BooleanVar(value=controller.user_settings.presence_enabled)
         self._presence_shadow = ctk.BooleanVar(value=controller.user_settings.presence_shadow_mode)

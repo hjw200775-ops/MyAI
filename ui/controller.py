@@ -414,6 +414,12 @@ class ChatController:
             self._result_queue.put(ReplyEvent(self.conversation_id, '已停止本次回复；控制未能保存，请重试。'))
             return True
         self._note_user_message()
+        runtime = getattr(self,'proactive_runtime',None)
+        if runtime is not None and callable(getattr(runtime,'user_message_saved',None)):
+            try:
+                runtime.user_message_saved()
+            except (sqlite3.Error,ValueError):
+                self.proactive_status = '定时交流未能登记，请检查主动运行状态；普通回复继续'
         if control or not self.presence.can_generate(source_id):
             self._current_reply = None
             self._result_queue.put(ReplyEvent(self.conversation_id,
@@ -444,6 +450,10 @@ class ChatController:
             if not self.closed:
                 self._prepared_queue.put((context, reply, None))
         except Exception as exc:
+            from ai import ReplyQualityError
+            if isinstance(exc,ReplyQualityError):
+                self._prepared_queue.put((context,'',str(exc)))
+                return
             from llm.diagnostics import report_error
             if not self.closed:
                 self._prepared_queue.put((context, '', REQUEST_FAILED_PREFIX + report_error(exc)))

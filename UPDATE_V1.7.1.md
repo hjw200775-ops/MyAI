@@ -1,5 +1,7 @@
 # MyAI V1.7.1：小悠的虚拟世界与自主话题
 
+> 本文保留为 V1.7.1 历史记录。当前功能与验证以 [UPDATE_V1.7.2.md](UPDATE_V1.7.2.md) 为准。
+
 这是在 V1.7 窗口状态修复版基础上开发的完整源码包，根目录仍为 `MyAI/`。当前窗口标题为 `MyAI V1.7.1 · 自主陪伴 · 虚拟世界`。不需要叠加旧增量包，不包含用户数据或虚拟环境，不是免安装 EXE。
 
 基线完整包：`MyAI_V1.7_WindowStateFixed_Complete.zip`；SHA-256：`40cfeff4d5a499aa40e9c7e467b5eb745ae2b9270b90cda5320b08a9bdd1b30e`。

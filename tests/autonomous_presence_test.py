@@ -86,13 +86,19 @@ class Model:
         if '虚拟世界规划器' in messages[0]['content']:
             snapshot=json.loads(messages[0]['content'].split('【虚拟世界的已记录事实】')[1].split('【用户明确的边界】')[0])
             active=next((r for r in snapshot['activities'] if r['status']=='active'),None)
+            progress=('在虚拟笔记里试了一个新的节奏组合' if not active else '给旋律插入一段留白并标记了停顿的位置')
+            thought=('疏密不均的节奏也许更像雨滴' if not active else '没有声音的部分也会让下一拍更有期待')
             return json.dumps(dict(action='continue' if active else 'start',activity_id=active['id'] if active else None,
                 title='构思一段雨声旋律',topic='旋律',place='虚拟房间的书桌',purpose='想试试雨声和节奏的关系',
-                progress='在虚拟笔记里试了一个新的节奏组合',thought='疏密不均的节奏也许更像雨滴',
+                progress=progress,thought=thought,
                 question='你喜欢整齐的节奏还是自由的节奏？',interest=dict(label='节奏设计',preference=.6,reason='喜欢变化的节奏'),
                 next_minutes=30,share=not self.silent),ensure_ascii=False)
         if '验证器' in messages[0]['content']:
             return json.dumps(dict(decision='DENY' if self.deny else 'ALLOW',topic_ids=[],boundary_ids=[],evidence='synthetic'))
+        if '【小悠自己的本次新记录】' in messages[0]['content']:
+            facts,_=json.JSONDecoder().raw_decode(messages[0]['content'].split('【小悠自己的本次新记录】',1)[1])
+            self.outputs+=1
+            return json.dumps(dict(send=not self.silent,text=f"我{facts['progress']}。{facts['thought']}。"),ensure_ascii=False)
         self.outputs+=1
         # Distinct strings exercise duplicate checks rather than bypass them.
         texts = ['初次见面，你想先从什么聊起？','最近有哪首歌让你印象深刻？','你更喜欢故事开放的结尾吗？',
@@ -161,7 +167,7 @@ class RuntimeTests(unittest.TestCase):
         with memory.database_connection() as c:
             self.assertEqual(c.execute("SELECT COUNT(*) FROM messages WHERE role='user'").fetchone()[0],0)
             self.assertEqual(c.execute('SELECT COUNT(*) FROM autonomy_receipt').fetchone()[0],1)
-        self.assertIn('FIRST_MEETING',self.model.calls[0][0]['content'])
+        self.assertIn('第一次见面',self.model.calls[0][0]['content'])
 
     def test_preview_continues_local_state_without_api_or_send(self):
         self.controller.user_settings=replace(self.controller.user_settings,presence_shadow_mode=True)
@@ -272,6 +278,9 @@ class RuntimeTests(unittest.TestCase):
         with memory.database_connection() as c:self.assertEqual(c.execute('SELECT COUNT(*) FROM autonomy_receipt').fetchone()[0],0)
 
     def test_silent_generation_has_backoff_not_tick_api_loop(self):
+        # Ordinary ideas may stay private; an invited opener is a different
+        # contract and a declined invitation gets a bounded short retry.
+        self.user('我喜欢音乐');self.runtime.evaluate();self.advance(1801)
         self.model.silent=True;self.start();self.finish();count=len(self.model.calls)
         for _ in range(5):self.advance(30);self.runtime.evaluate()
         self.assertEqual(len(self.model.calls),count);self.assertFalse(self.jobs.jobs)
@@ -349,7 +358,8 @@ class RuntimeTests(unittest.TestCase):
         self.runtime.evaluate()
         from context import default_context_builder
         prompt=default_context_builder.build_messages(self.cid)[0]['content']
-        self.assertIn('近期交流意向记录',prompt);self.assertIn('FIRST_MEETING',prompt)
+        self.assertIn('近期交流意向',prompt);self.assertIn('初次见面',prompt)
+        self.assertNotIn('FIRST_MEETING',prompt)
 
     def test_new_defaults_enable_real_autonomy_but_require_notice(self):
         settings=UserSettings();self.assertTrue(settings.presence_enabled)

@@ -201,7 +201,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(self.sent(),1);self.assertEqual(len(self.provider.calls),2)
     def test_bad_json_blank_silent_and_pressure_never_saved(self):
         for raw in ('transport error', '{"send":true,"text":""}',
-                    '{"send":false,"text":"ignored"}', '{"send":true,"text":"为什么不回复我"}'):
+                    '{"send":false,"text":"ignored"}', '{"send":true,"text":"为什么不回复我"}',
+                    '{"send":true,"text":"怎么突然就催我回消息了，是不是有什么急事？"}'):
             self.provider.raw=raw
             # Fresh reason, no old task resurrection.
             mid=memory.save_message(self.cid,'user','明天准备面试。')

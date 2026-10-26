@@ -99,6 +99,10 @@ class OllamaProvider(LLMProvider):
             "keep_alive": self.config.keep_alive,
             "options": {"num_ctx": self.config.num_ctx},
         }
+        for name in ('temperature', 'presence_penalty'):
+            value = getattr(self.config, name, None)
+            if value is not None:
+                payload['options'][name] = value
         output_format = self._format(response_format)
         if output_format is not None:
             payload["format"] = output_format

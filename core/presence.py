@@ -84,6 +84,12 @@ def classify_all(text):
     text = str(text or '').strip()
     if soft_topic(text):
         return ()
+    # A narrowly explicit, positive switch is a new conversation request. It
+    # revokes no existing boundary. Bare/ambiguous switches and mixed controls
+    # retain the original conservative classification below.
+    if (not any(cue in text for cue in ('不','别','停','取消','禁','静音','勿扰','忙','关闭','打扰','以后','永远','“','”','「','」','"',"'",'\n'))
+        and re.fullmatch(r'(?:我们)?换个?话题[，,；;]\s*(?:我们)?(?:聊聊|谈谈|说说)[^，,。；;！？?!]{1,40}[。！？?!]?',text)):
+        return ()
     controls = []
     if any(x in text for x in ('停止回复','停止生成','停止','停一下')):
         controls.append(Control('stop'))
@@ -100,7 +106,8 @@ def classify_all(text):
         if mute:
             controls.append(Control('mute_today' if '今天' in clause and not duration_seconds(clause) else 'mute',
                                     seconds=duration_seconds(clause)))
-        reject = (any(x in clause for x in ('别说','不要说','别聊','不聊','不想聊','不要谈','别谈',
+        reject = (any(x in clause for x in ('别说','不要说','别聊','不聊','不想聊','不要聊',
+                     '不要主动聊','别主动聊','不要主动谈','别主动谈','不要谈','别谈',
                      '不要问','别问','不要主动问','别主动问','不提','别提','不要提','不想再聊',
                      '不愿聊','换个话题','结束这个话题','别再','不要再'))
                   or re.search(r'(?:不想|不愿|不希望|不可以|不许|禁止).{0,6}(?:聊|谈|讨论|提|问|说)',clause))

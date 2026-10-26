@@ -11,6 +11,22 @@ class ProactiveStatus:
 
 
 TEXT = {
+    'empty_expression': '这次只有动作描述，没有可交流的正文，未发送；稍后重新组织',
+    'repeated_expression': '这次表达重复了已经说过的内容，未发送；稍后重新组织',
+    'malformed_expression': '这次表达含有格式残留，未发送；稍后重新组织',
+    'ungrounded_expression': '这次表达没有对应新的生活进展，未发送；稍后重新组织',
+    'abstract_expression': '这次表达偏抽象，未发送；稍后重新组织',
+    'selected_no_expression': '已选中分享内容，但模型没有生成正文，稍后重新组织',
+    'invited_no_expression': '模型没有完成这次受邀表达，正在等待重新生成',
+    'invalid_output': '主动正文格式或内容不合要求，本次未发送',
+    'review_invalid_output': '独立审核返回格式不合要求，本次未发送',
+    'review_uncertain': '独立审核未能确认内容，本次未发送',
+    'review_unavailable': '独立审核请求失败，本次未发送',
+    'policy_denied': '独立审核未批准这条内容，本次未发送',
+    'provider_unavailable': '主动消息模型请求失败，本次未发送',
+    'generation_failed': '主动消息生成失败，本次未发送',
+    'generation_timeout': '主动消息请求超时，本次已取消，迟到结果不会发送',
+    'silent': '模型本次选择沉默，没有发送消息',
     'background_disabled': '按你的后台设置暂缓主动交流；回到 MyAI 窗口后继续评估',
     'burst_fuse': '短时间主动消息过多，暂缓发送；现有聊天记录保留',
     'night_mode': '夜间降低闲聊频率，有明确动机时仍可留下消息',
@@ -65,6 +81,10 @@ TEXT = {
 # Ordinary waiting is an enabled policy evaluating its next opportunity.
 # These presentation flags never grant permission or bypass runtime checks.
 WAITING_CODES = frozenset({
+    'empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression',
+    'invited_no_expression',
+    'invalid_output','review_invalid_output','review_uncertain','review_unavailable',
+    'policy_denied','provider_unavailable','generation_failed','generation_timeout','silent',
     'cooldown','restart_cooldown','cross_day_observation','resume_observation',
     'reconciliation_cooldown','midnight_guard','unanswered','low_attention',
     'low_social_drive','low_motivation','motivation_wait','night_mode','away',

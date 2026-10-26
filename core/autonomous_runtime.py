@@ -14,6 +14,7 @@ from core.proactive_status import pause_status
 from time_context import parse_timestamp
 from user_activity import ActivityState
 from core.virtual_world import WorldTask, generate_plan, fingerprint
+from core.expression_quality import recent_assistant, expression_issue, progress_issue, everyday_issue
 
 
 class AutonomousCompanion(ActiveCompanion):
@@ -31,13 +32,70 @@ class AutonomousCompanion(ActiveCompanion):
         self.world = self.autonomy.world
         self.world_job = None
         self.world_queue = queue.Queue()
+        self.world_started = None
+        self.expression_started = None
+        with self.controller.presence.connection() as c:
+            c.execute("""UPDATE autonomy_thought SET due=MIN(due,?),reason='format_retry_after_upgrade'
+                WHERE status='held' AND reason='invalid_output' AND attempts<3""",
+                (self.delivery.now().timestamp()+30,))
         self.conversation_opened(self.controller.conversation_id)
 
     def cancel_pending(self):
         task = getattr(self,'world_job',None)
         if task is not None:
             task.cancelled.set()
+            self.world_job = None
+        request = self.inflight
         super().cancel_pending()
+        if request is not None and hasattr(self,'autonomy'):
+            self.inflight = None
+            try:
+                self._discard(request,'context_changed')
+            except sqlite3.Error:
+                # The cancellation event and identity barrier already prevent
+                # delivery. A busy DB must not make normal send/navigation fail.
+                self.cleanup_required = True
+        if hasattr(self,'next_tick'):
+            self.next_tick = min(self.next_tick,self.delivery.monotonic()+8)
+
+    def _expire_workers(self):
+        mono = self.delivery.monotonic()
+        if self.world_job is not None and self.world_started is not None and mono-self.world_started>=90:
+            self.world_job.cancelled.set()
+            self.world_job = None
+            self.world.defer(self.delivery.now().timestamp(),'world_plan_timeout')
+            self._pause('generation_timeout')
+        if self.inflight is not None and self.expression_started is not None and mono-self.expression_started>=120:
+            request,self.inflight = self.inflight,None
+            request.cancelled.set()
+            self._discard(request,'generation_timeout')
+            self._pause('generation_timeout')
+
+    def user_message_saved(self):
+        # Registration is local and independent of the ordinary model reply.
+        self.autonomy.tick(self.controller.conversation_id,self.delivery.now().astimezone())
+        self.next_tick = self.delivery.monotonic()
+        summary = self.autonomy.schedule_summary(self.controller.conversation_id)
+        if summary:
+            self.controller.proactive_status = summary
+
+    def status_details(self):
+        summary = self.autonomy.schedule_summary(self.controller.conversation_id)
+        with self.controller.presence.connection() as c:
+            row = c.execute("""SELECT reason,due,status FROM autonomy_thought WHERE cid=?
+                AND reason NOT IN ('waiting','preparing','committed','conversation_started')
+                AND status IN ('held','silent') ORDER BY id DESC LIMIT 1""",(self.controller.conversation_id,)).fetchone()
+        if row and row['reason'] in ('invalid_output','review_invalid_output','review_uncertain','review_unavailable',
+                                    'policy_denied','provider_unavailable','generation_failed','generation_timeout','silent','invited_no_expression',
+                                    'empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression'):
+            message = pause_status(row['reason']).text
+            if row['status']=='held':
+                from datetime import datetime
+                message += '；下次尝试 '+datetime.fromtimestamp(row['due']).astimezone().strftime('%H:%M:%S')
+            else:
+                message += '；本次重试已停止，请检查模型或新建聊天再试'
+            summary += ('\n' if summary else '')+message
+        return summary
 
     def conversation_opened(self, cid):
         self.assert_main()
@@ -55,7 +113,7 @@ class AutonomousCompanion(ActiveCompanion):
             if when is not None and now.timestamp()-when.timestamp() < 120:
                 return False
             history = [dict(r) for r in c.execute('''SELECT role,content FROM messages
-                WHERE conversation_id=? AND image_path IS NULL ORDER BY id DESC LIMIT 8''',(self.controller.conversation_id,))][::-1]
+                WHERE conversation_id=? AND role='user' AND image_path IS NULL ORDER BY id DESC LIMIT 4''',(self.controller.conversation_id,))][::-1]
             for row in history:
                 row['content'] = row['content'][:1200]
             source = c.execute("SELECT * FROM messages WHERE conversation_id=? AND role='user' AND image_path IS NULL ORDER BY id DESC LIMIT 1",
@@ -71,6 +129,7 @@ class AutonomousCompanion(ActiveCompanion):
             fingerprint(source) if source else '',snapshot['state']['revision'],self.controller.proactive_epoch,
             provider,version,getattr(provider,'config',None),revision,boundaries,latest,threading.Event(),snapshot)
         self.world_job = task
+        self.world_started = self.delivery.monotonic()
         self.status = '小悠正在自己的虚拟世界里构思；有想分享的内容再来找你'
         try:
             self.thread_factory(target=lambda:self.world_queue.put(generate_plan(task,history,now))).start()
@@ -223,8 +282,14 @@ class AutonomousCompanion(ActiveCompanion):
             return False
         recent = [r[0] for r in conn.execute('''SELECT m.content FROM proactive_sent s
             JOIN messages m ON m.id=s.message_id ORDER BY s.rowid DESC LIMIT 20''')]
-        if not acceptable(text,recent):
+        if not acceptable(text,recent) or expression_issue(text,recent_assistant(conn,request.ticket.conversation_id)):
             return False
+        thought=conn.execute('SELECT world_event FROM autonomy_thought WHERE id=?',(request.thought_id,)).fetchone()
+        if thought and thought['world_event'] is not None:
+            event=conn.execute('SELECT progress FROM virtual_event WHERE id=?',(thought['world_event'],)).fetchone()
+            if (progress_issue(text,dict(event) if event else None,recent_assistant(conn,request.ticket.conversation_id))
+                    or everyday_issue(text)):
+                return False
         return self.autonomy.consume(conn,request.thought_id,request.ticket.send_key,self.delivery.now().timestamp())
 
     def evaluate(self):
@@ -233,6 +298,7 @@ class AutonomousCompanion(ActiveCompanion):
             return
         self.next_tick = self.delivery.monotonic()+30
         try:
+            self._expire_workers()
             now = self.delivery.now().astimezone()
             # Even disabled/preview modes keep local state, never generate or deliver.
             state = self.autonomy.tick(self.controller.conversation_id,now)
@@ -259,7 +325,7 @@ class AutonomousCompanion(ActiveCompanion):
             if not safe and self.snapshot_reason != 'away':
                 self._pause(self.snapshot_reason or 'window_hidden')
                 return
-            if self.inflight or self.world_job is not None:
+            if self.inflight:
                 return
             if self.provider_fault is not None:
                 self._pause('provider_fault')
@@ -288,9 +354,14 @@ class AutonomousCompanion(ActiveCompanion):
                         c.execute("UPDATE autonomy_thought SET status='silent',reason='topic_boundary' WHERE id=?",(thought['id'],))
                         thought,reason = None,'topic_boundary'
             if not thought:
-                if not self._maybe_start_world(now):
+                if self.world_job is None and not self._maybe_start_world(now):
                     self._pause(reason)
                 return
+            if self.world_job is not None:
+                # A due public invitation takes priority over private planning.
+                # A late plan can never be applied after losing this identity.
+                self.world_job.cancelled.set()
+                self.world_job = None
             self.current_thought = thought
             if self.controller.user_settings.presence_shadow_mode or self.dry_run:
                 self._pause('preview')
@@ -332,20 +403,36 @@ class AutonomousCompanion(ActiveCompanion):
             global_id = self.autonomy.latest_user(c)
             topics = repo.topic_snapshot(c,thought['cid'])
             world = self.world.snapshot(c)
+            previous_expressions = recent_assistant(c,thought['cid'])
         request = Request(ticket,self.controller.proactive_epoch,provider,getattr(provider,'config',None),
                           version,source,global_id,refs,threading.Event(),revision,boundaries,thought['id'])
         self.inflight = request
+        self.expression_started = self.delivery.monotonic()
         self.status = ('正在组织空聊天的主动开场' if thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING')
                        else '有了一个想聊的话题，正在组织表达')
         def worker():
             try:
                 messages = build_messages(thought,history=history,memories=[r[1] for r in refs],
                     time_text=now.isoformat(timespec='seconds'),state=state,topic_state=topics,world=world)
-                text,error = generate(provider,messages,request.cancelled)
-                evidence = json.dumps({'motivation':thought['basis'],'world':world},ensure_ascii=False)
+                text,error = generate(provider,messages,request.cancelled,
+                    required=thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING','reminder','virtual_world_share'))
+                if error=='invited_no_expression' and thought['kind']=='virtual_world_share':
+                    error='selected_no_expression'
+                if not error:
+                    error = expression_issue(text,previous_expressions)
+                    if not error and thought['kind']=='virtual_world_share':
+                        event=next((e for e in world.get('events',()) if e['id']==thought.get('world_event')),None)
+                        error=progress_issue(text,event,previous_expressions) or everyday_issue(text)
+                    if error:
+                        text = ''
+                from core.dialogue_context import world_notes, proactive_reason
+                evidence = json.dumps({'motivation':thought['basis'],'kind':thought['kind'],
+                    'scheduled_due':thought['due'],'evaluated_at':now.isoformat(),
+                    'world':world_notes(world,proactive_reason(thought),thought.get('world_event'),
+                        opening=thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING'))},ensure_ascii=False)
                 proof = validate(provider,text,revision,boundaries,evidence,request.cancelled,autonomous=True) if not error else None
                 if proof is not None and proof.decision!='ALLOW':
-                    text,error = '','invalid_output'
+                    text,error = '',proof.reason or 'review_uncertain'
             except Exception:
                 text,error,proof = '','generation_failed',None
             self.queue.put(Generated(request,text,error,proof))
@@ -358,7 +445,12 @@ class AutonomousCompanion(ActiveCompanion):
     def _discard(self, request, reason):
         self.timeline.cancel(request.ticket.action_id)
         self.autonomy.finish_attempt(request.thought_id,reason,self.delivery.now().timestamp())
-        if reason not in ('context_changed','delivery_deferred'):
+        if reason in ('empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression'):
+            with self.controller.presence.connection() as c:
+                thought = c.execute('SELECT status FROM autonomy_thought WHERE id=?',(request.thought_id,)).fetchone()
+            if thought and thought['status']=='silent':
+                self.world.reconsider(self.delivery.now().timestamp(),reason)
+        elif reason not in ('context_changed','delivery_deferred'):
             self.world.defer(self.delivery.now().timestamp(),reason)
 
     def notification_allowed(self):
@@ -373,6 +465,10 @@ class AutonomousCompanion(ActiveCompanion):
         if self.closed:
             return []
         self.assert_main()
+        try:
+            self._expire_workers()
+        except (sqlite3.Error,ValueError) as exc:
+            self._failure_status(exc)
         if self.delivery.monotonic()>=self.next_heartbeat:
             self.next_heartbeat = self.delivery.monotonic()+5
             try:
@@ -401,8 +497,7 @@ class AutonomousCompanion(ActiveCompanion):
                     self._discard(request,result.error)
                     if result.error=='configuration_required':
                         self.provider_fault = (request.provider,request.provider_config)
-                    self._pause('provider_fault' if self.provider_fault else
-                                'waiting_local_model' if result.error=='waiting_local_model' else 'motivation_wait')
+                    self._pause('provider_fault' if self.provider_fault else result.error)
                     continue
                 mid = self.delivery.commit(request.ticket,result.text,final_review=lambda:self._final_review(request),
                     validate=lambda c:self._validate(c,request,result.text,result.proof))
@@ -421,7 +516,11 @@ class AutonomousCompanion(ActiveCompanion):
                 self._failure_status(exc)
         if self.delivery.monotonic()>=self.next_tick:
             self.evaluate()
-        self.controller.proactive_status = self.status
+        try:
+            details = self.status_details()
+        except (sqlite3.Error,ValueError):
+            details = '暂时无法读取定时交流详情'
+        self.controller.proactive_status = self.status+('\n'+details if details else '')
         with self.loop._lock:
             self.loop._snapshot = {'phase':self.status,'inflight':self.inflight is not None,
                                    'blocked':self.delivery.blocked,'autonomy':True}
