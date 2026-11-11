@@ -1,263 +1,221 @@
-# MyAI V1.7.10 本轮修复完整包
+# MyAI · 小悠
 
-2026-11-11：本包来自最新独立修复副本，保持 V1.7.10，未发布正式稳定版。首次使用先看 [使用说明](使用说明.md)，记事本可直接打开“使用说明.txt”。本次修复、实际验收结果和未通过项见 [最新交付说明](docs/FINALFIX_20261111.md)。下方旧版本文字和其他历史报告不代表本包已全面验收。
+**面向本地小模型的桌面 AI 陪伴项目：让记忆有来源、交流有上下文、角色有自己的判断。**
 
----
+MyAI 以“小悠（Xiaoyou）”为角色，探索如何通过长期记忆、状态管理、上下文组织和回复核验，让本地小模型更连贯地陪伴用户。支持 **Ollama 本地模型**与 **DeepSeek 云端模型**，使用 Python 和 CustomTkinter 构建 Windows 桌面界面。
 
-# MyAI V1.7.10 主动交互增强版
+> **当前版本：V1.7.10 修复验收候选，尚未发布正式稳定版。**
+> 最近一次修复与有限实测基线为 **2026-11-11**。离线测试通过不代表真实模型体验或 Windows 全项验收通过；[未通过项目](#验收结果与已知限制)保留在下方。
 
-本包为完整源码验收候选。更新与回滚见 [V1.7.10 更新说明](UPDATE_V1.7.10.md)，验证范围见 [验收报告](docs/V1.7.10_ACCEPTANCE_REPORT.md)。
+## 项目关注什么
 
-# MyAI
+MyAI 的重点是改善小模型在长期交流中的表现，而不只是更换模型或延长提示词。以 `qwen3.5:2b` 为本地验收对象，项目将可追溯的记忆、近期对话、角色状态和活动记录组织成生成依据，再检查回复能否保存或送达。
 
-> **2026-11-01 · V1.7.9 模型切换与会话隔离（交付修订 8）**：切换立即释放旧请求占位；旧模型、旧会话结果不能提交或改变新会话界面；删除当前会话清除选图。证据见 [隔离开发报告](docs/V1.7.9_SESSION_ISOLATION_REPORT.md)。人工验收暂缓，原始数据不操作。
+这属于应用层的上下文与状态管理，**不会扩大模型本身的上下文窗口，也不等于训练了一个新模型**。小模型仍可能误解、重复、附和或生成空正文，当前工程也尚不能保证彻底消除这些问题。
 
-> **2026-11-01 · V1.7.9 长期记忆与角色状态一致性（交付修订 7）**：记忆证据只读路径复核有效期；“说错了”等既有明确更正语法可到达来源校验；保留前4项偏好详情，同时用紧凑状态检查已加载的稳定偏好。最新开发证据见 [一致性报告](docs/V1.7.9_MEMORY_IDENTITY_REPORT.md)。人工验收暂缓，本轮未调用真实模型或读取原始数据。
+### 1. 长期记忆：记住信息，也保留边界
 
-> **2026-11-01 · V1.7.9 断线与重启连续性（交付修订 6）**：重启按原约定时间处理提醒，区分重试退避时间；未来提醒保留且不被提前。生活规划断线时显示恢复原因并保留活动，按原退避重新构思。证据见 [恢复开发报告](docs/V1.7.9_RECONNECT_REPORT.md)。人工验收暂缓，真实模型未调用，前次交付保留。
+- 将用户信息持久保存在本地，支持跨会话使用；记忆管理页提供查看与维护入口。
+- 区分事实、计划、愿望、假设和未知状态。“打算周末做蛋糕”不能直接变成“已经做过蛋糕”。
+- 在构建上下文与核验依据时考虑来源和有效状态，避免已纠正、删除或失效的信息继续充当有效证据。
+- 不把模型的推测或助手先前的自述直接等同于经过确认的事实。
 
-> **2026-10-31 · V1.7.9 主动交流与虚拟生活衔接（交付修订 5）**：同一活动有新有效阶段时，旧的未分享意向不再补发；发送前复核阶段，已发送账本保留。普通聊天追问“后来/接下来”时，进展与步骤、结果、想法使用同一条最新事件。开发证据与限制见 [衔接修复报告](docs/V1.7.9_LIFE_SHARE_REPORT.md)。人工验收按用户要求暂缓；本轮未调用真实模型。
+长期记忆是可管理的持久记录，不是“所有聊天永远完整记住”。实际可用信息仍受检索、上下文预算和模型理解能力影响。
 
-> **2026-10-31 · V1.7.9 Ollama 接话修复（交付修订 4）**：修复“不用再问一遍”被误当复述许可，以及近期明确计划被重复询问时间的问题；保留正常新细节、假设和取消/改期的澄清。最新开发与离线证据见 [接话修复报告](docs/V1.7.9_OLLAMA_QUALITY_REPORT.md)。上一交付的启动配置与托盘退出修复保留；本交付没有进行真实模型或 Windows 人工验收。
+### 2. 上下文理解：接住当前这一句
 
-> **2026-10-31 · V1.7.9 配置与退出修复（交付修订 3）**：启动时检查当前文字模型的缺失/占位密钥，提示从 `.env.example` 准备 `.env`；系统环境变量有效时无需 `.env`。托盘不可用时点击×正常清理并退出。最新修改与定向离线验证见 [本次报告](docs/V1.7.9_STARTUP_EXIT_REPORT.md)。此前报告为历史证据，Windows 人工、真实模型质量与长期运行仍待验收。
+结合近期对话、有效记忆、时间状态和话题关联，尽量明确“谁说的、说的是计划还是经历、现在要继续还是换话题”。
 
-> **当前本地版本 V1.7.9：桌面与真实模型验收修复，尚未完成全面人工验收。** 实际结果见 [验收报告](docs/V1.7.9_TEST_REPORT.md) 与 [本机清单](docs/V1.7.9_MANUAL_ACCEPTANCE.md)。本版修复实测发现的结构协议和无依据经历问题，不宣称托盘/通知、真实模型自然度或长期运行已全部通过。
+例如，小悠问有没有故事，用户回答“故事倒是有吧”，合理的方向是邀请用户分享，而不是编出故事情节；用户说“我最近听了一首歌”，也不应被改写成小悠自己的听歌经历。这些是定向修复与验收场景，不能据此声称所有随机回复都已可靠。
 
-> 历史 V1.7.4：可靠性修复与离线基线。 当前范围与最终验证见 [UPDATE_V1.7.4.md](UPDATE_V1.7.4.md) 和 [测试报告](docs/V1.7.4_TEST_REPORT.md)。下方 V1.7.3 说明为历史状态；本版未进行真实模型或桌面人工验收。
+### 3. 人格表现：有判断，也能接受纠正
 
+小悠有稳定的角色设定、初始偏好、情绪与关系状态，可以表达喜欢、犹豫和有理由的不同意见。项目希望她能够先理解用户，再表达自己的判断：
 
+- 不为了讨好而始终赞同，也不为了展示人格而刻意反对。
+- 不同意见应结合正在讨论的内容，并给出理由。
+- 面对合理纠正应调整判断；用户明确拒绝后应尊重边界。
+- 不把一次积极回应永久升级成用户偏好，不用虚构经历支撑立场。
 
-一个正在成长的桌面 AI Companion。
+这是工程约束和持续验收目标，不代表模型已经具备自主意识，也不保证每轮都能给出充分、自然的观点。
 
-角色：**小悠（Xiaoyou）**
+### 4. 主动交流：可以继续，也可以安静
 
-MyAI 不是简单的聊天机器人。它尝试构建一个具备长期记忆、角色状态、情绪与关系模型、图片理解、多模型支持，以及主动陪伴基础架构的个人 AI 助手。
+现有主动机制支持开启话题、延续话题、分享活动、表达观点、暂缓和沉默。决策结合近期互动、话题状态、反馈、冷却和授权边界；不应为了用完消息额度而强行发送。
 
-> 当前程序版本号：**V1.7.9，桌面验收修复（待人工验收）**。功能范围、验证结论和使用限制见 UPDATE_V1.7.9.md；启动步骤仍可参考 QUICKSTART_V1.7.md。连续真实聊天和桌面人工验收不在本轮结论中。
+话题有进行、暂停、结束和拒绝等状态。主动消息沿用可靠发送服务、审核、幂等和额度保护；开启开关不代表一定立刻收到消息。
 
----
+### 5. 虚拟生活：计划与完成分开
 
-## Features
+角色可以提出活动意图，并通过现有虚拟活动机制推进、记录事件和选择分享。计划、进行中、完成、取消和中断不能混为一谈。
 
-### Intelligent Conversation
+**聊天正文说“做完了”不构成完成证据。** 验收完成分享时，需要将有效完成事件、同一个 `send_key` 的送达回执与助手消息对应起来。记录不可用时应保守处理；虚拟活动记录也不代表现实中的物理执行。
 
-- DeepSeek API
-- Ollama Local Model
-- Multi Provider — 文字 Provider 可在 DeepSeek 云端与 Ollama 本地之间动态切换
-- 多轮上下文对话
+## 其他已有功能
 
-### Memory
+- DeepSeek / Ollama 文字模型选择与切换；旧请求失效、会话隔离保护。
+- 普通聊天、会话管理、记忆管理、设置、深浅色界面。
+- 图片输入与独立视觉 Provider 配置；文字模型选用 Ollama 不代表图片功能也在本地运行。
+- 主动交流授权、暂停、预览、冷却，以及后台、托盘和通知相关机制。
+- 事实与质量核验、有限恢复、事务与重复发送保护；不合格草稿不进入正式助手历史。
 
-- Long-term memory（用户信息记录）
-- Memory management（记忆管理界面，支持增删改）
-- System Prompt 自动刷新
+以上功能的存在与全项实机验收是两回事，当前限制见下文。本版不包含 Live2D、TTS、2D/3D 虚拟世界等扩展。
 
-### Character System
+## 安装与启动（Windows）
 
-- Emotion state（情绪状态）
-- Relationship state（关系状态）
+### 1. 获取源码并准备 Python
 
-### Vision
+从本仓库 **Code → Download ZIP** 下载并解压，或使用：
 
-- Image understanding（图片上传、分析、消息展示）
-- 独立的 DeepSeek Vision 路线，不随文字 Provider 切换
-
-### Companion Core
-
-- `CompanionState`
-- Time Awareness（时间感知）
-- Proactive Decision（`DecisionEngine` / `ActionReviewer`）
-- 自主存在：每 30 秒本地更新交流倾向、好奇与回应反馈；持久保存近期交流意向，不依赖用户输入才推进。
-- 动态主动：首次见面生成开场，事件跟进、延续、共同记忆、好奇与闲聊；结合时间、关系、情绪和回应决定表达。
-- `AutonomousCompanion` 使用原 `DeliveryService` 事务、幂等与 UNKNOWN 对账；普通聊天、Presence 边界与角色观点机制保留。
-- 后台运行、Windows 系统托盘、原生气泡通知；通知点击可返回对应会话。
-- 新配置默认启用自主交流、关闭仅预览；首次说明确认前不生成或发送。已有配置中的显式关闭、预览选择继续保留。
-- 夜间降频；其他应用和全屏不禁止消息入库，通知另行降低强度。未回复会降低主动频率，连续两条未回应后等待真实输入。
-- 完整使用方法见 [QUICKSTART_V1.7.md](QUICKSTART_V1.7.md)。
-- User Activity（`user_activity.py`）：用户活动采样
-- Event System：`EventLog`（界面生命周期事件）与 `companion_events`（数据库中的共同经历事件）分开保留
-
-### Desktop Experience
-
-- CustomTkinter GUI
-- Message Bubble
-- Input Panel
-- Sidebar 导航
-- Memory 页面 / Settings 页面
-- Dark / Light Theme
-
----
-
-## Architecture
-
-```text
-UI
- ↓
-Controller
- ↓
-Core / Services
- ↓
-LLM Provider
+```powershell
+git clone https://github.com/hjw200775-ops/MyAI.git
+cd MyAI
 ```
 
-对应到代码：
+下载 ZIP 的用户请进入解压后**包含 `gui.py` 和 `requirements.txt` 的目录**，在此打开终端。项目文档要求 Windows 10/11、Python 3.10+；本轮离线验证使用 Python 3.14，其他 Python 版本未在本轮逐一验证。
 
-```text
-ui/                     界面层：MainWindow / Sidebar / TitleBar / ChatPage / MessageBubble
- ↓
-ui/controller.py        ChatController：串接界面与业务
- ↓
-core/ · ai.py · memory.py · settings.py
-                        核心与服务：CompanionState / TimeAwareness / DecisionEngine /
-                        CompanionRuntime / EventLog，对话流程、长期记忆、用户偏好
- ↓
-llm/                    Provider：DeepSeek / Ollama / DeepSeek Vision
+这是源码项目，不是免安装的 EXE；不包含 Python、Ollama 或模型权重。
+
+### 2. 安装依赖
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-`gui.py` 是唯一入口，只负责启动 `ui.app.run()`。界面实现全部位于 `ui/` 包，业务逻辑通过 `ChatController` 调用 `core/`、`ai`、`memory`、`llm`、`settings`。
+如果系统只有 `py` 命令，将第一行替换为 `py -3 -m venv .venv`。无需执行 PowerShell 的激活脚本。依赖安装需要联网。
 
----
+### 3. 选择文字模型
 
-## Project Structure
+先复制配置模板，**已有 `.env` 时保留原文件，不要覆盖**：
 
-```text
-MyAI
-├── core/                   Companion 核心
-│   ├── companion_state.py
-│   ├── companion_runtime.py
-│   ├── time_awareness.py
-│   ├── proactive.py
-│   └── events.py
-│
-├── ui/                     界面层
-│   ├── app.py              应用启动
-│   ├── controller.py       ChatController
-│   ├── main_window.py
-│   ├── chat_view.py
-│   ├── message_bubble.py
-│   ├── input_panel.py
-│   ├── model_selector.py
-│   ├── pages.py            Memory / Settings 页面
-│   ├── sidebar.py
-│   ├── titlebar.py
-│   └── theme.py
-│
-├── llm/                    Provider 层
-│   ├── base.py
-│   ├── deepseek.py
-│   ├── ollama.py
-│   ├── deepseek_vision.py
-│   └── openai_vision.py
-│
-├── tests/                  离线测试（模拟 Provider，不发真实请求）
-├── scripts/                发布打包脚本（build_release.py，自动排除敏感文件）
-├── docs/                   设计文档与发布/验证报告
-├── assets/                 资源（角色立绘等）
-│
-├── ai.py                   对话流程
-├── memory.py               长期记忆
-├── settings.py             用户偏好持久化
-├── companion_loop.py       Companion 循环（DecisionEngine / ActionReviewer）
-├── companion_events.py     共同经历事件（数据库）
-├── user_activity.py        用户活动采样
-└── gui.py                  入口
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 ```
 
----
+#### Ollama 本地模型
 
-## Requirements
+先在本机安装并运行 Ollama，用 `ollama list` 检查模型。尚未下载时执行：
 
-- Windows 10 / 11
-- Python 3.10+（本包离线验证使用 Python 3.14；其他版本未在本轮验证）
-- CustomTkinter
-
-```bash
-pip install -r requirements.txt
+```powershell
+ollama pull qwen3.5:2b
 ```
 
----
+在 `.env` 中设置以下项目，其余配置参考 [.env.example](.env.example)：
 
-## Configuration
-
-复制示例配置并填入自己的 API Key：
-
-```bash
-cp .env.example .env
+```dotenv
+MYAI_LLM_PROVIDER=ollama
+OLLAMA_MODEL=qwen3.5:2b
+OLLAMA_BASE_URL=http://127.0.0.1:11434
 ```
 
-```env
-DEEPSEEK_API_KEY=your_deepseek_api_key_here
+也可在 MyAI 设置页选择 Ollama 并保存模型名、服务地址。服务须保持可用；已有设置以界面显示的实际模型为准。旧环境变量 `TEXT_PROVIDER` 若存在，会优先于 `MYAI_LLM_PROVIDER`，排查模型选择异常时请一并检查。
+
+只使用 Ollama 文字模型不要求 DeepSeek 密钥。本地运行速度和可用上下文取决于硬件与模型配置；图片功能需单独核对 Provider，不能默认全部离线。
+
+#### DeepSeek 云端模型
+
+在本机 `.env` 填写自己的配置：
+
+```dotenv
+MYAI_LLM_PROVIDER=deepseek
+DEEPSEEK_API_KEY=在本机填写自己的密钥
 DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_MODEL=你的账号实际可用的模型名称
 ```
 
-`.env` 已被 `.gitignore` 排除，**请勿提交到公开仓库**。
+上面的密钥与模型名称是说明占位，必须替换。本轮有限复验配置为 `deepseek-v4-flash`，不保证所有账号都支持该名称。云端调用需要网络，可能产生费用；发送给云端 Provider 的请求会包含当次所需的对话与上下文。
 
-如需使用 Ollama，请先安装并启动 Ollama，并准备一个本地模型，默认服务地址为 `http://127.0.0.1:11434`。可用的 Ollama 变量见 `.env.example`（`OLLAMA_MODEL`、`OLLAMA_BASE_URL`、`OLLAMA_TIMEOUT`、`OLLAMA_KEEP_ALIVE`、`OLLAMA_NUM_CTX`、`OLLAMA_THINK`）。
+不要提交真实 `.env`、密钥或含密钥截图。环境配置修改后请完全退出并重新启动。程序也支持读取系统环境变量。
 
----
+### 4. 启动
 
-## Run
-
-```bash
-python gui.py
+```powershell
+.\.venv\Scripts\python.exe gui.py
 ```
 
----
+环境准备完成后，日常可双击根目录的 **`启动MyAI.cmd`**。该启动器要求同目录已经存在 `.venv`，不会自动安装依赖或下载模型。
 
-## Tests
+如果双击后退出，请回到终端运行上述命令，保留错误提示以便排查。
 
-测试全部使用模拟 Provider / HTTP，不需要真实的 DeepSeek 或 Ollama 服务，也不会发送真实 API 请求。部分测试需要隔离入口（临时数据库、屏蔽网络）：
+## 日常使用
 
-```bash
-python -m compileall -q .
-python tests/run_all_offline.py
-```
-
-`tests/run_offline.py` 需要一个目标测试文件作为参数；用同一入口可以运行全部 `tests/*_test.py`。
-
----
-
-## Roadmap
-
-| Version | Theme |
+| 操作 | 方法与注意事项 |
 | --- | --- |
-| **V1.6.1** | Companion Foundation |
-| **V1.6.2** | Stable — Companion Loop |
-| **V1.7** | Desktop Companion |
-| **V2.0** | Multimodal AI Companion |
+| 普通聊天 | 创建会话后输入；Enter 发送，Shift+Enter 换行。 |
+| 中文选字 | Enter 确认输入法候选时，文字应留在输入框；再单独按 Enter 才发送。请在自己的系统先验证。 |
+| 查看记忆 | 在记忆管理页查看和维护信息；计划与假设不能当成已完成事实。 |
+| 切换模型 | 在界面选择目标 Provider / 模型，确认显示已更新；不要反复提交同一句话。 |
+| 主动交流 | 首次确认授权说明，在设置页检查“允许小悠主动发文字消息”“启用自主交流”和“仅预览，不发送”。预览不代表实际送达。 |
+| 暂停与恢复 | 通过主动开关暂停或恢复；已有暂停指令、拒绝边界仍需明确解除。没有合适内容时可以不发消息。 |
+| 查看活动 | 在设置页“小悠的世界”查看起因和进展；活动不是每问一次就自动完成一步。 |
+| 完全退出 | 有托盘时使用托盘退出；关闭窗口可能只是隐藏。 |
 
-- **V1.6.1 — Companion Foundation**：GUI 组件化重构、Companion Core 基础、Memory / Settings 页面、时间感知与主动行为决策基础。
-- **V1.6.2 — Stable（历史版本）**：基于人工验收的 V1.6.1 UI 稳定版本，增量集成 Companion Loop、User Activity、Decision Engine、Action Review 与 Companion Events；保留原 UI 设计，仅在应用入口接入后台循环并更新版本标记。数据库迁移新增 `companion_events` 表与索引，`pending_actions` 增加 `reviewed_ready` / `review_outcome`。**仍未实现真正的主动发送消息，该能力属于 V1.7。**
-- **V1.7 — Desktop Companion（本源码包）**：Presence、Topic / Opinion、Social Drive、主动发送、可靠投递、后台运行、托盘和通知。Live2D、语音和桌宠模式不在此次恢复源码的交付范围。
-- **V2.0 — Multimodal AI Companion**：多模态理解、语音交互、更完整的人格成长系统。
+遇到“本轮未保存回复”等提示时，先看失败原因和历史记录：用户消息可能已保留，但审核拒绝的助手草稿不会作为正式回复保存。有限恢复仍可能失败，请避免连续手工重发造成重复上下文。
 
----
+更详细的配置、隔离测试、更新与回滚步骤见 [使用说明](使用说明.md)。
+
+## 验收结果与已知限制
+
+以下为 **2026-11-11 修复交付记录**，本次 README 整理没有重新运行模型、GUI 或完整回归。
+
+| 验证类别 | 已记录结果 | 结论边界 |
+| --- | --- | --- |
+| 完整离线回归 | 69 套件、1,282 用例通过，0 失败 / 超时 / 跳过；保留原 1,259 项测试 | 模拟 Provider 与隔离数据，不代表真实模型质量全部通过。 |
+| 解压后定向检查 | 额外 5 套件、41 用例通过 | 单独检查，不与完整回归重复累加。 |
+| DeepSeek 有限复验 | 35 次真实调用，含生成与审核；无记录追问最后一次恢复成功 | 已记录活动追问仍出现空正文，未全面通过。 |
+| Ollama `qwen3.5:2b` 有限复验 | 35 次真实调用，含生成与审核；无记录经历被拒时未保存不合格助手正文 | 有限恢复可能失败，部分故事接话仍重复确认。 |
+| 活动完成分享 | DeepSeek：完成事件 `6` → `send_key action:2` → 回执与助手消息 `4` 对应一致 | Ollama 完成事件 `3` 有效，但本轮模型 `share:false`，无对应主动分享回执，不能算完整分享通过。 |
+| Windows 桌面 | 有历史中文输入等验证记录 | 最新修复包未重新执行完整 GUI、中文输入法、重启及模型切换人工验收，历史通过不替代本包验收。 |
+
+真实模型复验使用合成隔离数据、受控时钟和空闲传感器；固定开场是复现刺激，不是本轮模型自主生成。这些记录不能作为所有真实使用场景均可靠的证明。
+
+仍需完成的重点：
+
+- Ollama 无记录回答的稳定恢复、故事接话自然度与完成后的主动分享回执。
+- DeepSeek 已记录活动追问中的空正文问题。
+- 最新版本 Windows 全项实机验收和长期运行观察。
+
+原始记录依据与修复边界见 [最新修复交付说明](docs/FINALFIX_20261111.md)。该文档中“不 push”等文字描述当时打包阶段；源码现已上传 GitHub，**上传代码不等于发布正式稳定版**。
+
+## 更新、数据与回滚
+
+首次试用建议放在新目录，先不覆盖日常使用文件夹。退出旧程序后，备份旧代码、运行环境及实际使用的数据库、`.env` 和设置。默认数据库通常为项目根的 `memory.db`，设置通常在 `%APPDATA%\MyAI\settings.json`，实际路径可能由环境变量改变。
+
+**换目录不一定隔离设置。** 需要全新测试时，按 [使用说明中的隔离验收步骤](使用说明.md#八-可选的全新隔离验收)指定独立数据库和配置路径；不要让两个窗口同时操作同一测试库。
+
+更新不得清空私人数据或覆盖自定义代码。回滚时使用同一备份时点的旧代码、数据和配置，不要让旧程序直接读取可能已迁移的新库。
+
+仓库中的 `MANIFEST.json` 和 `SHA256SUMS.txt` 是原完整包的快照校验记录，**不自动随 Git 提交更新**；本次 README 修改后，不能用它们证明当前 GitHub 下载 ZIP 与原交付 ZIP 字节一致。冻结候选包和原完整包均未因本次文档更新而修改。
+
+## 开发与离线测试
+
+```powershell
+.\.venv\Scripts\python.exe tests/run_all_offline.py
+```
+
+入口使用临时数据与模拟 Provider / HTTP，不依赖真实 DeepSeek API 或 Ollama 服务。结果与逐套件日志默认写入 `work/offline-results/`。真实模型、桌面人工验收和离线测试需要分别报告，不能合并为一个通过率。
+
+```text
+gui.py / ui/           桌面入口、聊天、记忆与设置界面
+ai.py / context.py     生成、上下文组织与核验流程
+memory.py / core/      持久记忆、角色、话题、活动与可靠发送
+llm/                   DeepSeek、Ollama 与视觉 Provider
+tests/                 离线回归与修复复现测试
+docs/                  设计、历史验证与当前修复报告
+```
+
+## 文档与反馈
+
+- [使用说明](使用说明.md)：安装、配置、日常操作与回滚。
+- [最新修复与验收边界](docs/FINALFIX_20261111.md)：当前优先参考。
+- [V1.7.10 更新说明](UPDATE_V1.7.10.md) / [早期 V1.7.10 验收报告](docs/V1.7.10_ACCEPTANCE_REPORT.md)：阶段性历史资料，后续问题以最新修复报告为准。
+- `docs/` 中的 V1.7.9 及更早报告保留作历史证据，不代表当前版本已经通过全部验收。
+
+反馈时请附版本或提交号、模型名称、复现步骤、预期与实际表现；可使用合成测试对话或脱敏截图。不要上传真实 `.env`、私人聊天数据库或未经检查的原始日志。
 
 ## License
 
-本项目基于 [MIT License](LICENSE) 开源，可自由使用、修改与分发。
+本项目使用 [MIT License](LICENSE)。
 
-
-> 2026-10-28：V1.7.9 同版本后续验收修复已交付；最新[本轮报告](docs/V1.7.9_FOLLOWUP_REPORT.md)和[人工清单](docs/V1.7.9_FOLLOWUP_MANUAL.md)。51入口1093例离线通过，真实模型质量/人工/长期验收尚未全面通过。
-
-
-V1.7.9 交付修订9：控制器取消及退出邮箱收尾；本机验证与依赖限制见 docs/V1.7.9_REQUEST_CLEANUP_REPORT.md。
-
-
-V1.7.9 交付修订10：后台邮箱退出屏障、异常退出释放主动服务锁、Ollama HTTP错误响应关闭。验证与限制见 docs/V1.7.9_RUNTIME_CLEANUP_REPORT.md。
-
-
-V1.7.9 交付修订11：解决本机SDK测试依赖，补跑视觉/启动配置并测量快速切换线程峰值；业务代码未改。见 docs/V1.7.9_SDK_PEAK_REPORT.md。
-
-
-V1.7.9 交付修订12：每个控制器最多4个在途工作；达到上限保留输入并提示重试。可选分析忙时跳过，主动任务沿用失败/延后策略。见 docs/V1.7.9_WORKER_LIMIT_REPORT.md。
-
-
-V1.7.9 交付修订13：并发饱和时保留一份当前有效请求的分析待办，空位恢复后再启动；切换/取消/新输入仍使旧待办失效。见 docs/V1.7.9_DEFERRED_ANALYSIS_REPORT.md。
-
-
-V1.7.9 交付修订14：设置原子替换对少数Windows访问错误有限重试，持续失败仍保留原配置并抛错。复现及边界见 docs/V1.7.9_SETTINGS_REPLACE_REPORT.md。
-
-
-V1.7.9 交付修订15：21个入口361例整合离线回归通过，新增6例交互测试；未改业务代码。统一验收清单见 docs/V1.7.9_UNIFIED_ACCEPTANCE_CHECKLIST.md。
