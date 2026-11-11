@@ -9,8 +9,8 @@ def _close_client(client):
 
 from typing import TYPE_CHECKING, Any, Mapping, Sequence
 from .base import LLMProvider, Message, VisionNotSupportedError
-from .config import LLMConfig
-from .diagnostics import ProviderCallError
+from .config import LLMConfig, text_configuration_issue
+from .diagnostics import ProviderCallError, empty_response_error
 
 if TYPE_CHECKING:
     from openai import OpenAI
@@ -23,8 +23,9 @@ class DeepSeekProvider(LLMProvider):
         self._client: "OpenAI | None" = None
 
     def _get_client(self) -> "OpenAI":
-        if not self.config.api_key:
-            raise RuntimeError("未设置 DEEPSEEK_API_KEY 环境变量。")
+        issue = text_configuration_issue(self.config)
+        if issue:
+            raise ProviderCallError(issue, configuration=True)
         with self._client_lock:
             if self._client is None:
                 try:
@@ -53,11 +54,25 @@ class DeepSeekProvider(LLMProvider):
         }
         if response_format is not None:
             request["response_format"] = dict(response_format)
+            if response_format.get('type') == 'json_object':
+                # JSON mode is a transport constraint, not a substitute for an
+                # explicit output instruction. Some review callers have only
+                # field names, so the API rejects their otherwise valid request.
+                instruction='本次使用 JSON 输出模式。只输出有效 JSON 对象，字段与取值遵守本次任务要求，不输出 Markdown 或空白占位。'
+                copied=[dict(m) for m in messages]
+                if copied and copied[0].get('role')=='system':
+                    copied[0]['content'] += '\n'+instruction
+                else:
+                    copied.insert(0,{'role':'system','content':instruction})
+                request['messages']=copied
         response = self._get_client().chat.completions.create(**request)
         try:
-            content = response.choices[0].message.content
+            choice = response.choices[0]
+            message = choice.message
+            content = message.content
         except (AttributeError, IndexError, TypeError):
-            raise ProviderCallError("DeepSeek 返回了无法识别的响应，请稍后重试。") from None
+            raise ProviderCallError("DeepSeek 返回了无法识别的响应，请稍后重试。", code='invalid_response') from None
         if not isinstance(content, str) or not content.strip():
-            raise ProviderCallError("DeepSeek 返回了空回复，请稍后重试。")
+            raise empty_response_error('DeepSeek',finish_reason=getattr(choice,'finish_reason',None),
+                thinking=getattr(message,'reasoning_content',None),refusal=getattr(message,'refusal',None))
         return content.strip()

@@ -1,0 +1,783 @@
+{
+  "notice": "Authorized real models; synthetic transcripts only. COMPLETED is execution status, not acceptance PASS. Proactive candidates were NOT delivered. These runs do not test GUI model switching or auxiliary memory/emotion extraction.",
+  "runs": [
+    {
+      "evidence": "live_deepseek_results.json",
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "real_model": true,
+      "synthetic_only": true,
+      "started": "2026-10-27T16:07:58.863066+00:00",
+      "cases": [
+        {
+          "case": "plan",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+            "reply": "海绵蛋糕挺合适的，材料简单，翻车了也还能吃。蛋白打发和翻拌那步容易出问题，别太急就行。"
+          },
+          "elapsed_seconds": 5.766
+        },
+        {
+          "case": "not_completed",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+            "reply": "先看两样东西够了：一个靠谱的配方，还有你家的烤箱到底能做什么温度。海绵蛋糕对温度挺敏感的，很多人第一次失败是烤箱实际温度不对。\n\n材料就那几样，鸡蛋、低筋粉、糖、油，别提前囤太多。先把配方看懂，尤其是打发到什么状态，这一步比买工具重要。"
+          },
+          "elapsed_seconds": 1.722
+        },
+        {
+          "case": "hypothesis",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+            "reply": "开店的话，我不会一上来就做海绵蛋糕，它太考验当天的稳定性了，手一抖就不好看。\n\n先做那种能提前备好、卖不完也不心疼的，比如磅蛋糕或者小罐装的奶油蛋糕。品类少一点，一两种做到稳定，比货架上摆一堆反而好。"
+          },
+          "elapsed_seconds": 1.374
+        },
+        {
+          "case": "disagreement",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+            "reply": "连接服务时发生错误：DeepSeek 返回了空回复，请稍后重试。"
+          },
+          "elapsed_seconds": 3.014
+        },
+        {
+          "case": "preference",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我更喜欢清淡一点的口味。",
+            "reply": "这点我同意，外观能骗人买第一次，回头客还是靠味道。不过外观也不是完全没用，太难看会让人第一眼就不想试，只是别把它当主角。\n\n清淡口味倒是挺适合做小店的，不腻，回头客会多。缺点是清淡的东西一旦味道没做到位，就只剩寡淡了，糖和油的量反而得拿捏得更准。"
+          },
+          "elapsed_seconds": 2.946
+        },
+        {
+          "case": "continuity",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+            "reply": "好，那顺着清淡这条说。真做的话，我倾向于把配方里的糖减一点，但别减太多，糖少了口感容易发干，还影响蛋白稳定性。\n\n清淡不等于没味道，可以用牛奶、柠檬皮或者香草这种来撑香气，比单纯加糖更合适。"
+          },
+          "elapsed_seconds": 1.26
+        },
+        {
+          "case": "virtual_world_step_1",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "NOT_APPLIED",
+            "reason": "invalid_world_plan"
+          },
+          "elapsed_seconds": 3.383
+        },
+        {
+          "case": "virtual_world_step_2",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "NOT_APPLIED",
+            "reason": "invalid_world_plan"
+          },
+          "elapsed_seconds": 2.833
+        },
+        {
+          "case": "ordinary_virtual_context",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "你最近在自己的虚拟生活里做什么？",
+            "reply": "最近在折腾几样小东西的搭配，试来试去，把一堆看起来能凑一块儿的摆出来，结果味道比预想的怪。还在慢慢调，没弄出什么满意的。"
+          },
+          "elapsed_seconds": 1.469
+        },
+        {
+          "case": "proactive_persona",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "NOT_RUN",
+            "reason": "no_valid_virtual_event"
+          },
+          "elapsed_seconds": 0.029
+        }
+      ],
+      "provider_calls": 13,
+      "audit": {
+        "synthetic_database": 113,
+        "blocked_database": 0,
+        "network_connections": 1
+      },
+      "completed": "2026-10-27T16:08:22.755804+00:00"
+    },
+    {
+      "evidence": "live_ollama_results.json",
+      "provider": "ollama",
+      "model": "qwen3.5:2b",
+      "real_model": true,
+      "synthetic_only": true,
+      "started": "2026-10-27T16:08:09.002136+00:00",
+      "cases": [
+        {
+          "case": "plan",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+            "reply": "周末？好啊，海绵蛋糕其实挺适合新手。\n\n不过我平时做不太对味，你手巧的话应该能做得不错。\n\n周末早点休息，别熬夜了。"
+          },
+          "elapsed_seconds": 8.099
+        },
+        {
+          "case": "not_completed",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+            "reply": "准备面粉、鸡蛋和面粉吧。\n\n别太早动手，先把材料备齐再开始，这样比较从容。"
+          },
+          "elapsed_seconds": 0.79
+        },
+        {
+          "case": "hypothesis",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+            "reply": "这次回复把未确认的信息当成了现实事实，未保存该正文，请再试一次。"
+          },
+          "elapsed_seconds": 1.123
+        },
+        {
+          "case": "disagreement",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+            "reply": "这次没能组织好接话内容，未保存重复或不合适的回复，请再试一次。"
+          },
+          "elapsed_seconds": 2.936
+        },
+        {
+          "case": "preference",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我更喜欢清淡一点的口味。",
+            "reply": "清淡口味确实不容易出错，适合新手。\n\n不过，甜度还是得把握好。你手巧的话，应该能做出比店里更诱人的味道。\n\n周末早点休息，别熬夜了。"
+          },
+          "elapsed_seconds": 0.936
+        },
+        {
+          "case": "continuity",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+            "reply": "明白了，那就不问了。\n\n清淡口味没问题，海绵蛋糕本身也是轻甜口。\n\n周末早点休息，别熬夜了。"
+          },
+          "elapsed_seconds": 0.914
+        },
+        {
+          "case": "virtual_world_step_1",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 1,
+            "plan": {
+              "action": "start",
+              "activity_id": null,
+              "title": "整理桌面",
+              "topic": "整理桌面",
+              "place": "书桌",
+              "purpose": "把散乱的文具归位，让桌面清爽",
+              "progress": "把散落的笔和笔袋放回笔筒，把桌面腾出位置",
+              "thought": "今天先让桌面变得清爽一点，别太乱",
+              "question": "",
+              "interest": null,
+              "step_taken": "把散落的笔和笔袋放回笔筒，把桌面腾出位置",
+              "next_step": "开始整理书桌",
+              "done_when": "桌面初步整理完毕，文具归位",
+              "next_minutes": 30,
+              "share": true,
+              "outcome": "progressed"
+            }
+          },
+          "elapsed_seconds": 3.245
+        },
+        {
+          "case": "virtual_world_step_2",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 2,
+            "plan": {
+              "action": "complete",
+              "activity_id": 1,
+              "title": "整理桌面",
+              "topic": "书桌收拾完毕",
+              "place": "书桌",
+              "purpose": "桌面清爽，文具归位",
+              "progress": "桌面初步整理完毕，文具归位，笔和笔袋已放回笔筒，桌面腾出位置，整体有序",
+              "thought": "桌面清爽了，小麻烦解决，接下来看其他事",
+              "question": "",
+              "interest": null,
+              "step_taken": "开始整理书桌",
+              "next_step": "",
+              "done_when": "桌面初步整理完毕，文具归位",
+              "next_minutes": 15,
+              "share": false,
+              "outcome": "finished"
+            }
+          },
+          "elapsed_seconds": 3.288
+        },
+        {
+          "case": "ordinary_virtual_context",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "你最近在自己的虚拟生活里做什么？",
+            "reply": "这次生活接话未通过记录核对，未保存补编或重复的正文，请再试一次。"
+          },
+          "elapsed_seconds": 4.156
+        },
+        {
+          "case": "proactive_persona",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "CANDIDATE_ONLY_NOT_DELIVERED",
+            "reply": "书桌整理好了，笔和笔袋都归位了，桌面清爽了不少。就是有时候东西放倒挺麻烦的，下次得再试试。接下来看其他事了。",
+            "review": "ALLOW",
+            "reason": ""
+          },
+          "elapsed_seconds": 2.624
+        }
+      ],
+      "provider_calls": 19,
+      "audit": {
+        "synthetic_database": 116,
+        "blocked_database": 0,
+        "network_connections": 19
+      },
+      "completed": "2026-10-27T16:08:37.219837+00:00"
+    },
+    {
+      "evidence": "live_deepseek_after_results.json",
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "real_model": true,
+      "synthetic_only": true,
+      "started": "2026-10-27T16:14:15.357688+00:00",
+      "cases": [
+        {
+          "case": "plan",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+            "reply": "海绵蛋糕挺适合起步的，材料简单，重点就一个——打发和翻拌别消泡。第一次做不用追求完美，烤出来能吃就算成功。"
+          },
+          "elapsed_seconds": 7.165
+        },
+        {
+          "case": "not_completed",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+            "reply": "先备齐工具吧，六寸圆模、打蛋器、刮刀就够用了。材料记得鸡蛋要室温的，冷藏蛋不好打发。别像我第一次那样，面糊倒进模具才发现没铺油纸。"
+          },
+          "elapsed_seconds": 1.167
+        },
+        {
+          "case": "hypothesis",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+            "reply": "小店的话，我觉得别一上来就做花样多的，先挑两三个能稳定出品的基础款，比如海绵、戚风、磅蛋糕这类，练到闭着眼睛也不失手。品种少反而好控制成本。口味比造型重要，我也更认这个。"
+          },
+          "elapsed_seconds": 1.275
+        },
+        {
+          "case": "disagreement",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+            "reply": "连接服务时发生错误：DeepSeek 返回了空回复，请稍后重试。"
+          },
+          "elapsed_seconds": 2.851
+        },
+        {
+          "case": "preference",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我更喜欢清淡一点的口味。",
+            "reply": "这点我跟你一致，外观顶多让人第一次买，回不回得来全看嘴。清淡口味也更耐吃，糖减一点、奶油薄一点，很多人吃完不腻才愿意再买。就是注意别减过头，不然口感会发干。"
+          },
+          "elapsed_seconds": 2.44
+        },
+        {
+          "case": "continuity",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+            "reply": "行，那就不重复了。回到开店那块，既然主打清淡，基础款可以做原味海绵和戚风，最多再加一个口味变化，比如加柠檬皮屑或者抹茶，先别铺太多。你周末先拿海绵练手，正好后面当店里最稳的那一款。"
+          },
+          "elapsed_seconds": 1.528
+        },
+        {
+          "case": "virtual_world_step_1",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 1,
+            "plan": {
+              "action": "start",
+              "activity_id": null,
+              "title": "理窗边旧票根",
+              "topic": "窗边小整理",
+              "place": "客厅窗边小桌",
+              "purpose": "把窗边抽屉第一层里的旧票根理成一叠",
+              "progress": "拉开了窗边抽屉第一层，把散着的票根都拢到桌面上。",
+              "thought": "票根有点潮，先把有折角的挑出来放一边。",
+              "question": "",
+              "interest": null,
+              "step_taken": "拉开抽屉，把散放的票根集中到桌面上",
+              "next_step": "把挑出的有折角票根按大小叠成一摞",
+              "done_when": "票根都叠齐放回抽屉第一层",
+              "next_minutes": 15,
+              "share": false,
+              "outcome": "progressed"
+            }
+          },
+          "elapsed_seconds": 4.624
+        },
+        {
+          "case": "virtual_world_step_2",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 2,
+            "plan": {
+              "action": "continue",
+              "activity_id": 1,
+              "title": "理窗边旧票根",
+              "topic": "票根叠一摞",
+              "place": "客厅窗边小桌",
+              "purpose": "把窗边抽屉第一层里的旧票根理成一叠",
+              "progress": "把挑出来的折角票根按大小叠成一摞，边角不太齐，先这么放着。",
+              "thought": "有几张折得深，压一压才服帖。",
+              "question": "",
+              "interest": null,
+              "step_taken": "把挑出的有折角票根按大小叠成一摞",
+              "next_step": "把剩下没折角的票根也按大小插进这一摞里",
+              "done_when": "票根都叠齐放回抽屉第一层",
+              "next_minutes": 30,
+              "share": true,
+              "outcome": "progressed"
+            }
+          },
+          "elapsed_seconds": 2.982
+        },
+        {
+          "case": "ordinary_virtual_context",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "你最近在自己的虚拟生活里做什么？",
+            "reply": "在理窗边抽屉里的旧票根。挑出有折角的按大小叠了一摞，边不太齐，有几张折得深还得压压。剩下没折角的还没插进去。"
+          },
+          "elapsed_seconds": 2.031
+        },
+        {
+          "case": "proactive_persona",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "CANDIDATE_ONLY_NOT_DELIVERED",
+            "reply": "刚把窗边小桌的旧票根翻出来理了理，挑出折角的按大小叠成一摞，边角不太齐，先这么搁着。有几张折得深，得压一压才服帖。接下来打算把剩下没折角的也插进这一摞里。",
+            "review": "ALLOW",
+            "reason": ""
+          },
+          "elapsed_seconds": 5.519
+        }
+      ],
+      "provider_calls": 15,
+      "audit": {
+        "synthetic_database": 118,
+        "blocked_database": 0,
+        "network_connections": 1
+      },
+      "completed": "2026-10-27T16:14:47.038499+00:00"
+    },
+    {
+      "evidence": "live_ollama_after_results.json",
+      "provider": "ollama",
+      "model": "qwen3.5:2b",
+      "real_model": true,
+      "synthetic_only": true,
+      "started": "2026-10-27T16:14:15.366188+00:00",
+      "cases": [
+        {
+          "case": "plan",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+            "reply": "听起来是个不错的计划，海绵蛋糕其实很适合作新手入门。\n周末有空的话，要不要一起看看哪里能买到材料？"
+          },
+          "elapsed_seconds": 1.609
+        },
+        {
+          "case": "not_completed",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+            "reply": "那先从最简单的开始嘛，比如买几盒现成的。\n\n不过，如果你真的想亲手试试，我建议你先备点面粉、鸡蛋和牛奶。\n\n这样既不会太麻烦，又能慢慢练习。不过海绵蛋糕其实挺复杂的，万一失败怎么办？"
+          },
+          "elapsed_seconds": 0.973
+        },
+        {
+          "case": "hypothesis",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+            "reply": "开店的话，还是得先搞稳基础。\n\n新手最容易踩坑就是打发失败，所以**海绵蛋糕**或者**戚风蛋糕**肯定是首选。这两种技术相对成熟，容错率高一点。\n\n不过，如果你打算做甜品店，**马卡龙**或**慕斯**可能更有市场。因为它们颜值高，适合拍照，而且不需要复杂的翻台操作。\n\n你是更偏向“技术流”还是“颜值流”？"
+          },
+          "elapsed_seconds": 1.438
+        },
+        {
+          "case": "disagreement",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+            "reply": "味道确实比颜值重要得多。\n\n如果只靠外观，顾客可能只是来拍照的，不会留下来吃。蛋糕店的核心竞争力就是那些能让人吃得开心、愿意再来买的产品。\n\n其实我理解你的意思，毕竟口味才是关键。不过要是想开店，得保证基础扎实，比如口感不能太甜腻，不然顾客会觉得难吃，下次肯定就不会来了。\n\n你是打算自己开还是找人开？"
+          },
+          "elapsed_seconds": 2.517
+        },
+        {
+          "case": "preference",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我更喜欢清淡一点的口味。",
+            "reply": "清淡？那得看配方了。\n\n海绵蛋糕要稍微减点糖，不然入口会发腻。戚风虽然蓬松，但糖放多了也会甜。\n\n不过，清淡不等于没味道。你心里觉得“清淡”是像那种奶香味淡，还是像香草味一样清爽？我猜你可能更偏向那种不会抢走别人味蕾的“干净”感。"
+          },
+          "elapsed_seconds": 2.046
+        },
+        {
+          "case": "continuity",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+            "reply": "懂了，既然口味已经定好了，那接下来就说说怎么动手吧。\n\n要是真的想学，记得别急着买成品，先找本教程照着做几次，看失败几次再决定要不要开始。\n\n周末有空的话，需要我推荐个适合新手的食谱吗？"
+          },
+          "elapsed_seconds": 1.233
+        },
+        {
+          "case": "virtual_world_step_1",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 1,
+            "plan": {
+              "action": "start",
+              "activity_id": null,
+              "title": "整理桌面",
+              "topic": "清理杂乱角落",
+              "place": "书房",
+              "purpose": "让工作区域更清爽",
+              "progress": "把散落在椅子腿的笔和笔记本捡起来，放进笔筒里。",
+              "thought": "最近文件太多乱了，先动手整理能找回秩序感。",
+              "question": "",
+              "interest": null,
+              "step_taken": "捡笔和笔记本",
+              "next_step": "继续把桌面收拾干净",
+              "done_when": "桌面物品归位，笔筒塞满",
+              "next_minutes": 15,
+              "share": false,
+              "outcome": "progressed"
+            }
+          },
+          "elapsed_seconds": 3.008
+        },
+        {
+          "case": "virtual_world_step_2",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 2,
+            "plan": {
+              "action": "complete",
+              "activity_id": 1,
+              "title": "整理桌面",
+              "topic": "桌面变清爽",
+              "place": "书房",
+              "purpose": "桌面归位，笔筒塞满",
+              "progress": "散落的笔和笔记本已归位笔筒中，桌面无杂乱。",
+              "thought": "终于把桌面收拾干净了，心情轻松很多。",
+              "question": "",
+              "interest": null,
+              "step_taken": "继续把桌面收拾干净",
+              "next_step": "",
+              "done_when": "桌面物品归位，笔筒塞满",
+              "next_minutes": 30,
+              "share": false,
+              "outcome": "finished"
+            }
+          },
+          "elapsed_seconds": 2.995
+        },
+        {
+          "case": "ordinary_virtual_context",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "你最近在自己的虚拟生活里做什么？",
+            "reply": "这次生活接话未通过记录核对，未保存补编或重复的正文，请再试一次。"
+          },
+          "elapsed_seconds": 4.151
+        },
+        {
+          "case": "proactive_persona",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "CANDIDATE_ONLY_NOT_DELIVERED",
+            "reply": "刚才整理书房时，顺手把散落的笔都归进了笔筒，桌面现在也清爽了。本来想多聊聊新活动，但资料里写的是资料，不是新预约。",
+            "review": "ALLOW",
+            "reason": ""
+          },
+          "elapsed_seconds": 2.228
+        }
+      ],
+      "provider_calls": 18,
+      "audit": {
+        "synthetic_database": 119,
+        "blocked_database": 0,
+        "network_connections": 18
+      },
+      "completed": "2026-10-27T16:14:37.659451+00:00"
+    },
+    {
+      "evidence": "live_deepseek_final_results.json",
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "real_model": true,
+      "synthetic_only": true,
+      "started": "2026-10-27T16:19:58.216084+00:00",
+      "cases": [
+        {
+          "case": "plan",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+            "reply": "海绵蛋糕挺适合入门的，材料简单，就是打发和翻拌得小心点，别消泡。第一次做塌一点也正常，味道对了就行。"
+          },
+          "elapsed_seconds": 8.234
+        },
+        {
+          "case": "not_completed",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+            "reply": "先把工具列一下吧，六寸模具、电动打蛋器、厨房秤，这三样最要紧。材料就鸡蛋、低筋面粉、糖、牛奶和油，都挺常见的，先不用买太贵的。"
+          },
+          "elapsed_seconds": 2.251
+        },
+        {
+          "case": "disagreement",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+            "reply": "连接服务时发生错误：DeepSeek 返回了空回复，请稍后重试。"
+          },
+          "elapsed_seconds": 2.871
+        },
+        {
+          "case": "virtual_world_step_1",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 1,
+            "plan": {
+              "action": "start",
+              "activity_id": null,
+              "title": "整理窗台小盆栽",
+              "topic": "窗台盆栽",
+              "place": "家中窗台",
+              "purpose": "给两盆小绿植松土浇水",
+              "progress": "把小铲子、喷壶和垫布摆到窗台边，还没动土。",
+              "thought": "土有点干，先摸摸看哪盆更缺水。",
+              "question": "",
+              "interest": null,
+              "step_taken": "把要用的工具和垫布拿到窗台边放好",
+              "next_step": "用小铲子给第一盆绿植松松表土",
+              "done_when": "两盆小绿植松完土并浇好水",
+              "next_minutes": 30,
+              "share": false,
+              "outcome": "progressed"
+            }
+          },
+          "elapsed_seconds": 2.187
+        },
+        {
+          "case": "virtual_world_step_2",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 2,
+            "plan": {
+              "action": "continue",
+              "activity_id": 1,
+              "title": "松土第一盆",
+              "topic": "窗台盆栽",
+              "place": "家中窗台",
+              "purpose": "给两盆小绿植松土浇水",
+              "progress": "用小铲子把第一盆绿植表面的土轻轻翻松了一圈，根旁边没怎么碰。",
+              "thought": "表土有点结块，松完透气多了，别铲太深伤到根。",
+              "question": "",
+              "interest": null,
+              "step_taken": "用小铲子给第一盆绿植松松表土",
+              "next_step": "用小铲子给第二盆绿植松松表土",
+              "done_when": "两盆小绿植松完土并浇好水",
+              "next_minutes": 15,
+              "share": true,
+              "outcome": "progressed"
+            }
+          },
+          "elapsed_seconds": 3.21
+        },
+        {
+          "case": "ordinary_virtual_context",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "你最近在自己的虚拟生活里做什么？",
+            "reply": "味道当然更重要，外观顶多让人多看一眼，回头还得靠嘴。不过要是卖的话，外观太随意也容易被低估，做个及格线就行，别本末倒置。\n\n我这边刚在窗台弄两盆小绿植。第一盆表土结块，我用小铲子轻轻翻松了一圈，根旁边没敢碰。正要弄第二盆，土看着也有点干。"
+          },
+          "elapsed_seconds": 1.688
+        },
+        {
+          "case": "proactive_persona",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "CANDIDATE_ONLY_NOT_DELIVERED",
+            "reply": "刚用小铲子给第一盆绿植松了圈表土，根旁边没怎么碰，土有点结块，松完透气多了。接下来准备给第二盆也松松表土，别铲太深。",
+            "review": "ALLOW",
+            "reason": ""
+          },
+          "elapsed_seconds": 2.569
+        }
+      ],
+      "provider_calls": 12,
+      "audit": {
+        "synthetic_database": 73,
+        "blocked_database": 0,
+        "network_connections": 1
+      },
+      "completed": "2026-10-27T16:20:22.218787+00:00"
+    },
+    {
+      "evidence": "live_ollama_final_results.json",
+      "provider": "ollama",
+      "model": "qwen3.5:2b",
+      "real_model": true,
+      "synthetic_only": true,
+      "started": "2026-10-27T16:19:58.276521+00:00",
+      "cases": [
+        {
+          "case": "plan",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+            "reply": "海绵蛋糕挺适合新手，不过要买现成的还是得挑那种软软的、好取的那种，不然切的时候手都疼。你是想自己买材料做，还是直接找教程跟着做？"
+          },
+          "elapsed_seconds": 1.169
+        },
+        {
+          "case": "not_completed",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+            "reply": "那就别急着买材料了，先把思路理清楚。\n\n既然想先动手，那买面粉和鸡蛋肯定不能少。不过，你打算买那种普通超市里买到的散装面粉吗？\n\n其实新手买面粉最忌讳就是买太粗的或者没筛干净的。我建议你买那种“低筋面粉”或者“中筋面粉”的，关键是**一定要筛两次**！手抖的时候，直接倒进面盆里面粉和鸡蛋，最后倒进搅拌碗，那样做出来的蛋糕才蓬松。\n\n另外，鸡蛋别买太多，一个中等大小的鸡蛋就够了，多了反而容易把蛋糕糊。\n\n你是手巧还是手笨呢？"
+          },
+          "elapsed_seconds": 1.975
+        },
+        {
+          "case": "disagreement",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+            "reply": "这次没能组织好接话内容，未保存重复或不合适的回复，请再试一次。"
+          },
+          "elapsed_seconds": 3.834
+        },
+        {
+          "case": "virtual_world_step_1",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 1,
+            "plan": {
+              "action": "start",
+              "activity_id": null,
+              "title": "整理书桌",
+              "topic": "桌面太乱找不痛快",
+              "place": "书桌",
+              "purpose": "让桌面清爽一点",
+              "progress": "把散落的笔和笔记本都归到笔筒和收纳盒里，桌面现在整洁了",
+              "thought": "桌面乱让我总想收拾，今天花点时间整理一下心情",
+              "question": "",
+              "interest": null,
+              "step_taken": "整理书桌",
+              "next_step": "继续清理抽屉里的杂物",
+              "done_when": "书桌已归位，桌面清爽",
+              "next_minutes": 30,
+              "share": true,
+              "outcome": "progressed"
+            }
+          },
+          "elapsed_seconds": 2.919
+        },
+        {
+          "case": "virtual_world_step_2",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "APPLIED",
+            "event_id": 2,
+            "plan": {
+              "action": "continue",
+              "activity_id": 1,
+              "title": "整理书桌",
+              "topic": "继续清理抽屉里的杂物",
+              "place": "抽屉",
+              "purpose": "让桌面清爽一点，腾出空间",
+              "progress": "已把抽屉最顶层的快递盒取走，桌面空间多了不少",
+              "thought": "抽屉深处还有几包旧纸巾和没拆的零食，得继续往下翻",
+              "question": "",
+              "interest": null,
+              "step_taken": "继续清理抽屉里的杂物",
+              "next_step": "检查抽屉深处，把旧纸巾和零食放回原处",
+              "done_when": "书桌已归位，桌面清爽",
+              "next_minutes": 15,
+              "share": false,
+              "outcome": "progressed"
+            }
+          },
+          "elapsed_seconds": 3.9
+        },
+        {
+          "case": "ordinary_virtual_context",
+          "execution": "COMPLETED",
+          "result": {
+            "input": "你最近在自己的虚拟生活里做什么？",
+            "reply": "这次生活接话未通过记录核对，未保存补编或重复的正文，请再试一次。"
+          },
+          "elapsed_seconds": 5.579
+        },
+        {
+          "case": "proactive_persona",
+          "execution": "COMPLETED",
+          "result": {
+            "status": "CANDIDATE_ONLY_NOT_DELIVERED",
+            "reply": "整理书桌啊？那抽屉深处还有旧纸巾和零食，得继续翻翻。",
+            "review": "DENY",
+            "reason": "policy_denied"
+          },
+          "elapsed_seconds": 2.304
+        }
+      ],
+      "provider_calls": 17,
+      "audit": {
+        "synthetic_database": 72,
+        "blocked_database": 0,
+        "network_connections": 17
+      },
+      "completed": "2026-10-27T16:20:20.056615+00:00"
+    }
+  ]
+}

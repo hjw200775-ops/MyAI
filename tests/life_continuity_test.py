@@ -37,7 +37,7 @@ class DurableLife(unittest.TestCase):
 
     def test_placeholder_text_is_not_a_concrete_future_step(self):
         before=self.runtime.world.snapshot()
-        for text in ('None','null','N/A','待定','暂无'):
+        for text in ('None','null','N/A','待定','暂无','continue'):
             with self.subTest(text=text):
                 self.assertIsNone(self.apply(plan(next_step=text)))
                 self.assertEqual(self.runtime.world.snapshot(),before)
@@ -107,6 +107,31 @@ class DurableLife(unittest.TestCase):
         snap={'activities':[{'id':1,'status':'active','stage':4,'done_when':p['done_when'],'next_step':p['step_taken']}],'events':[]}
         self.assertEqual(transition_issue(snap,p,self.wall.timestamp()),'activity_needs_resolution')
         self.assertEqual(plan_fields(snap)['action']['enum'],['complete','abandon','rest'])
+
+    def test_qwen_can_reconsider_continue_without_a_next_step(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from core.virtual_world import generate_plan
+        aid=self.started()
+        self.assertIsNotNone(self.apply(self.continuing(aid)))
+        candidate=plan(action='continue',activity_id=aid,step_taken='把纸船底部撑开',
+                       progress='把纸船底部撑开，让纸船立稳了',next_step='')
+        finished={**candidate,'action':'complete','outcome':'finished'}
+        for decision in ('ALLOW','DENY'):
+            with self.subTest(decision=decision):
+                model=SimpleNamespace(config=SimpleNamespace(provider='ollama',model='qwen3.5:2b'),
+                    chat=Mock(side_effect=list(map(json.dumps,[{'action':'continue'},candidate,
+                                                               finished,{'decision':decision}]))))
+                result=generate_plan(replace(self.task(),provider=model),[],self.wall)
+                calls=model.chat.call_args_list
+                self.assertEqual(len(calls),4)
+                self.assertEqual(calls[1].kwargs['response_format']['properties']['action']['enum'],['continue'])
+                self.assertEqual(calls[2].kwargs['response_format']['properties']['action']['enum'],['complete','continue'])
+                self.assertEqual(calls[2].kwargs['response_format']['properties']['step_taken']['enum'],
+                                 ['把纸船底部撑开'])
+                self.assertEqual(result.plan,finished if decision=='ALLOW' else None)
+                self.assertEqual(result.error,'' if decision=='ALLOW' else 'policy_blocked')
+                self.assertEqual(self.runtime.world.snapshot()['activities'][0]['status'],'active')
 
     def test_preferences_keep_evidence_and_do_not_flip_on_one_bad_experience(self):
         aid=self.started(interest={'label':'折纸','preference':1,'reason':'纸边对齐折起来更稳'})

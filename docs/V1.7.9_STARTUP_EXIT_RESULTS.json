@@ -1,0 +1,176 @@
+{
+  "date": "2026-10-31",
+  "version": "1.7.9",
+  "delivery_revision": 3,
+  "scope": "targeted_offline_only",
+  "entries": 12,
+  "passed": 12,
+  "failed": 0,
+  "timeouts": 0,
+  "reported_unittest_cases": 225,
+  "results": [
+    {
+      "entry": "startup_configuration_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 3.987,
+      "reported_unittest_cases": 9,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "startup_configuration_test.py.log"
+    },
+    {
+      "entry": "background_lifecycle_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 8.198,
+      "reported_unittest_cases": 45,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 629
+      },
+      "log": "background_lifecycle_test.py.log"
+    },
+    {
+      "entry": "release_packaging_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.243,
+      "reported_unittest_cases": 3,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "release_packaging_test.py.log"
+    },
+    {
+      "entry": "settings_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.405,
+      "reported_unittest_cases": 5,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "settings_test.py.log"
+    },
+    {
+      "entry": "deepseek_provider_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.367,
+      "reported_unittest_cases": 2,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "deepseek_provider_test.py.log"
+    },
+    {
+      "entry": "ollama_provider_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.471,
+      "reported_unittest_cases": 11,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 3
+      },
+      "log": "ollama_provider_test.py.log"
+    },
+    {
+      "entry": "acceptance_followup_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 2.221,
+      "reported_unittest_cases": 19,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 61
+      },
+      "log": "acceptance_followup_test.py.log"
+    },
+    {
+      "entry": "ui_foundation_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.54,
+      "reported_unittest_cases": 44,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 120
+      },
+      "log": "ui_foundation_test.py.log"
+    },
+    {
+      "entry": "startup_feedback_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.75,
+      "reported_unittest_cases": 11,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 131
+      },
+      "log": "startup_feedback_test.py.log"
+    },
+    {
+      "entry": "desktop_visibility_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 7.41,
+      "reported_unittest_cases": 22,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 618
+      },
+      "log": "desktop_visibility_test.py.log"
+    },
+    {
+      "entry": "life_recovery_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 5.543,
+      "reported_unittest_cases": 42,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 660
+      },
+      "log": "life_recovery_test.py.log"
+    },
+    {
+      "entry": "vision_regression_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 4.209,
+      "reported_unittest_cases": 12,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "vision_regression_test.py.log"
+    }
+  ],
+  "full_suite_rerun": false,
+  "real_model_called": false,
+  "application_launched": false,
+  "windows_manual": "NOT_RUN",
+  "private_database_opened": false,
+  "dotenv_source": "synthetic test files only",
+  "notes": "Latest run per entry; repeated background lifecycle run counted once. Per-entry raw logs retained in work, not packaged."
+}

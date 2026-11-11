@@ -23,6 +23,24 @@ def _load_environment() -> None:
 _load_environment()
 
 
+def text_configuration_issue(config) -> str:
+    """Local preflight only; never echo credentials or contact a provider."""
+    if config.provider != "deepseek":
+        return ""
+    key = (config.api_key or "").strip()
+    if not key or key.lower() in {
+        "your_deepseek_api_key_here", "your_api_key_here", "your_key_here",
+    }:
+        return (
+            "DeepSeek 配置未完成：DEEPSEEK_API_KEY 未设置或仍为模板占位值。\n"
+            "请将 MyAI 项目根目录的 .env.example 复制为 .env，填写自己的密钥后重启。"
+            "确认文件名是 .env，而不是 .env.txt；.env.example 仅是模板。\n"
+            "也可通过系统环境变量提供 DEEPSEEK_API_KEY，无需创建 .env。"
+            "若只使用本地模型，可在设置中切换为 Ollama。"
+        )
+    return ""
+
+
 def _positive_float(raw: str | None, default: float) -> float:
     try:
         value = float(raw) if raw is not None else default

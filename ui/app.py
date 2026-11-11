@@ -2,12 +2,24 @@
 from __future__ import annotations
 
 import customtkinter as ctk
+from tkinter import messagebox
+from llm.config import LLMConfig, text_configuration_issue
 
 from .assets import ensure_avatar_exists
 from .controller import ChatController
 from .main_window import MainWindow
 from .theme import DEFAULT_APPEARANCE
 from .ui_prefs import get_ui_prefs_service
+
+
+def check_startup_configuration(app, controller) -> None:
+    """Use the saved text selection; no model request and no settings write."""
+    issue = text_configuration_issue(LLMConfig.from_settings(controller.user_settings))
+    if issue:
+        def show_issue():
+            if not controller.closed:
+                messagebox.showwarning("模型配置需要检查", issue, parent=app)
+        app.after_idle(show_issue)
 
 
 def create_app() -> MainWindow:
@@ -36,6 +48,7 @@ def create_app() -> MainWindow:
         from core.desktop_lifecycle import DesktopLifecycle
         app.desktop = DesktopLifecycle(app,controller)
         app.protocol('WM_DELETE_WINDOW',app.desktop.request_close)
+        check_startup_configuration(app, controller)
     except BaseException:
         try:
             app.destroy()

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import time
+import sys
 from pathlib import Path
 from typing import Callable
 
@@ -51,8 +52,11 @@ class InputPanel(ctk.CTkFrame):
         self._menu_open = False
         self._preview_image: ctk.CTkImage | None = None
         self._return_composing = False
+        self._return_armed = False
         self._ime_echo_until = 0.0
         self._text_before_return = ""
+        self._observed_text = ""
+        self._unicode_edit_at = float("-inf")
         self._text_height = SIZE.input_min_height - 2 * SPACING.sm
         self._min_text_height = SIZE.input_min_height - 2 * SPACING.sm
         self._max_text_height = SIZE.input_max_height - 2 * SPACING.sm
@@ -115,6 +119,7 @@ class InputPanel(ctk.CTkFrame):
         self.textbox.bind("<KeyPress-Return>", self._on_return_press)
         self.textbox.bind("<KeyRelease-Return>", self._on_return_release)
         self.textbox.bind("<KeyRelease>", self._on_key_release)
+        self.textbox.bind("<FocusOut>", self._on_input_focus_out)
 
     # ------------------------------------------------------------------ #
     def set_remove_handler(self, handler: Callable[[], None]) -> None:
@@ -205,12 +210,14 @@ class InputPanel(ctk.CTkFrame):
         self._on_send()
 
     def _on_return_press(self, event):
+        self._return_armed = False
         shift = bool(event.state & _SHIFT_MASK)
         keysym = str(getattr(event, "keysym", "") or "")
         composing = platform_win.ime_is_composing(self.textbox)
         ime_key = (not should_send_on_return(False, event.keycode, composing)
                    or keysym in {"Process", "??"})
         now = time.monotonic()
+        self.note_text_edit()
         self._text_before_return = self.get_text()
         if shift:
             self._return_composing = False
@@ -225,13 +232,20 @@ class InputPanel(ctk.CTkFrame):
             self._ime_echo_until = 0.0
             return "break"
         self._return_composing = False
+        # Some TSF input methods have already committed the candidate by the
+        # time Tk sees Return, and the IMM composition query is then empty.
+        if now - self._unicode_edit_at < _IME_ECHO_SECONDS:
+            return "break"
+        self._return_armed = self._enabled
         return "break"
 
     def _on_return_release(self, event):
+        armed, self._return_armed = self._return_armed, False
         if event.state & _SHIFT_MASK:
             self._fit_height()
             return None
         if self._return_composing:
+            self._return_composing = False
             # IME 确认候选时，Text 的默认绑定可能多插入一个换行。只删这一处。
             current = self.get_text()
             before = self._text_before_return
@@ -240,8 +254,33 @@ class InputPanel(ctk.CTkFrame):
             self._sync_placeholder()
             self._fit_height()
             return None
-        self._emit_send()
+        # Windows can consume the press when an IME confirms a candidate
+        # but still deliver the release to Tk. A release cannot send on its own.
+        if (armed and self.get_text() == self._text_before_return
+                and should_send_on_return(False, event.keycode, platform_win.ime_is_composing(self.textbox))
+                and getattr(event, "keysym", "") not in {"Process", "??"}):
+            self._emit_send()
+        self._on_key_release()
         return "break"
+
+    def _on_input_focus_out(self, _event=None):
+        self._return_armed = False
+        self._return_composing = False
+
+    def note_text_edit(self):
+        if sys.platform != "win32":
+            return
+        before, current = self._observed_text, self.get_text()
+        if before == current:
+            return
+        self._observed_text = current
+        start, end = 0, 0
+        while start < min(len(before), len(current)) and before[start] == current[start]:
+            start += 1
+        while end < min(len(before), len(current)) - start and before[-end-1] == current[-end-1]:
+            end += 1
+        if any(ord(char) > 127 for char in current[start:len(current)-end]):
+            self._unicode_edit_at = time.monotonic()
 
     def _on_key_release(self, _event=None) -> None:
         self._sync_placeholder()

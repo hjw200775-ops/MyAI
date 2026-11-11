@@ -17,7 +17,7 @@ def source_facts(world,event_id,*,recent=False):
     event=next((e for e in world.get('events',()) if e['id']==event_id),None)
     if event is None:return None
     activity=next((a for a in world.get('activities',()) if a['id']==event.get('activity_id')),{})
-    facts={k:activity.get(k,'') for k in ('title','place','purpose','status','next_step','done_when')}
+    facts={k:activity.get(k,'') for k in ('title','place','purpose','status','phase','next_step','done_when')}
     facts.update(progress=event.get('progress',''),thought=event.get('thought',''))
     for key in ('step_taken','outcome'):
         if isinstance(event.get(key),str):facts[key]=event[key]
@@ -25,11 +25,33 @@ def source_facts(world,event_id,*,recent=False):
     related=activity.get('title','')+' '+activity.get('topic','')+' '+facts['progress']+' '+facts['thought']
     preferences=[p for p in world.get('interests',()) if relevance(related,p['label']+' '+p['reason'])]
     if preferences:
-        facts['preferences']=[p['label']+'：'+('比较喜欢' if p['preference']>.2 else '不太喜欢' if p['preference']<-.2 else '还在摸索')+'；'+p['reason'] for p in preferences[:2]]
+        from core.character_state import preference_description
+        facts['preferences']=[preference_description(p) if 'stability' in p else
+            p['label']+'：'+('比较喜欢' if p['preference']>.2 else '不太喜欢' if p['preference']<-.2 else '还在摸索')+'；'+p['reason'] for p in preferences[:2]]
     if recent and event.get('activity_id') is not None:
-        facts['recent_results']=[e['progress'] for e in sorted(world.get('events',()),key=lambda e:e['id'])
+        newer=[e for e in sorted(world.get('events',()),key=lambda e:e['id'])
             if e.get('activity_id')==event['activity_id'] and e['id']>event_id][-2:]
+        facts['recent_results']=[e['progress'] for e in newer]
+        facts['recent_events']=[{k:e[k] for k in ('id','activity_id','progress','thought','step_taken','outcome') if k in e}
+                                for e in newer]
     return facts
+
+
+def reply_facts(facts, query):
+    """Advance a followup's result and event metadata as one read-only view."""
+    from core.life_reply_context import reply_task
+    later=any(w in query for w in ('后来','最后','结果怎样','后续'))
+    results=facts.get('recent_results')
+    if not ((later or reply_task(facts,query)['kind']=='plan') and isinstance(results,list)
+            and results and isinstance(results[-1],str) and results[-1]):
+        return facts
+    # Old packets contain result text only. They cannot borrow the previous
+    # event's action/outcome or fabricate missing metadata for the newer one.
+    update={'progress':results[-1], 'thought':'', 'step_taken':'', 'outcome':''}
+    events=facts.get('recent_events')
+    if isinstance(events,list) and events and isinstance(events[-1],dict) and events[-1].get('progress')==results[-1]:
+        update.update({k:events[-1][k] for k in update if isinstance(events[-1].get(k),str)})
+    return {**facts,**update}
 
 
 def read_facts(system):
@@ -451,6 +473,10 @@ def clause_scope_issue(text,kind,facts,*,query=''):
         hesitation=re.match(r'^(?:我)?(?:还)?(?:没想好|没决定)(.*)$',clause)
         undecided=bool(hesitation and not re.search(r'了|过|已经',tense_probe(clause)) and not world_predicate(hesitation.group(1) or ' '))
         unknown=bool(re.match(r'^(?:我)?(?:还)?(?:不知道|不确定)(?:它)?(?:还)?(?:能不能|会不会|要不要|是否)',clause))
+        taste=re.fullmatch(r'我(?:还)?(?:说不准|没想好|不确定|不知道)(?:自己|我)?'
+            r'(?:(?:是不是真的|是不是|是否)(?:很|挺|比较)?(?:喜欢|爱)|喜不喜欢)'
+            r'([^，。；！？\n]{1,24})',clause)
+        uncertain_taste=bool(taste and not world_predicate(taste[1]))
         modest=bool(re.fullmatch(r'(?:我)?(?:还)?(?:没想好|没决定|没想那么多|没想那么复杂|没什么特别(?:的)?(?:理由|原因)|没有更多(?:的)?(?:理由|原因)|没有特别(?:的)?(?:理由|原因)|没想到别的好处)',clause))
         # An acknowledgment is only this clause. It does not license the next one.
         ack=bool(re.fullmatch(r'(?:好呀|好啊|好的|好|那行|行啊|行吧|行|嗯嗯|嗯|哦)(?:呀|啊|吧)?',clause))
@@ -502,7 +528,7 @@ def clause_scope_issue(text,kind,facts,*,query=''):
         # Prefix allowlist misses some wishes ("没什么特别想做的", "就坐着发呆").
         # Accept only this clause's own speech act; do not open future scope
         # for a following state claim.
-        if not allowed and not non_fact_clause(clause) and not bare_conversation(clause,facts):
+        if not allowed and not uncertain_taste and not non_fact_clause(clause) and not bare_conversation(clause,facts):
             return 'unscoped_world_assertion'
         conditional=(starts_conditional or inherited_conditional) and ending not in '。；！？\n'
         future=(starts_future or inherited_future) and ending not in '。；！？\n'
@@ -611,26 +637,28 @@ def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prom
     from core.proactive_generation import structured_format,json_object
     from core.expression_quality import expression_issue,everyday_issue,progress_issue
     if not facts or not facts.get('progress'):return '', 'ungrounded_expression'
+    facts=reply_facts(facts,query)
     from core.life_reply_context import reply_task
     conversation_task=reply_task(facts,query,dialogue_anchor)
-    choice_question=conversation_task['choice']
+    preference_question=user_turn and conversation_task['kind']=='preference'
+    choice_question=conversation_task['choice'] and not preference_question
     reason_question=any(w in query for w in ('为什么','理由','不一定同意','不同意'))
     disagreement=any(w in query for w in ('不一定同意','不同意','不这么觉得','不赞同'))
     vague_disagreement=disagreement and not any(w in query for w in ('因为','我觉得','我更喜欢','我更想','应该','更好'))
     next_question=conversation_task['kind']=='plan'
-    later_question=any(w in query for w in ('后来','最后','结果怎样','后续'))
-    if (later_question or next_question) and facts.get('recent_results'):
-        facts={**facts,'progress':facts['recent_results'][-1],'thought':''}
+    from core.dialogue_context import asks_recent_action
+    report_question=user_turn and asks_recent_action(query)
+    later_question=report_question or any(w in query for w in ('后来','最后','结果怎样','后续'))
     options=record_options(facts)
-    fragments=fact_fragments(facts) if user_turn and not (later_question or choice_question or next_question) else []
-    if share and not options:return '', 'ungrounded_expression'
+    fragments=fact_fragments(facts) if user_turn and not (later_question or choice_question or next_question or preference_question) else []
+    if (share or report_question) and not options:return '', 'ungrounded_expression'
     free_key='未做打算' if next_question else '现在看法'
     prefixes=(['我想','我打算','我准备','我会'] if next_question else
               ['主要是','因为','不然','比起','宁愿','省得','免得','要是','我更喜欢','我觉得'])
     if dialogue_anchor:prefixes=[p for p in prefixes if p not in dialogue_anchor] or prefixes
     expression_pattern='('+ '|'.join(prefixes)+r')[^了过昨刚已曾有]{0,68}'
     expression_pattern='^'+('('+expression_pattern+')?' if share or later_question else expression_pattern)+'$'
-    schema={'引用进展':{'type':'string','enum':options if share else ['',*options] if later_question else ['',*fragments]},
+    schema={'引用进展':{'type':'string','enum':options if share or report_question else ['',*options] if later_question else ['',*fragments]},
             free_key:{'type':'string','minLength':0 if share or later_question else 1,'maxLength':76,
                       'pattern':expression_pattern}}
     # Keep saved motives and pending actions available for ordinary replies too.
@@ -663,11 +691,16 @@ def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prom
         elif re.search(r'年份|年代',current_method):
             writing_facts['排序含义']='这是按书目信息排列，不是按封面磨损判断新旧，也不表示读过。理由和下一步接这一标准。'
     direct_wording=user_turn and not later_question
-    minimal_format=(direct_wording and not choice_question and not current_method
-                    and conversation_task['kind'] in ('plan','reason','disagreement'))
+    minimal_format=(direct_wording and (preference_question or (not choice_question and not current_method
+                    and conversation_task['kind'] in ('plan','reason','disagreement'))))
     error='ungrounded_expression'
+    from core.epistemic import FACT_RETRY_HINTS
+    from llm.diagnostics import logger
     for attempt in range(4):
+        if attempt and user_turn:
+            logger.info('life_reply attempt=%d stage=%s reason=%s',attempt,stage,error)
         if cancelled.is_set():return '', 'cancelled'
+        stage='output'
         task=('分享一个本次具体结果，可加一句当下感想。' if share else
               '直接回应用户当前问点，说明自己的理由、偏好或下一步；不重复上句。')
         prompt=('你是小悠，像朋友一样聊天，直接回答，不写说明书。'
@@ -681,7 +714,9 @@ def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prom
             ('\n用户问原因时：说如果换一种做法会麻烦在哪里；不要再说一遍原来的好处。' if user_turn and any(w in query for w in ('为什么','理由')) else '')+
             ('\n想下一步时，接着当前正在聊的选择说想怎样试，不回到活动开头。' if next_question else '')+
             ('\n换一个新角度回答，别换词复述，不回顾历史，不写半句话。' if attempt else '')+
-            ('\n直接输出一句聊天正文，不要JSON，不提资料。'+('用我想、我打算、我准备或我会开头。' if next_question else '用因为、主要是、比起、宁愿、我更喜欢或我觉得自然接话。') if direct_wording else '\n输出两个字段：引用进展、'+free_key+'。'))
+            ('\n直接输出一句聊天正文，不要JSON，不提资料。'+('' if preference_question else '用我想、我打算、我准备或我会开头。' if next_question else '用因为、主要是、比起、宁愿、我更喜欢或我觉得自然接话。') if direct_wording else '\n输出两个字段：引用进展、'+free_key+'。'))
+        if error in FACT_RETRY_HINTS:
+            prompt += '\n'+FACT_RETRY_HINTS[error]
         if direct_wording:
             retry_advice={'semantic_REPEAT':'上次只是重说已有内容。这次回应当前问句，可以澄清意愿或没有更多安排，不把旧话换词冒充新内容。',
                 'semantic_OFF_TOPIC':'上次离开了当前问点。这次只接当前活动和上句的具体想法。',
@@ -732,7 +767,7 @@ def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prom
             messages.append({'role':'user','content':query})
         constrained=direct_wording and attempt>0
         output_schema=schema
-        source_only=share and attempt==3
+        source_only=(share or report_question) and attempt==3
         if source_only:
             # The existing share format already permits no extra opinion.
             # Ask the captured model to select only this new saved result on
@@ -767,6 +802,12 @@ def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prom
                                '参考状态':{'type':'string','enum':state_options},
                                '延续内容':{'type':'string','enum':thread_options},**output_schema}
                 messages[0]['content']+='\n引用进展可留空，或只选一小段真实记录作为接话的对象；话字段只写当前想法或未做打算，不复述引用，不续编经历。参考状态和延续内容只帮助定位，不解释这些字段。按指定JSON输出。'
+        if preference_question:
+            messages[0]['content']+='\n'+conversation_task['guidance']
+            if attempt==3:
+                messages[0]['content']+='\n只回答自己此刻是否喜欢这件事；没有把握就直说还不确定。不说明过去、不补理由、不转问。'
+        if report_question:
+            messages[0]['content']+='\n用户在问刚才做了什么，只选一条保存的进展即可。现在看法可空；不要为了接话重写既成动作或添加新状态。'
         from llm.ollama import OllamaProvider
         sampling={'temperature':(.35,.5,.65,.8)[attempt]} if isinstance(provider,OllamaProvider) and user_turn else {}
         raw=provider.chat(messages,response_format=(structured_format(provider,output_schema) if constrained or not direct_wording else None),timeout=30,**sampling)
@@ -788,11 +829,13 @@ def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prom
             if source_only and (view or intent):error='invalid_output';continue
             if user_turn and not later_question and not (view or intent):error='invalid_output';continue
             if record not in schema['引用进展']['enum']:error='ungrounded_expression';continue
-            if share and not record:error='ungrounded_expression';continue
+            if (share or report_question) and not record:error='ungrounded_expression';continue
             parts=[v for v in (record,view,intent) if v]
             if not 1<=len(parts)<=2 or max(len(view),len(intent))>76:error='invalid_output';continue
+            stage='local_fact'
             error=expression_part_issue(view,'view',facts,query=query if user_turn else '') or expression_part_issue(intent,'intent',facts,query=query if user_turn else '')
             if error:continue
+            stage='local_quality'
             text=''.join(v if v.endswith(('。','！','？','!','?')) else v+'。' for v in parts)
             if user_turn and query and text.startswith(query.strip()):
                 error='repeated_expression'
@@ -821,21 +864,30 @@ def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prom
                 saved_rest=writing_facts.get('现在的想法（不作为发生记录）','')
                 same_rest=finished_without_plan and re.search(rest,saved_rest) and re.search(rest,intent or view)
                 if not ((terms(intent or view)&terms(source))-generic) and not same_rest:error='off_topic_expression'
-            if not error and check:error=check(text)
+            if not error and check:
+                stage='reply_review'
+                error=check(text)
             # A true citation is not evidence that the NEW reply answers the
             # question. A copied fact cannot serve as its ALLOW evidence.
             if not error and check and user_turn and record:error=check(intent or view)
             # ALLOW does not cancel a failed task or subject check. A negative
             # or uncertain review is already in error and is left as returned.
-            if not error and independent:error=independent
+            if not error and independent:
+                stage='local_quality'
+                error=independent
             if error:continue
             # Exact selected record is verified by construction; only newly
             # worded thoughts/intentions need generative fact-premise review.
+            stage='life_review'
             for value in (view,intent):
                 if value and not cited_report(value,facts,query=query if user_turn else '') and not review(provider,value,facts,cancelled,query=query if user_turn else '',
                                         dialogue_anchor=dialogue_anchor if user_turn else '',proposal=True):
                     error='ungrounded_expression';break
             if cancelled.is_set():return '', 'cancelled'
             if not error:return text,''
-        except (ValueError,TypeError,KeyError):error='invalid_output'
+        except (ValueError,TypeError,KeyError):
+            stage='output'
+            error='invalid_output'
+    if user_turn:
+        logger.info('life_reply attempt=4 stage=%s reason=%s',stage,error)
     return '',error

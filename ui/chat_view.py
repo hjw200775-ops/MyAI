@@ -154,6 +154,7 @@ class ChatPage(ctk.CTkFrame):
         def note_edit(_event):
             text = self.input_panel.textbox._textbox
             if text.edit_modified():
+                self.input_panel.note_text_edit()
                 self.controller.invalidate_proactive()
                 text.edit_modified(False)
         self.input_panel.textbox._textbox.bind('<<Modified>>', note_edit, add='+')
@@ -398,6 +399,11 @@ class ChatPage(ctk.CTkFrame):
         return True
 
     def on_reply(self, event: ReplyEvent) -> None:
+        epoch=getattr(event,'reply_epoch',None)
+        if (event.conversation_id != self.controller.conversation_id
+                or (epoch is not None and epoch != self.controller.reply_epoch)):
+            self.panel.refresh()
+            return
         if event.conversation_id == self.controller.conversation_id and self.window is not None:
             self._remove_thinking()
             new_items = self.window.fetch_new()

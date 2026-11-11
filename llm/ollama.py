@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 
 from .base import LLMProvider, Message, VisionNotSupportedError
 from .config import LLMConfig
-from .diagnostics import ProviderCallError, safe_label
+from .diagnostics import ProviderCallError, safe_label, empty_response_error
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,7 @@ class OllamaProvider(LLMProvider):
                 str(item.get("name", "")) for item in models if isinstance(item, dict)
             }
         except HTTPError as exc:
+            exc.close()  # HTTPError owns the response stream even on failure.
             return OllamaStatus("http_error", f"连接失败：Ollama 返回 HTTP {exc.code}")
         except (URLError, ConnectionError, OSError) as exc:
             reason = getattr(exc, "reason", None)
@@ -122,6 +123,7 @@ class OllamaProvider(LLMProvider):
             with urlopen(request, timeout=request_timeout) as response:
                 raw = response.read()
         except HTTPError as exc:
+            exc.close()  # HTTPError owns the response stream even on failure.
             if exc.code == 404:
                 model = safe_label(self.config.model, self.config)
                 raise ProviderCallError(
@@ -144,7 +146,7 @@ class OllamaProvider(LLMProvider):
             body = json.loads(raw.decode("utf-8"))
             content = body["message"]["content"]
         except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError):
-            raise ProviderCallError("Ollama 返回了无法识别的响应，请更新 Ollama 后重试。") from None
+            raise ProviderCallError("Ollama 返回了无法识别的响应，请更新 Ollama 后重试。", code='invalid_response') from None
         if not isinstance(content, str) or not content.strip():
-            raise ProviderCallError("Ollama 返回了空回复，请确认模型可以正常运行。")
+            raise empty_response_error('Ollama',finish_reason=body.get('done_reason'),thinking=body['message'].get('thinking'))
         return content.strip()

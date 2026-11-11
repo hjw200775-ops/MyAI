@@ -262,6 +262,40 @@ class MessageWindowTests(unittest.TestCase):
 
 
 class InputDecisionTests(unittest.TestCase):
+    def test_candidate_release_without_plain_press_never_sends(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from ui.input_panel import InputPanel
+
+        panel = SimpleNamespace(_enabled=True, _return_armed=False,
+            _return_composing=False, _ime_echo_until=0, textbox=Mock(),
+            _unicode_edit_at=float("-inf"), note_text_edit=Mock(),
+            get_text=lambda: "你好", _emit_send=Mock(), _on_key_release=Mock())
+        enter = SimpleNamespace(state=0, keycode=13, keysym="Return")
+        with patch("ui.input_panel.platform_win.ime_is_composing", return_value=False) as composing:
+            InputPanel._on_return_release(panel, enter)
+            panel._emit_send.assert_not_called()
+            InputPanel._on_return_press(panel, enter)
+            composing.return_value = True
+            InputPanel._on_return_release(panel, enter)
+            panel._emit_send.assert_not_called()
+            composing.return_value = False
+            InputPanel._on_return_press(panel, enter)
+            InputPanel._on_input_focus_out(panel)
+            InputPanel._on_return_release(panel, enter)
+            panel._emit_send.assert_not_called()
+            InputPanel._on_return_press(panel, enter)
+            InputPanel._on_return_release(panel, enter)
+            InputPanel._on_return_release(panel, enter)
+            panel._emit_send.assert_called_once_with()
+
+            panel._emit_send.reset_mock()
+            panel._unicode_edit_at = 10.0
+            with patch("ui.input_panel.time.monotonic", return_value=10.1):
+                InputPanel._on_return_press(panel, enter)
+                InputPanel._on_return_release(panel, enter)
+            panel._emit_send.assert_not_called()
+
     def test_enter_sends_only_when_not_shift_or_composing(self):
         from ui.input_panel import should_send_on_return
         from ui.platform_win import VK_PROCESSKEY

@@ -1,0 +1,182 @@
+{
+  "version": "1.7.9",
+  "delivery_revision": 11,
+  "date": "2026-11-02",
+  "baseline_sha256": "df646b645582f9d594fa28adbe966b40ca1305c6050835028c069017b76eae82",
+  "entries": 5,
+  "passed": 5,
+  "failed": 0,
+  "cases": 43,
+  "results": [
+    {
+      "entry": "vision_regression_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 6.354,
+      "reported_unittest_cases": 12,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "vision_regression_test.py.log"
+    },
+    {
+      "entry": "startup_configuration_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.19,
+      "reported_unittest_cases": 9,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "startup_configuration_test.py.log"
+    },
+    {
+      "entry": "thread_peak_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.871,
+      "reported_unittest_cases": 1,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 456
+      },
+      "log": "thread_peak_test.py.log"
+    },
+    {
+      "entry": "runtime_cleanup_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 2.019,
+      "reported_unittest_cases": 8,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 247
+      },
+      "log": "runtime_cleanup_test.py.log"
+    },
+    {
+      "entry": "session_isolation_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 2.032,
+      "reported_unittest_cases": 13,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 201
+      },
+      "log": "session_isolation_test.py.log"
+    }
+  ],
+  "peaks": [
+    {
+      "requests": 8,
+      "worker_peak": 8,
+      "remaining_workers": 0,
+      "active_threads_before": 1,
+      "active_threads_after": 1
+    },
+    {
+      "requests": 16,
+      "worker_peak": 16,
+      "remaining_workers": 0,
+      "active_threads_before": 1,
+      "active_threads_after": 1
+    },
+    {
+      "requests": 32,
+      "worker_peak": 32,
+      "remaining_workers": 0,
+      "active_threads_before": 1,
+      "active_threads_after": 1
+    }
+  ],
+  "sdk_dependency_audit": {
+    "status": "PASS",
+    "packages": {
+      "openai": {
+        "version": "3.6.0",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "typing-extensions": {
+        "version": "4.16.0",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "sniffio": {
+        "version": "1.3.1",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "pydantic": {
+        "version": "2.14.1",
+        "location": "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages"
+      },
+      "typing-inspection": {
+        "version": "0.4.4",
+        "location": "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages"
+      },
+      "pydantic-core": {
+        "version": "2.50.1",
+        "location": "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages"
+      },
+      "annotated-types": {
+        "version": "0.8.0",
+        "location": "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\Lib\\site-packages"
+      },
+      "jiter": {
+        "version": "0.18.0",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "httpx2": {
+        "version": "2.16.0",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "truststore": {
+        "version": "0.10.5",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "idna": {
+        "version": "3.20",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "httpcore2": {
+        "version": "2.16.0",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "h11": {
+        "version": "0.16.0",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "anyio": {
+        "version": "4.16.0",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      },
+      "typing_extensions": {
+        "version": "4.16.0",
+        "location": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-01\\files-mentioned-by-the-user-v1\\work\\test-dependencies"
+      }
+    },
+    "errors": [],
+    "wheels": {
+      "distro-1.9.0-py3-none-any.whl": "7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2",
+      "httpcore2-2.16.0-py3-none-any.whl": "5c4358319f2602d984ad93182c9fee5160f22e9da7babdda870a5e7c4e2dc34f",
+      "httpx2-2.16.0-py3-none-any.whl": "fd2c5d7909e8d86fe92d53020c310ca0e4e431b838c207c5754b9bbf0308d49a",
+      "jiter-0.18.0-cp312-cp312-win_amd64.whl": "79d1fe529bd7065c6f3f50279a08c2ab82eaa0631a6f5dfafa9c65105eeaaafa",
+      "openai-3.6.0-py3-none-any.whl": "508e2158bf971687f953b62e44b02f207792c815aac306816386d7ba34d37f5f",
+      "pydantic-2.14.2-py3-none-any.whl": "7efbf7507b937931cd32a5755acb00ea1cf5ccb1d4e8067a5850d5069e382118",
+      "sniffio-1.3.1-py3-none-any.whl": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2",
+      "truststore-0.10.5-py3-none-any.whl": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+    },
+    "notes": "Existing runtime Pydantic 2.14.1 reused; downloaded 2.14.2 not installed. No application requirements changed."
+  },
+  "application_launched": false,
+  "real_model_called": false,
+  "private_database_accessed": false,
+  "windows_manual": "NOT_RUN",
+  "historical_results": "not included in current counts"
+}

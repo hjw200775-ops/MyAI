@@ -84,12 +84,18 @@ class ContextBuilder:
         # second, stale conversation summary behind.
         history = load_message_records(conversation_id,limit=max(0,int(options.recent_message_limit)))
         frame = frame_for(history)
-        system = (self._followup_system(frame,options,history) if frame.follows
+        from core.epistemic import packet, fiction_requested, state_of
+        imagined = fiction_requested(frame.query) or state_of(frame.query)=='hypothesis'
+        from core.dialogue_context import asks_recent_action
+        focused = frame.follows or frame.mode in ('story_offer','story_pause','song_offer') or asks_recent_action(frame.query)
+        system = (self._followup_system(frame,options,history) if focused and not imagined
                   else self.build_system_prompt(options,memory_query=frame.query_context))
         if frame.render():
             system += '\n'+frame.render()
         from memory import database_connection
         with database_connection() as c:
+            from core.character_state import current,render
+            system+='\n'+render(current(c,optional=True))
             if c.execute("SELECT 1 FROM sqlite_master WHERE name='autonomy_thought'").fetchone():
                 thoughts = [dict(r) for r in c.execute('''SELECT kind,basis,status,reason FROM autonomy_thought
                     WHERE cid=? ORDER BY id DESC LIMIT 4''',(conversation_id,))]
@@ -98,8 +104,11 @@ class ContextBuilder:
                     system += '\n'+intentions
             # World notes are optional reply context; their failure must not
             # break ordinary chat. Runtime controls and delivery remain strict.
-            system += self._world_context(c,conversation_id,frame,history)
-        if frame.follows and not any(r.get('image_path') for r in history):
+            if not imagined:
+                system += self._world_context(c,conversation_id,frame,history)
+            from core.epistemic import memory_records
+            system += '\n'+packet(history,memory_records(c,frame.query_context))
+        if focused and not any(r.get('image_path') for r in history):
             # Keep recent turns available in small local context windows. This
             # changes prompt selection only; full stored history stays intact.
             selected=[];budget=1600
@@ -120,7 +129,7 @@ class ContextBuilder:
         from character import CORE_PERSONALITY,PREFERENCES
         sections=['你是陪伴型AI小悠，用自然中文聊天，直接用我和你说话。',CORE_PERSONALITY,
             '接着当前话题，先直接回答问点。日常两句、八十字左右就够，不要求每句另找一个新理由。'
-            '说物品怎么摆、哪里好用、哪里麻烦。小事就是小事，不写散文、诗意比喻或人生道理；用户明确想深聊再展开。'
+            '围绕当前话题说具体反应、理由或看法；情绪分享先接住感受，不急着提建议。小事就是小事，不写散文或人生道理；用户明确想深聊再展开。'
             '做过的事以生活记录为准，别新增过去经历；新动作说打算。别猜对方心情、用意或经历。'
             '已有下一步打算时，先接着这一步说具体做法或理由；问后来怎样时，没有新进展就承认还没推进，不续编已完成的剧情。'
             '不重开场、不复述上句、不重复同一道问题、不写括号动作，不把对方叫用户，不声称录音或观察了对方。',
@@ -138,10 +147,10 @@ class ContextBuilder:
     def _world_context(c, conversation_id, frame, history=None):
         import sqlite3
         try:
-            if frame.mode in ('task','change','ack','share') and not asks_world(frame.query):
+            if frame.mode in ('task','change','ack','share','story_offer','story_pause','song_offer') and not asks_world(frame.query):
                 return ''
             if c.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('virtual_world_state','virtual_activity','virtual_event','virtual_interest')").fetchone()[0] != 4:
-                return ''
+                return ('\n【生活记录暂不可用】生活状态尚未初始化或结构不完整，不能确认活动进展；可以讨论打算，不据此补编已经做过的事。' if asks_world(frame.query) else '')
             from core.virtual_world import VirtualWorld
             snapshot = VirtualWorld.read(c)
             anchor_event = None
@@ -180,15 +189,19 @@ class ContextBuilder:
             notes = world_notes(snapshot,frame.query_context,anchor_event)
             return '\n'+notes if notes else ''
         except (sqlite3.Error,ValueError,TypeError):
-            return ''
+            return ('\n【生活记录暂不可用】本次无法核对生活状态，不能确认活动进展；可以讨论打算，不据此补编已经做过的事。' if asks_world(frame.query) else '')
 
-    def build_proactive_messages(self, *, source_text, history, memories, time_text):
+    def build_proactive_messages(self, *, source_text, history, memories, time_text, role_state=None):
         """Text-only snapshots supplied by the coordinator; no DB/vision calls.
 
         Image-bearing rows are omitted entirely, including their text captions.
         No synthetic user turn is appended. Model instructions stay in system.
         """
         import json
+        from core.character_state import render,current
+        if role_state is None:
+            from memory import database_connection
+            with database_connection() as c:role_state=current(c)
         prompt = '\n\n'.join((
             build_character_prompt(), build_relationship_prompt(),
             '你可以针对用户明确提过的计划，主动说一句简短、自然、温和的话。'
@@ -202,7 +215,7 @@ class ContextBuilder:
         recent = [{'role': row['role'], 'content': row['content'][:1200]}
                   for row in history if row['role'] in ('user', 'assistant')
                   and not row.get('image_path') and str(row.get('content', '')).strip()]
-        return [{'role': 'system', 'content': prompt}, *recent[-8:]]
+        return [{'role': 'system', 'content': prompt+'\n'+render(role_state)}, *recent[-8:]]
 
 
 default_context_builder = ContextBuilder()

@@ -1,6 +1,7 @@
 """Autonomous planning on the original single-owner reliable delivery service."""
 from datetime import timedelta
 import queue
+from core.worker_mailbox import CloseableQueue
 import sqlite3
 import threading
 import json
@@ -8,8 +9,8 @@ import json
 from core.active_companion import ActiveCompanion, Request, Source, Generated, ProactiveMessageEvent
 from core.autonomous_presence import AutonomousPresence, interruption, build_messages, VERSION
 from core.proactive_delivery import DeliveryBlocked, UnknownCommit
-from core.proactive_generation import generate, acceptable
-from core.proactive_policy import validate, matches
+from core.proactive_generation import generate_with_empty_recovery, acceptable
+from core.proactive_policy import validate, matches, life_claim_issue
 from core.proactive_status import pause_status
 from time_context import parse_timestamp
 from user_activity import ActivityState
@@ -31,14 +32,26 @@ class AutonomousCompanion(ActiveCompanion):
         self.current_thought = None
         self.world = self.autonomy.world
         self.world_job = None
-        self.world_queue = queue.Queue()
+        self.world_queue = CloseableQueue()
         self.world_started = None
         self.expression_started = None
+        self.life_session = self.world.start_session(self.delivery.now().timestamp())
         with self.controller.presence.connection() as c:
             c.execute("""UPDATE autonomy_thought SET due=MIN(due,?),reason='format_retry_after_upgrade'
-                WHERE status='held' AND reason='invalid_output' AND attempts<3""",
+                WHERE status='held' AND reason='invalid_output' AND attempts<3 AND kind<>'reminder'""",
                 (self.delivery.now().timestamp()+30,))
         self.conversation_opened(self.controller.conversation_id)
+
+    def close(self):
+        if self.closed:return
+        self.assert_main()
+        self.world_queue.close()
+        # Mark clean only after workers are cancelled, before owner lock release.
+        try:
+            self.cancel_pending()
+            self.world.end_session(self.life_session,self.delivery.now().timestamp())
+        finally:
+            super().close()
 
     def cancel_pending(self):
         task = getattr(self,'world_job',None)
@@ -134,6 +147,10 @@ class AutonomousCompanion(ActiveCompanion):
         from core.life_continuity import dialogue_intent
         with repo.connection() as c:
             snapshot['dialogue_intent']=dialogue_intent(c,self.controller.conversation_id,snapshot)
+        from core.interaction_decision import wants_activity_goal
+        stable_interest = any(i.get('stability')=='stable' and i.get('preference',0)>.2
+                              for i in snapshot.get('interests',()))
+        snapshot['_stage_new_activity'] = stable_interest or bool(source and wants_activity_goal(source['content']))
         provider,version = self.provider_snapshot()
         task = WorldTask(self.controller.conversation_id,source['id'] if source else None,
             fingerprint(source) if source else '',snapshot['state']['revision'],self.controller.proactive_epoch,
@@ -183,14 +200,18 @@ class AutonomousCompanion(ActiveCompanion):
                     if result.error == 'configuration_required':
                         self.provider_fault = (task.provider,task.provider_config)
                         self._pause('provider_fault')
+                    elif result.error in ('waiting_local_model','provider_unavailable'):
+                        self._pause(result.error)
                     else:
                         self.status = '这次虚拟活动构思未完成，已有记录保留，稍后再想'
                     continue
-                event = self.world.apply(task,result.plan,now.timestamp())
+                event = self.world.apply(task,result.plan,now.timestamp(),stage_start=task.snapshot.get('_stage_new_activity',False))
                 if event is not None:
                     self.autonomy.tick(self.controller.conversation_id,now)
                     self.next_tick = min(self.next_tick,self.delivery.monotonic()+30)
-                    self.status = '小悠的虚拟生活有了新的进展；正在考虑是否与你分享'
+                    self.status = ('小悠有了一个活动计划，等待第一步执行'
+                                   if task.snapshot.get('_stage_new_activity') and result.plan['action']=='start' and 'step_taken' in result.plan
+                                   else '小悠的虚拟生活有了新的进展；正在考虑是否与你分享')
                 else:
                     self.world.defer(now.timestamp(),'stale_or_invalid_plan')
                     self.status = '这次构思与已有记录不一致，保留原有活动，稍后再想'
@@ -234,9 +255,11 @@ class AutonomousCompanion(ActiveCompanion):
         mood = self.loop.affect.get()
         emotions = dict(conn.execute('SELECT name,value FROM emotion_state'))
         valence = mood.valence + (float(emotions.get('happiness',0))-float(emotions.get('sadness',0)))/200
-        return self.autonomy.choose(conn,self.controller.conversation_id if cid is None else cid,now,
+        from core.interaction_decision import classify_decision
+        decision = classify_decision(*self.autonomy.choose(conn,self.controller.conversation_id if cid is None else cid,now,
             self.last_interruption.cost if self.last_interruption else .6,
-            relationship=relation,affect=valence)
+            relationship=relation,affect=valence))
+        return decision
 
     def _eligibility(self, conn, request):
         repo = self.controller.presence
@@ -257,9 +280,12 @@ class AutonomousCompanion(ActiveCompanion):
             if (not source or Source(source['id'],source['content'],source['created_at'])!=request.source
                     or request.source.digest!=row['source_digest']):
                 return False
-        if self._memories(conn,request.source,now)!=request.memory_refs:
+        from core.interaction_decision import topic_source
+        anchor = topic_source(conn,row)
+        evidence_source = Source(anchor['id'],anchor['content'],anchor['created_at']) if anchor else request.source
+        if self._memories(conn,evidence_source,now)!=request.memory_refs:
             return False
-        candidate,_,_ = self._candidate(conn,now,request.ticket.conversation_id)
+        candidate = self._candidate(conn,now,request.ticket.conversation_id).candidate
         return bool(candidate and candidate['id']==request.thought_id)
 
     def _final_review(self, request):
@@ -285,6 +311,8 @@ class AutonomousCompanion(ActiveCompanion):
             or request.provider_config!=getattr(request.provider,'config',None))
 
     def _validate(self, conn, request, text, proof=None):
+        from core.character_state import current,reply_issue
+        if reply_issue(text,current(conn)):return False
         if not matches(proof,text,request.boundary_revision) or not self._eligibility(conn,request):
             return False
         blocked = self.controller.presence.blocked_topics(conn)
@@ -298,8 +326,11 @@ class AutonomousCompanion(ActiveCompanion):
         if thought and thought['world_event'] is not None:
             event=conn.execute('SELECT progress FROM virtual_event WHERE id=?',(thought['world_event'],)).fetchone()
             if (progress_issue(text,dict(event) if event else None,recent_assistant(conn,request.ticket.conversation_id))
+                    or life_claim_issue(text,dict(event) if event else None)
                     or everyday_issue(text)):
                 return False
+        elif life_claim_issue(text,None):
+            return False
         return self.autonomy.consume(conn,request.thought_id,request.ticket.send_key,self.delivery.now().timestamp())
 
     def evaluate(self):
@@ -349,12 +380,13 @@ class AutonomousCompanion(ActiveCompanion):
                 self._pause('away')
                 return
             with self.controller.presence.connection() as c:
-                thought,reason,due = self._candidate(c,now)
+                decision = self._candidate(c,now)
+                thought,reason = decision.candidate,decision.reason
                 for cid in pending_cids|unread_cids:
                     if cid==self.controller.conversation_id:
                         continue
-                    candidate,_,_ = self._candidate(c,now,cid)
-                    if (candidate and candidate['kind'] in ('reminder','event_followup','welcome_back','topic_continue')
+                    candidate = self._candidate(c,now,cid).candidate
+                    if (candidate and candidate['kind'] in ('reminder','event_followup','welcome_back','topic_continue','interaction_continue','interaction_opinion')
                             and (not thought or candidate['strength']>thought['strength'])):
                         thought,reason = candidate,'ready'
                 if thought:
@@ -407,15 +439,21 @@ class AutonomousCompanion(ActiveCompanion):
                 c.execute("UPDATE pending_actions SET status='cancelled',reviewed_ready=0 WHERE id=?",(action_id,))
                 return
             history = [dict(r) for r in c.execute('SELECT * FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 8',(thought['cid'],))][::-1]
-            refs = self._memories(c,source,now)
+            from core.interaction_decision import topic_source
+            anchor = topic_source(c,thought)
+            evidence_source = Source(anchor['id'],anchor['content'],anchor['created_at']) if anchor else source
+            refs = self._memories(c,evidence_source,now)
             boundaries = tuple((r['id'],r['topic'],r['level'],r['scope']) for r in repo.blocked_topics(c))
             revision = repo.state(c)['revision']
             global_id = self.autonomy.latest_user(c)
             topics = repo.topic_snapshot(c,thought['cid'])
             world = self.world.snapshot(c)
             previous_expressions = recent_assistant(c,thought['cid'])
+            from core.character_state import packet,render
+            from emotion import get_emotion
+            role_state=packet(world,get_emotion())
         request = Request(ticket,self.controller.proactive_epoch,provider,getattr(provider,'config',None),
-                          version,source,global_id,refs,threading.Event(),revision,boundaries,thought['id'])
+                          version,source,global_id,refs,threading.Event(),revision,boundaries,thought['id'],thought['world_event'])
         self.inflight = request
         self.expression_started = self.delivery.monotonic()
         self.status = ('正在组织空聊天的主动开场' if thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING')
@@ -429,22 +467,31 @@ class AutonomousCompanion(ActiveCompanion):
                 if grounded_share:
                     text,error=grounded_generate(provider,source_facts(world,thought.get('world_event')),
                         '主动分享本次记录中的新变化或小结果。',previous_expressions,request.cancelled,
-                        share=True,boundary_prompt='用户明确边界（持续有效）：'+json.dumps(boundaries,ensure_ascii=False))
+                        share=True,boundary_prompt='用户明确边界（持续有效）：'+json.dumps(boundaries,ensure_ascii=False)+'\n'+render(role_state))
                 else:
-                    text,error = generate(provider,messages,request.cancelled,
+                    text,error = generate_with_empty_recovery(provider,messages,request.cancelled,
                         required=thought['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING','reminder','virtual_world_share'))
                 if error=='invited_no_expression' and thought['kind']=='virtual_world_share':
                     error='selected_no_expression'
                 if not error:
                     from core.proactive_generation import invitation_issue
-                    error = expression_issue(text,previous_expressions) or invitation_issue(text,thought['kind'])
+                    from core.dialogue_context import exchange_issue
+                    from core.interaction_decision import expression_issue as contextual_issue
+                    error = (expression_issue(text,previous_expressions) or exchange_issue(text,history,proactive=True)
+                             or contextual_issue(text,history,thought['kind']) or invitation_issue(text,thought['kind']))
+                    if error in ('repeated_question','user_parrot'):error='repeated_expression'
+                    elif error=='empty_assent':error='empty_expression'
                     if not error and thought['kind']=='virtual_world_share':
                         event=next((e for e in world.get('events',()) if e['id']==thought.get('world_event')),None)
                         error=progress_issue(text,event,() if grounded_share else previous_expressions) or everyday_issue(text)
                     if error:
                         text = ''
                 from core.dialogue_context import world_notes, proactive_reason
+                from core.epistemic import records_for_history
                 evidence = json.dumps({'motivation':thought['basis'],'kind':thought['kind'],
+                    'character_state':role_state,
+                    'history':[{'role':r['role'],'content':r['content']} for r in history if not r.get('image_path')],
+                    'epistemic_records':records_for_history(history),
                     'scheduled_due':thought['due'],'evaluated_at':now.isoformat(),
                     'current_event':next(({'progress':e['progress'],'thought':e['thought']} for e in world.get('events',()) if e['id']==thought.get('world_event')),None),
                     'world':world_notes(world,proactive_reason(thought),thought.get('world_event'),
@@ -462,6 +509,10 @@ class AutonomousCompanion(ActiveCompanion):
             self._discard(request,'generation_failed')
 
     def _discard(self, request, reason):
+        if reason=='ungrounded_expression':
+            from llm.diagnostics import logger
+            logger.info('proactive_rejected event_id=%s send_key=%s reason=ungrounded_expression',
+                        request.world_event_id, request.ticket.send_key)
         self.timeline.cancel(request.ticket.action_id)
         self.autonomy.finish_attempt(request.thought_id,reason,self.delivery.now().timestamp())
         if reason in ('empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression'):
@@ -521,6 +572,10 @@ class AutonomousCompanion(ActiveCompanion):
                 mid = self.delivery.commit(request.ticket,result.text,final_review=lambda:self._final_review(request),
                     validate=lambda c:self._validate(c,request,result.text,result.proof))
                 if mid is not None:
+                    from llm.diagnostics import logger
+                    logger.info('proactive_committed event_id=%s source_valid=%s send_key=%s message_id=%d',
+                        request.world_event_id, 'true' if request.world_event_id is not None else 'not_applicable',
+                        request.ticket.send_key, mid)
                     self.notifications[mid] = ProactiveMessageEvent(request.ticket.conversation_id,mid)
                     self.status = '已留下消息；会根据你的回应调整主动程度'
             except UnknownCommit:

@@ -37,7 +37,32 @@ def relevance(query, value):
 def asks_world(text):
     return any(cue in text for cue in ('你在做什么','你在干嘛','你在忙什么','你最近在','你的活动','你的世界',
         '你的进展','你最近有什么想法','你在想什么','你刚才在想','你想聊什么','说说你的近况','聊聊你的近况',
-        '说说你的活动','聊聊你的活动','你的生活','你那边','你的近况'))
+        '说说你的活动','聊聊你的活动','你的生活','你那边','你的近况')) or bool(
+        re.search(r'你(?:最近|这几天|现在)?(?:的)?虚拟生活(?:最近|这几天|里)?(?:在做什么|在忙什么|怎么样|有什么进展)', text)) or asks_recent_action(text)
+
+
+def asks_recent_action(text):
+    return bool(re.search(r'(?:你|小悠)(?:刚才|刚刚)(?:在)?(?:做什么|做了什么|干嘛|忙什么)', text))
+
+
+def sharing_issue(text, mode):
+    """The offer identifies a topic, never its unspoken content or owner."""
+    if mode == 'story_pause' and re.search(r'[？?]|快说|快讲|必须|非说|说嘛|讲嘛|告诉我|等不及', text):
+        return 'pressured_story_sharing'
+    if mode not in ('story_offer','story_pause','song_offer'):
+        return ''
+    if mode != 'song_offer':
+        for clause in re.split(r'[，。；！？,;!?\n]',text):
+            if (re.search(r'故事(?:里|中|的(?:情节|结局|主角|开头))|(?:主角|主人公)(?:最后|最终|后来)|你(?:刚才|已经|之前)?(?:讲过|讲的)',clause)
+                    and not re.fullmatch(r'(?:这个|你的)?故事(?:里|中)(?:有|发生了)?什么(?:事|情节)?(?:呀|呢)?',clause.strip())):
+                return 'unprovided_story_detail'
+        if re.search(r'我们之间(?:的|突然|也|就)|像极了我们',text):
+            return 'unprovided_story_detail'
+    if mode == 'song_offer' and re.search(r'我(?:也|还)?(?:听过|听了|刚听|刚才听)|(?:刚才|刚刚|方才)(?:我)?听',text):
+        return 'unrecorded_own_history'
+    if mode == 'song_offer' and re.search(r'[《〈]',text):
+        return 'unprovided_song_detail'
+    return ''
 
 
 @dataclass(frozen=True)
@@ -66,10 +91,13 @@ class DialogueFrame:
             'disagree':'回应用户的具体不同意见：事实有误就纠正，偏好可以不同并说明理由；不要自动改口迎合，也不要为了人设抬杠。',
             'ack':'这是简短回应或收尾。自然接一下即可，允许就此停住，不强行找话题或追加提问。',
             'share':'先接住用户正在分享的感受或经历，不急着总结、教育、给一串建议或追问细节。',
+            'story_offer':'用户表示可能有故事，还没讲内容。可以自然邀请分享，也可以只说愿意听；别补情节、歌名或关系感受。',
+            'story_pause':'用户暂时不想讲故事。简短接住，别追问，也不要替对方讲。',
+            'song_offer':'是用户听了一首歌，不是你听过。回应用户的分享，可以轻松问歌名，不猜歌名、感受或歌词。',
             'chat':'直接回应当前内容；相关时分享自己的具体看法，不必每次以问题结束。',
         }[self.mode]
         notes = ['【这轮怎么接话】',guidance]
-        if self.anchor and self.mode in ('continue','answer','disagree','task'):
+        if self.anchor and self.mode in ('continue','answer','disagree','task','story_offer','story_pause','song_offer'):
             notes.append('上一条你实际说过的话（引用资料）：'+quote(self.anchor,360))
         if self.follows:
             notes.append(            '这是日常接话，直接回答当前问点。正常承接可以沿用同一想法，不要求每句都补新事实。'
@@ -112,17 +140,31 @@ def frame_for(history):
     if (any(cue in query for cue in ('今天','昨天','我刚','刚才我','我买','我去','我在','我要','最近我','对了','顺便','说起来')) or
             any(cue in query for cue in ('？','?','吗','什么','怎么','谁','哪里'))):
         answer_like = False
+    adjacent_story_question = (len(history)>1 and history[-2] is prior
+                               and '故事' in anchor and question)
+    story_pause = (adjacent_story_question or '故事' in query) and bool(
+        re.search(r'(?:不太想|不想|不方便|不愿意|不打算|不知道要不要)(?:讲|说|分享)'
+                  r'(?=$|[，。；！？,.!?]|(?:这个)?故事|[了吧呢呀啊])|(?:改天|以后|下次)再(?:讲|说)',query))
+    story_offer = bool(re.fullmatch(r'我(?:倒是|也|正好|还)?有(?:一)?个(?:小|有趣的)?故事(?:想(?:说|讲|分享))?(?:呀|啊|吧|呢)?',compact)
+                       or (adjacent_story_question and re.fullmatch(r'故事(?:倒是|还是|是)?有(?:一个|个)?(?:呀|啊|吧|呢)?',compact)))
+    song_offer = bool(re.fullmatch(r'我(?:最近|刚才|刚刚|刚|昨天|今天)?听(?:到|了|过|到过)(?:了)?一首(?:歌|曲子|音乐)(?:呀|啊|呢)?',compact))
     if change:
         mode = 'change'
     elif task:
         mode = 'task'
+    elif story_pause:
+        mode = 'story_pause'
+    elif story_offer:
+        mode = 'story_offer'
+    elif song_offer:
+        mode = 'song_offer'
     elif disagree and anchor:
         mode = 'disagree'
     elif reference and anchor:
         mode = ('answer' if question and compact.startswith(('我倒觉得','我更喜欢','我喜欢','我选','我觉得')) else 'continue')
     elif compact in ('谢谢','谢谢你','晚安'):
         mode = 'ack'
-    elif any(cue in query for cue in ('今天好累','今天很累','有点难过','心情不好','好烦啊','有点失落','今天很开心')):
+    elif any(cue in query for cue in ('今天好累','今天很累','累得不行','有点难过','心情不好','好烦啊','有点失落','今天很开心','有点委屈','特别难受')):
         mode = 'share'
     elif question and anchor and answer_like and 0 < len(query) <= 40:
         mode = 'answer'
@@ -131,6 +173,96 @@ def frame_for(history):
     else:
         mode = 'chat'
     return DialogueFrame(mode,query,anchor,anchor_id)
+
+
+def _repeat_requested(query):
+    """A negated repeat request is not permission to replay the question."""
+    for clause in re.split(r'[，,。；;！？!?\n]', query):
+        for match in re.finditer(r'再问一遍|再问一次|重复一下|重复一遍|原样重复|翻译|举例|写故事|角色扮演|写小说', clause):
+            prefix = clause[:match.start()]
+            if not re.search(r'(?:不用|不要|不必|不需要|不想|不希望|不许|别|无需|避免|禁止|停止)[^，。；！？]{0,12}$', prefix):
+                return True
+    return False
+
+
+def _answered_plan_question(text, rows):
+    """Only explicit recent time/action pairs, never inferred or stored facts."""
+    if not re.search(r'你(?:打算|准备|计划|想)?(?:什么时候|哪天|几时)', text):
+        return False
+    from core.epistemic import records_for_history, state_of, clauses
+    # Changed or uncertain scheduling leaves room for a fresh clarification.
+    if any(re.search(r'取消|改期|改天|时间没定|还没定|还没决定|计划变了', text_of(r.get('content')))
+           for r in rows if r['role'] == 'user'):
+        return False
+    plans = []
+    # A hypothetical/uncertain scope can begin in a separate clause. A literal
+    # plan-shaped substring inside it must not become an answered real plan.
+    scoped_out = {part for row in rows if row['role'] == 'user'
+                  and state_of(text_of(row.get('content'))) in ('fiction', 'hypothesis', 'unknown', 'wish')
+                  for part in clauses(text_of(row.get('content')))}
+    when = (r'今天|明天|后天|今晚|明晚|周末|(?:这|下|本)周(?:末|[一二三四五六日天])?|'
+            r'(?:这|下|本)个?月|(?:周|星期)[一二三四五六日天]|[0-9一二三四五六七八九十]+(?:天|小时|分钟)后')
+    for record in records_for_history(rows):
+        if (not record['valid'] or record['state'] != 'plan' or record['world'] != 'user'
+                or record['text'] in scoped_out):
+            continue
+        match = re.fullmatch(r'我(?:打算|准备|计划|想)(?:在)?(?:' + when + r')(?:先)?(.{3,30})', record['text'])
+        if match and not re.search(r'不|没|再|重新|下次', match[1]):
+            plans.append(match[1])
+    for clause in re.findall(r'[^，,。；;！？!?\n]+[？?]', text):
+        match = re.fullmatch(r'\s*(?:那|所以)?你(?:打算|准备|计划|想)?(?:什么时候|哪天|几时)(.{3,30}?)(?:呢|呀|啊)?[？?]\s*', clause)
+        if match and any(match[1] == action or '学' + match[1] == action for action in plans):
+            return True
+    return False
+
+
+def exchange_issue(text, history, *, proactive=False):
+    """Narrow observable defects shared by chat and proactive review.
+
+    Actual bounded turns only, no summary, memory inference or topic permission.
+    Not a semantic naturalness score. Rich tasks and requested quotation remain
+    possible; silence and acknowledgments are valid conversational outcomes.
+    """
+    rows=[r for r in history[-8:] if r.get('role') in ('user','assistant') and not r.get('image_path')]
+    query=next((text_of(r.get('content')) for r in reversed(rows) if r['role']=='user'),'')
+    if not isinstance(text,str):return ''  # Existing empty/type gates retain authority.
+    from core.expression_quality import clean
+    body=clean(text)
+    requested=not proactive and _repeat_requested(query)
+    task=not proactive and frame_for(rows).mode=='task'
+    if not requested and not task:
+        no_reask = re.search(r'(?:不用|不要|不必|不需要|不想|不希望|不许|别|无需)[^，。；！？]{0,8}(?:再问|重复)', query)
+        if no_reask:
+            # Reconfirming an old statement differs from asking a new detail
+            # about "你之前提过的...". Keep the latter available.
+            if any(re.fullmatch(r'\s*你(?:之前|刚才|前面|先前)(?:有)?(?:提过|说过|提到过?)(?!的).{2,40}吗[？?]\s*', clause)
+                   for clause in re.findall(r'[^，,。；;！？!?\n]+[？?]', text)):
+                return 'repeated_question'
+            if re.search(r'(?:回答过|说过|说了).{0,8}(?:口味|甜度|清淡)', query):
+                flavor_question = r'口味|甜度|偏甜|偏淡|清淡|多甜|几分甜|(?:更|太|少|不太|那么)甜|甜一点'
+                for clause in re.findall(r'[^，,。；;！？!?\n]+[？?]?', text):
+                    preference = re.search(r'喜欢|偏好|想要|接受|还是|或是', clause)
+                    short_question = re.fullmatch(r'\s*(?:那|你的)?(?:口味|甜度)(?:呢|怎么样)[？?]?', clause)
+                    if (short_question or (preference and re.search(flavor_question, clause)
+                            and (clause.endswith(('？', '?', '吗', '呢')) or re.search(r'还是|或是', clause)))):
+                        return 'repeated_question'
+        if _answered_plan_question(text, rows):
+            return 'answered_plan_question'
+        def question_key(q):
+            return clean(re.split(r'[，,；;]',q)[-1])
+        questions={question_key(q) for r in rows if r['role']=='assistant'
+                   for q in re.findall(r'[^。！？!?\n]+[？?]',text_of(r.get('content')))}
+        if any(len(question_key(q))>=6 and question_key(q) in questions for q in re.findall(r'[^。！？!?\n]+[？?]',text)):
+            return 'repeated_question'
+        if query and len(clean(query))>=6 and body==clean(query):
+            return 'user_parrot'
+        if re.fullmatch(r'(?:嗯|哦|好|呀|啊|呢|是|的|对|确实|没错|行|吧|哈)+',body or ' '):
+            if proactive or (len(clean(query))>=8 and not re.search(r'安静|陪着|待一会|晚安|谢谢',query)):
+                return 'empty_assent'
+        # Explicit preference copying, not a prohibition on reasoned changes.
+        if re.search(r'你(?:不喜欢|喜欢)[^。！？]{0,12}(?:那|所以)我也(?:不喜欢|喜欢)(?:了|呀|啊)?[。！!]*$',text):
+            return 'unreasoned_agreement'
+    return ''
 
 
 def followup_issue(text,frame,previous,user_records=None):
@@ -293,7 +425,7 @@ def topic_notes(topics, query=''):
 
 def world_notes(snapshot, query='', anchor_event=None, *, opening=False):
     activities = {row['id']:row for row in snapshot.get('activities',())}
-    events = list(snapshot.get('events',()))
+    events = [e for e in snapshot.get('events',()) if e.get('kind')!='plan']
     scored = []
     for position,event in enumerate(events):
         activity = activities.get(event.get('activity_id'),{})
@@ -313,6 +445,7 @@ def world_notes(snapshot, query='', anchor_event=None, *, opening=False):
         if activity and activity['id'] not in included:
             included.add(activity['id'])
             status = '已经结束的活动' if activity['status']=='completed' else '已经放下、尚未完成的活动' if activity['status']=='abandoned' else '因原收尾依据失效而暂挂、尚未完成的活动' if activity['status']=='interrupted' else '正在延续的活动'
+            if activity.get('phase')=='waiting':status='正在等待或暂歇、尚未完成的活动'
             notes.append(status+'：'+quote(activity['title'],80)+'；地点：'+quote(activity['place'],80))
             notes.append('当时想做它的原因：'+quote(activity['purpose'],160))
             if activity.get('next_step'):notes.append('尚未完成的下一步打算：'+quote(activity['next_step'],100))
@@ -324,6 +457,9 @@ def world_notes(snapshot, query='', anchor_event=None, *, opening=False):
             notes.append('可以聊下去的方向：'+quote(event['question'],100)+'；不必再向用户重复提问。')
     if not chosen:
         active = next((r for r in activities.values() if r['status']=='active'),None)
+        pending = next((r for r in activities.values() if r['status']=='planned'),None)
+        if pending and not active:
+            notes.append('尚未开始的活动计划：'+quote(pending['title'],80)+'；可以谈打算，不能说成已经做过。')
         if active:
             notes.append('正在延续：'+quote(active['title'],80)+'；原因：'+quote(active['purpose'],160))
         else:
@@ -331,7 +467,8 @@ def world_notes(snapshot, query='', anchor_event=None, *, opening=False):
     for item in snapshot.get('interests',()):
         if relevance(query,item['label']+' '+item['reason']):
             preference = '比较喜欢' if item['preference']>.2 else '不太喜欢' if item['preference']<-.2 else '还在摸索'
-            notes.append('逐渐形成的偏好：'+quote(item['label'],40)+'，'+preference+'；原因：'+quote(item['reason'],120))
+            from core.character_state import preference_description
+            notes.append(preference_description(item))
             if item.get('experiences'):
                 notes.append('最近活动带来的体验：'+quote(item['experiences'][0]['reason'],100)+'；一次体验不表示立刻改变长期偏好。')
             break
@@ -363,6 +500,12 @@ def intention_notes(rows, query=''):
 
 
 def proactive_reason(thought):
+    contextual = {'interaction_start':'最近的话题已收尾，自然打开另一个尚未聊完的话题。',
+                  'interaction_continue':'用户愿意继续，先承接他已给出的条件，再补一个新做法或看法。不要再问已经回答的偏好。',
+                  'interaction_opinion':'围绕当前分歧说出自己的理由和具体取舍。可以赞同，但要给自己的理由；不替用户决定。'}
+    if thought['kind'] in contextual:
+        return contextual[thought['kind']]+'\n话题：'+quote(thought['basis'].split('：',1)[-1],80)
+
     kind = thought['kind']
     if kind=='FIRST_MEETING':
         return '第一次见面，主动自然开场，不用固定问候或长篇自我介绍。'

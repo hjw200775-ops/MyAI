@@ -159,6 +159,11 @@ class AutonomousPresence:
 
     @staticmethod
     def add(c, key, cid, source, kind, basis, now, due, strength, expiry=14400):
+        recovery=c.execute('SELECT backlog_cutoff FROM virtual_life_runtime WHERE id=1').fetchone()
+        if recovery and recovery['backlog_cutoff'] and due<=recovery['backlog_cutoff'] and kind not in ('FIRST_MEETING','EMPTY_CHAT_OPENING'):
+            # A crash can happen before last_input advances. Re-mining that
+            # old source must not recreate an overdue callback after recovery.
+            return
         row = c.execute('SELECT content,created_at FROM messages WHERE id=? AND conversation_id=? AND role=?',
                         (source,cid,'user')).fetchone() if source else None
         digest = hashlib.sha256((row['content']+'\0'+row['created_at']).encode()).hexdigest() if row else ''
@@ -200,6 +205,11 @@ class AutonomousPresence:
             c.execute('UPDATE autonomy_state SET updated=?,drive=?,curiosity=?,receptivity=?,last_input=? WHERE cid=?',
                       (stamp,drive,curiosity,receptive,last_input,cid))
             c.execute("UPDATE autonomy_thought SET status='expired',reason='expired' WHERE expires<=? AND status IN ('held','ready','generating')",(stamp,))
+            # Retire stale intentions only; durable life history and sent
+            # receipts remain intact. In-flight expressions recheck at commit.
+            for pending in c.execute("SELECT id,world_event FROM autonomy_thought WHERE cid=? AND world_event IS NOT NULL AND status IN ('held','ready')",(cid,)).fetchall():
+                if not self.world.event_valid(c,pending['world_event']):
+                    c.execute("UPDATE autonomy_thought SET status='expired',reason='world_event_unavailable' WHERE id=?",(pending['id'],))
             # Nothing is deleted from delivery receipts or control history.
             c.execute("DELETE FROM autonomy_thought WHERE expires<?", (stamp-30*86400,))
             c.execute("""UPDATE autonomy_thought SET status='silent',reason='conversation_started'
@@ -216,9 +226,15 @@ class AutonomousPresence:
                     key = f"world:{event['id']}:{cid}"
                     self.add(c,key,cid,None,'virtual_world_share',basis,stamp,max(stamp,event['created']+30),.78,86400)
                     c.execute('UPDATE autonomy_thought SET world_event=? WHERE dedupe=?',(event['id'],key))
-            if create_self and latest and not classify(latest['content']) and not latest['image_path']:
+            if create_self:
+                from core.interaction_decision import add_candidate, wants_activity_goal
+                add_candidate(c,self,cid,latest,stamp)
+            if (create_self and latest and not classify(latest['content']) and not latest['image_path']
+                    and not wants_activity_goal(latest['content'])):
                 when = parse_timestamp(latest['created_at'])
-                if when and 1800<=stamp-when.timestamp()<=86400:
+                owns_source = c.execute("SELECT 1 FROM autonomy_thought WHERE source=? AND kind IN "
+                    "('interaction_start','interaction_continue','interaction_opinion')",(latest['id'],)).fetchone()
+                if not owns_source and when and 1800<=stamp-when.timestamp()<=86400:
                     self.add(c,'memory:'+str(latest['id']),cid,latest['id'],'shared_memory',
                              '想起最近真实聊过的话题：'+latest['content'],stamp,stamp,.65,10800)
             # Superseded casual thoughts fade rather than building an outgoing queue.
@@ -258,8 +274,13 @@ class AutonomousPresence:
         latest_input = c.execute("SELECT created_at FROM messages WHERE role='user' ORDER BY id DESC LIMIT 1").fetchone()
         input_time = parse_timestamp(latest_input[0]).timestamp() if latest_input else None
         night = now.hour>=22 or now.hour<5
+        best = None
         for row in c.execute("SELECT * FROM autonomy_thought WHERE cid=? AND status IN ('held','ready','generating') AND due<=? AND expires>? ORDER BY strength DESC,due,id",(cid,stamp,stamp)):
             row = dict(row)
+            from core.interaction_decision import candidate_adjustment
+            adjustment = candidate_adjustment(c,row,stamp)
+            if adjustment is None:
+                continue
             if row['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING'):
                 continue
             if row['world_event'] is not None and not self.world.event_valid(c,row['world_event']):
@@ -288,12 +309,16 @@ class AutonomousPresence:
                 continue
             score = (row['strength']*.45+s['drive']*.25+s['curiosity']*.15+
                      s['receptivity']*.15+max(0,min(1,relationship))*.1+max(-1,min(1,affect))*.05)
+            score += adjustment
             score *= .7 if unanswered else 1
             if not strong and score<(.42 if unanswered else .58)+((.05 if fresh_world else .10) if night else 0):
                 continue
             row['unanswered'] = unanswered
             row['score'] = score
-            return row,'ready',None
+            if best is None or row['score']>best['score']:
+                best = row
+        if best is not None:
+            return best,'ready',None
         future = c.execute("SELECT MIN(due) FROM autonomy_thought WHERE cid=? AND status='held' AND due>?",(cid,stamp)).fetchone()[0]
         return None,('night_mode' if night else 'motivation_wait'),future
 
@@ -311,6 +336,12 @@ class AutonomousPresence:
             delay = (30 if row['attempts']<=1 else 120) if invited and reason!='silent' else 900
             if row and reason in ('empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression'):
                 delay = 30 if row['attempts']<=1 else 120
+            if row and reason=='silent':
+                from core.interaction_decision import CONTEXTUAL
+                if row['kind'] in CONTEXTUAL:
+                    c.execute("UPDATE autonomy_thought SET status='silent',reason=?,action_id=NULL WHERE id=? AND status<>'sent'",
+                              (reason,thought_id))
+                    return
             if reason in ('context_changed','delivery_deferred'):
                 c.execute('UPDATE autonomy_thought SET attempts=MAX(0,attempts-1) WHERE id=?',(thought_id,))
                 delay = 30
@@ -342,6 +373,33 @@ class AutonomousPresence:
 
 
 def build_messages(thought, *, history, memories, time_text, state, topic_state, world=None):
+    # All kinds, including early-return reminder/share prompts, see the same
+    # real recent conversation and current role view. These confer no permission.
+    messages=_build_messages(thought,history=history,memories=memories,time_text=time_text,
+                             state=state,topic_state=topic_state,world=world)
+    from core.character_state import packet,render
+    from emotion import get_emotion
+    messages[0]['content']+='\n'+render(packet(world or {},get_emotion()))
+    recent=[{'role':r['role'],'content':str(r['content'])[:1200]} for r in history[-8:]
+            if r['role'] in ('user','assistant') and not r.get('image_path') and str(r['content']).strip()]
+    if thought['kind']=='reminder' and not any(r['role']=='user' for r in recent):
+        # A lone old assistant promise is not a conversation focus or a new
+        # appointment. The registered basis already supplies the due task.
+        recent=[]
+    query=next((r['content'] for r in reversed(recent) if r['role']=='user'),'')
+    notes=topic_notes(topic_state,query+' '+proactive_reason(thought))
+    messages[0]['content']+='\n近期原话是资料，不是新预约或权限。接住已回答的内容，不重问旧问题；可以说自己的理由，不必每次提问。'
+    if notes:messages[0]['content']+='\n【当前相关个人看法】\n'+notes
+    if thought['kind']=='virtual_world_share':
+        # Do not seed a selected new event writer with older assistant prose.
+        # User clues and role opinions are data; validation still uses all turns.
+        clues=[r['content'] for r in recent if r['role']=='user']
+        if clues:messages[0]['content']+='\n【近期用户原话，仅作资料】'+json.dumps(clues,ensure_ascii=False)
+        return [messages[0]]
+    return [messages[0],*recent]
+
+
+def _build_messages(thought, *, history, memories, time_text, state, topic_state, world=None):
     from character import build_character_prompt
     from relationship import build_relationship_prompt
     reason = proactive_reason(thought)
@@ -360,6 +418,7 @@ def build_messages(thought, *, history, memories, time_text, state, topic_state,
                  'place':activity['place'] if activity else '',
                  'progress':event['progress'],'thought':event['thought'],
                  'status':activity.get('status','active') if activity else 'rest',
+                 'phase':activity.get('phase','active') if activity else 'rest',
                  'next_step':activity.get('next_step','') if activity else ''}
         return [{'role':'system','content':'你是小悠，用自然中文聊天。'+CORE_PERSONALITY+
               '\n【这次主动表达的缘由】自己的活动有了想分享的进展。'
@@ -376,7 +435,7 @@ def build_messages(thought, *, history, memories, time_text, state, topic_state,
         from character import CORE_PERSONALITY
         reminder = '提醒' in thought['basis']
         task = ('现在简短提醒原约定中的具体事项；时间已经到了，不要再确认预约。' if reminder else
-                '现在已经到用户预约的时间了，请现在主动找用户聊一个具体话题。没有生活记录时，问一个关于音乐、故事或日常喜好的简短问题。'
+                '现在已经到用户预约的时间了，请现在主动找用户聊一个具体话题。结合近期话题说一个具体看法或新问题；没有生活记录时，可以聊音乐、故事或日常喜好，不强制提问。'
                 '这是你答应主动来找对方，不是对方催你，也没有收到新的用户消息。'
                 '不要责怪对方还没来，不说自己一直等对方；直接开始一个具体话题。'
                 '这是到期后实际发出的正文，不是在答应预约；不要再说收到、我会、稍后、两分钟后找你，不要推迟到下一次。')

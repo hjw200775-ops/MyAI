@@ -24,7 +24,7 @@ class DesktopLifecycle:
         self.last_paused = None
         self.last_notifications = controller.user_settings.notifications_enabled
         if not self.tray_ready:
-            controller.desktop_status = '系统托盘不可用，关闭窗口将最小化到任务栏。'
+            controller.desktop_status = '系统托盘不可用，点击窗口关闭按钮将退出 MyAI。'
 
     def enqueue(self, command, target=None):
         if not self.closed:
@@ -36,13 +36,25 @@ class DesktopLifecycle:
     def request_close(self):
         if self.closed:
             return
+        if not self.tray_ready or not self.tray.alive:
+            self.exit()
+            return
         self.controller.invalidate_proactive()
         if (self.controller.user_settings.background_enabled and self.tray_ready
                 and self.tray.alive):
             self.app.withdraw()
         else:
-            # Do not make the app unreachable when Explorer/tray startup fails.
+            # Preserve minimize behavior when a healthy tray remains accessible.
             self.app.iconify()
+
+    def exit(self):
+        """One cleanup path for the tray menu and the no-tray close fallback."""
+        if self.closed:
+            return
+        try:
+            self.close()
+        finally:
+            self.app.destroy()
 
     def open(self, conversation_id=None):
         if self.closed:
@@ -73,14 +85,11 @@ class DesktopLifecycle:
                 except Exception:
                     self.controller.desktop_status = '后台设置未能保存；当前保持暂停，请重试。'
             elif command == 'error':
-                self.controller.desktop_status = '系统托盘暂不可用；聊天记录不受影响。'
+                self.controller.desktop_status = '系统托盘暂不可用；点击窗口关闭按钮可退出 MyAI。'
                 if self.app.state()=='withdrawn':
                     self.app.iconify()
             elif command == 'exit':
-                try:
-                    self.close()
-                finally:
-                    self.app.destroy()
+                self.exit()
         if self.closed:
             return
         settings = self.controller.user_settings

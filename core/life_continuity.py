@@ -52,7 +52,9 @@ def transition_issue(snapshot, plan, now):
     if 'done_when' not in plan:
         return ''  # Legacy extension/import format; generation requires v1.7.3 fields.
     action=plan['action'];aid=plan['activity_id']
-    active=next((a for a in snapshot.get('activities',()) if a['status']=='active'),None)
+    active=next((a for a in snapshot.get('activities',()) if a['status'] in ('active','planned')),None)
+    if active and active['status']=='planned' and action not in ('continue','abandon'):
+        return 'invalid_activity_transition'
     if action=='start':
         if active or aid is not None:
             return 'invalid_activity_transition'
@@ -71,13 +73,17 @@ def transition_issue(snapshot, plan, now):
             return 'missing_activity_plan'
         if action in ('complete','abandon') and plan['next_step']:
             return 'incomplete_activity_close'
-        if action not in ('complete','abandon') and (len(clean(plan['next_step']))<4 or clean(plan['next_step']).casefold() in ('继续整理','继续处理','继续做事','下次再说','再想一想','none','null','nil','na','无','没有','暂无','待定','不适用')):
+        if action not in ('complete','abandon') and (len(clean(plan['next_step']))<4 or clean(plan['next_step']).casefold() in ('继续整理','继续处理','继续做事','下次再说','再想一想','continue','none','null','nil','na','无','没有','暂无','待定','不适用')):
             return 'vague_activity_step'
     if active and aid==active['id'] and action in ('continue','blocked') and active['stage']>=4:
         return 'activity_needs_resolution'
     if active and aid==active['id'] and active.get('done_when') and action!='rest' and plan['done_when']!=active['done_when']:
         return 'activity_goal_changed'
     if 'step_taken' in plan:
+        if action=='complete':
+            import re
+            if re.match(r'^(?:打算|准备|想|计划|如果|还没|尚未|并未)',plan['progress']):
+                return 'inconsistent_activity_outcome'
         from core.dialogue_context import terms
         if action in ('start','continue','blocked','complete'):
             if len(clean(plan['step_taken']))<4:
@@ -105,7 +111,7 @@ def transition_issue(snapshot, plan, now):
         from core.life_reply_context import completed_step_issue
         if completed_step_issue(plan['next_step'],{'progress':plan['progress']}):
             return 'repeated_activity_step'
-        previous=[e['progress'] for e in snapshot.get('events',()) if e.get('activity_id')==aid]
+        previous=[e['progress'] for e in snapshot.get('events',()) if e.get('activity_id')==aid and e.get('kind')!='plan']
         from core.event_novelty import subsumed
         if repeats(plan['progress'],previous) or subsumed(plan['progress'],previous):
             return 'repeated_world_step'
@@ -127,6 +133,8 @@ def save_preference(c, interest, aid, eid, plan, now):
     if interest is None or aid is None or plan['action'] in ('rest','reflect'):
         return
     from core.dialogue_context import relevance
+    from core.character_state import preference_allowed
+    if not preference_allowed(interest,plan):return
     label=interest['label'].strip();reason=interest['reason'].strip();target=interest['preference']
     old=c.execute('SELECT preference,reason FROM virtual_interest WHERE label=?',(label,)).fetchone()
     before=old['preference'] if old else None

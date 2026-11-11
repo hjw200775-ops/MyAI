@@ -62,6 +62,11 @@ WORLD_ERRORS={
     'abstract_expression':'这次构思偏抽象',
     'policy_blocked':'这次构思未通过独立审核',
     'world_plan_failed':'这次生活构思没有完成',
+    'waiting_local_model':'本地模型尚未恢复',
+    'provider_unavailable':'模型服务暂不可用',
+    'model_empty_response':'模型未提供生活构思正文',
+    'model_response_incomplete':'模型返回的生活构思不完整',
+    'model_refused':'模型未提供本次生活构思',
     'stale_or_invalid_plan':'这次构思与当前记录不一致',
 }
 

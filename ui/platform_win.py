@@ -46,8 +46,19 @@ def ime_is_composing(widget=None) -> bool:
         return False
     try:
         import ctypes
+        from ctypes import wintypes
         user32 = ctypes.windll.user32
         imm32 = ctypes.windll.imm32
+        # HWND and HIMC are pointer-sized on 64-bit Windows. ctypes' default
+        # c_int return would truncate the handles used to query composition.
+        user32.GetFocus.argtypes = ()
+        user32.GetFocus.restype = wintypes.HWND
+        imm32.ImmGetContext.argtypes = (wintypes.HWND,)
+        imm32.ImmGetContext.restype = wintypes.HANDLE
+        imm32.ImmGetCompositionStringW.argtypes = (wintypes.HANDLE,wintypes.DWORD,ctypes.c_void_p,wintypes.DWORD)
+        imm32.ImmGetCompositionStringW.restype = wintypes.LONG
+        imm32.ImmReleaseContext.argtypes = (wintypes.HWND,wintypes.HANDLE)
+        imm32.ImmReleaseContext.restype = wintypes.BOOL
         hwnd = user32.GetFocus()
         if not hwnd and widget is not None:
             hwnd = int(widget.winfo_id())

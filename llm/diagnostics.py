@@ -19,10 +19,22 @@ logger.propagate = False
 
 class ProviderCallError(RuntimeError):
     """Contains only a safe, user-facing diagnostic."""
-    def __init__(self, message, *, status_code=None, configuration=False):
+    def __init__(self, message, *, status_code=None, configuration=False, code=None):
         super().__init__(message)
         self.status_code = status_code if type(status_code) is int else None
         self.configuration = bool(configuration)
+        self.code = code if code in {'empty_response','response_truncated','model_refused','thinking_only','invalid_response'} else None
+
+
+def empty_response_error(provider, *, finish_reason=None, thinking=None, refusal=None):
+    """Classify metadata only; never include remote prose or reasoning in errors."""
+    if finish_reason == 'content_filter' or refusal:
+        return ProviderCallError(f'{provider} 未提供正文：模型拒绝了本次输出，未保存回复。', code='model_refused')
+    if finish_reason == 'length':
+        return ProviderCallError(f'{provider} 未提供正文：输出达到长度限制，未保存回复。', code='response_truncated')
+    if isinstance(thinking,str) and thinking.strip():
+        return ProviderCallError(f'{provider} 未提供正文：仅返回思考内容，未保存回复。', code='thinking_only')
+    return ProviderCallError(f'{provider} 返回了空回复，未保存正文；这不表示模型选择沉默。', code='empty_response')
 
 
 class LocalValidationError(ValueError):

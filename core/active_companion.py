@@ -8,6 +8,7 @@ from datetime import timedelta
 import hashlib
 import json
 import queue
+from core.worker_mailbox import CloseableQueue
 import re
 import sqlite3
 import threading
@@ -54,6 +55,7 @@ class Request:
     boundary_revision: int = 0
     boundaries: tuple = ()
     thought_id: int = 0
+    world_event_id: int | None = None
 
 
 @dataclass(frozen=True)
@@ -97,7 +99,8 @@ class ActiveCompanion:
         self.controller, self.delivery = controller, delivery
         self.started_with_history = bool(delivery.had_history)
         self.read_ui, self.activity, self.fullscreen = read_ui, activity, fullscreen
-        self.thread_factory = thread_factory or controller._thread_factory
+        raw_factory = thread_factory or controller._thread_factory
+        self.thread_factory = lambda **kw: controller.worker_budget.thread(raw_factory, **kw)
         from llm import get_text_provider_snapshot, get_text_provider_version
         self.provider_version_getter = get_text_provider_version
         if provider_getter is None:
@@ -112,7 +115,7 @@ class ActiveCompanion:
         clock = type('RawClock', (), {'now': lambda _s: self.delivery.now().astimezone()})()
         self.timeline = ProactiveTimelineService(clock, delivery.transaction)
         self.loop.timeline = self.timeline
-        self.queue = queue.Queue()
+        self.queue = CloseableQueue()
         self.inflight = None
         self.notifications = {mid:ProactiveMessageEvent(cid,mid) for mid,cid in delivery.recovered_messages.items()}
         delivery.recovered_messages.clear()
@@ -224,6 +227,9 @@ class ActiveCompanion:
     def _memories(self, conn, source, now):
         refs = []
         for row in conn.execute("SELECT * FROM memories WHERE retention_status='active' AND retention_category NOT IN ('inferred_trait_or_value','sensitive_inference') ORDER BY id DESC"):
+            from core.epistemic import memory_current
+            if not memory_current(conn,row):
+                continue
             expiry = parse_timestamp(row['expires_at'])
             if row['expires_at'] is not None and (expiry is None or now >= expiry):
                 continue
@@ -235,6 +241,8 @@ class ActiveCompanion:
 
     def _validate(self, conn, request, text, proof=None):
         from core.proactive_policy import matches
+        from core.character_state import current,reply_issue
+        if reply_issue(text,current(conn)):return False
         repo = self.controller.presence
         if not matches(proof,text,repo.state(conn)['revision']) or request.boundary_revision != repo.state(conn)['revision']:
             return False
@@ -514,6 +522,8 @@ class ActiveCompanion:
         with self.delivery.connection() as conn:
             refs = self._memories(conn, source, self.delivery.now())
             history = [dict(row) for row in conn.execute('SELECT role,content,image_path FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 8', (self.controller.conversation_id,))][::-1]
+            from core.character_state import current
+            role_state=current(conn)
         ticket = self.delivery.ticket(action['id'],self.controller.conversation_id)
         # Context creation may read relationship state; only the worker does it.
         repo = self.controller.presence
@@ -529,12 +539,12 @@ class ActiveCompanion:
         def worker():
             try:
                 messages = default_context_builder.build_proactive_messages(
-                    source_text=source.text, history=history, memories=[r[1] for r in refs], time_text=time_text)
+                    source_text=source.text, history=history, memories=[r[1] for r in refs], time_text=time_text,role_state=role_state)
                 text, error = generate(provider, messages, request.cancelled)
                 proof = None
                 if not error:
                     from core.proactive_policy import validate
-                    proof = validate(provider,text,request.boundary_revision,request.boundaries,source.text,request.cancelled)
+                    proof = validate(provider,text,request.boundary_revision,request.boundaries,source.text,request.cancelled,history=history,role_state=role_state)
                     if proof.decision != 'ALLOW':
                         text, error = '', 'invalid_output'
             except Exception:
@@ -647,5 +657,10 @@ class ActiveCompanion:
             return
         self.assert_main()
         self.closed = True
-        self.cancel_pending()
-        self.delivery.close()
+        self.queue.close()
+        try:
+            self.cancel_pending()
+        finally:
+            self.inflight = None
+            self.notifications.clear()
+            self.delivery.close()

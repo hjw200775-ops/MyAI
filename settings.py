@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 import re
 from urllib.parse import urlsplit
 from dataclasses import asdict, dataclass, replace
@@ -104,6 +105,20 @@ class UserSettings:
         )
 
 
+def _replace_settings_file(source: Path, destination: Path) -> None:
+    """Retry only short Windows sharing/access contention; never unlink target."""
+    delays = (0.01, 0.03)
+    for attempt in range(len(delays) + 1):
+        try:
+            os.replace(source, destination)
+            return
+        except OSError as exc:
+            if (os.name != 'nt' or getattr(exc, 'winerror', None) not in (5, 32, 33)
+                    or attempt == len(delays)):
+                raise
+            time.sleep(delays[attempt])
+
+
 class SettingsService:
     """Loads safe defaults and atomically stores only non-secret preferences."""
 
@@ -148,7 +163,7 @@ class SettingsService:
                 handle.write("\n")
                 handle.flush()
                 os.fsync(handle.fileno())
-            os.replace(temporary_path, self.path)
+            _replace_settings_file(temporary_path, self.path)
         finally:
             if temporary_path is not None and temporary_path.exists():
                 try:

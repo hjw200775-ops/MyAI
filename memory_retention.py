@@ -35,6 +35,45 @@ class MemoryRetentionService:
     def __init__(self, clock=None):
         self.clock = clock or foundation_clock
 
+    def save_from_source(self,content,category,source,*,memory_id=None):
+        """Automatic proposals are data, never their own factual authority.
+
+        Bind the write to an extant user span in the same transaction. Existing
+        metadata/status/expiry columns suffice; no new schema or fake messages.
+        """
+        from core.epistemic import memory_source_span,state_of,source_digest,source_current
+        span=memory_source_span(content,source['content'])
+        if span is None:
+            return False
+        state=state_of(span)
+        if classify_automatic_memory(content,category)=='sensitive_inference':
+            return False
+        temporary=state!='fact'
+        retention='temporary_state_or_plan' if temporary else 'preference' if category=='preference' else 'explicit_fact'
+        now=self.clock.now();digest=source_digest(source)
+        meta=json.dumps({'origin':'automatic_user_span','source_message_id':source['id'],
+            'source_conversation_id':source['conversation_id'],'source_digest':digest,
+            'source_span':span,'epistemic_state':state,'world':'user','trust':'user_stated_not_observed'},ensure_ascii=False)
+        with database_connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            if not source_current(conn,source['id'],digest,source['conversation_id'],claim=span):
+                return False
+            if memory_id is not None:
+                old=conn.execute('SELECT * FROM memories WHERE id=?',(memory_id,)).fetchone()
+                if old is None or old['retention_status']!='active' or (temporary and old['retention_category'] in ('explicit_fact','preference')):
+                    return False
+                cursor=conn.execute('''UPDATE memories SET content=?,category=?,updated_at=?,retention_category=?,
+                    expires_at=?,metadata=? WHERE id=?''',
+                    (content,_normalize_category(category),now.isoformat(),retention,
+                     (now+timedelta(days=1)).isoformat() if temporary else None,meta,memory_id))
+            else:
+                cursor=conn.execute('''INSERT OR IGNORE INTO memories
+                    (content,category,created_at,updated_at,retention_category,expires_at,retention_status,metadata)
+                    VALUES(?,?,?,?,?,?,'active',?)''',
+                    (content,_normalize_category(category),now.isoformat(),now.isoformat(),retention,
+                     (now+timedelta(days=1)).isoformat() if temporary else None,meta))
+            return cursor.rowcount>0
+
     def save(self, content, retention_category, *, category='other', confidence=None,
              ttl_seconds=None, expires_at=None, metadata=None):
         if retention_category not in CATEGORIES:
@@ -73,6 +112,14 @@ class MemoryRetentionService:
             result = []
             for row in rows:
                 row = dict(row)
+                try:
+                    meta=json.loads(row['metadata'])
+                except (ValueError,TypeError):
+                    meta={}
+                from core.epistemic import memory_current
+                if not memory_current(conn,row):
+                    conn.execute("UPDATE memories SET retention_status='invalidated',updated_at=? WHERE id=?",(now.isoformat(),row['id']))
+                    continue
                 expiry = parse_timestamp(row['expires_at'])
                 if row['expires_at'] is not None and (expiry is None or expiry <= now):
                     conn.execute("UPDATE memories SET retention_status='expired',updated_at=? WHERE id=?",

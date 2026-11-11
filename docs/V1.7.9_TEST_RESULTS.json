@@ -1,0 +1,660 @@
+{
+  "entries": 50,
+  "passed": 50,
+  "failed": 0,
+  "timeouts": 0,
+  "reported_unittest_cases": 1074,
+  "timeout_seconds": 180.0,
+  "results": [
+    {
+      "entry": "active_companion_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 8.855,
+      "reported_unittest_cases": 36,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 2006
+      },
+      "log": "active_companion_test.py.log"
+    },
+    {
+      "entry": "autonomous_presence_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 33.86,
+      "reported_unittest_cases": 50,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 5184
+      },
+      "log": "autonomous_presence_test.py.log"
+    },
+    {
+      "entry": "background_lifecycle_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 8.874,
+      "reported_unittest_cases": 41,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 591
+      },
+      "log": "background_lifecycle_test.py.log"
+    },
+    {
+      "entry": "character_stability_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 3.692,
+      "reported_unittest_cases": 43,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 541
+      },
+      "log": "character_stability_test.py.log"
+    },
+    {
+      "entry": "companion_core_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.383,
+      "reported_unittest_cases": 9,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 42
+      },
+      "log": "companion_core_test.py.log"
+    },
+    {
+      "entry": "companion_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.104,
+      "reported_unittest_cases": 15,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 261
+      },
+      "log": "companion_test.py.log"
+    },
+    {
+      "entry": "conversation_continuity_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 27.216,
+      "reported_unittest_cases": 43,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 3701
+      },
+      "log": "conversation_continuity_test.py.log"
+    },
+    {
+      "entry": "deepseek_provider_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.427,
+      "reported_unittest_cases": 2,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "deepseek_provider_test.py.log"
+    },
+    {
+      "entry": "desktop_visibility_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 6.682,
+      "reported_unittest_cases": 22,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 618
+      },
+      "log": "desktop_visibility_test.py.log"
+    },
+    {
+      "entry": "dialogue_scope_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.541,
+      "reported_unittest_cases": 45,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "dialogue_scope_test.py.log"
+    },
+    {
+      "entry": "dynamic_delivery_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.324,
+      "reported_unittest_cases": 5,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 196
+      },
+      "log": "dynamic_delivery_test.py.log"
+    },
+    {
+      "entry": "epistemic_boundary_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 3.189,
+      "reported_unittest_cases": 38,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 540
+      },
+      "log": "epistemic_boundary_test.py.log"
+    },
+    {
+      "entry": "event_novelty_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.352,
+      "reported_unittest_cases": 5,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "event_novelty_test.py.log"
+    },
+    {
+      "entry": "exchange_quality_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.27,
+      "reported_unittest_cases": 30,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 26
+      },
+      "log": "exchange_quality_test.py.log"
+    },
+    {
+      "entry": "foundations_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.37,
+      "reported_unittest_cases": 10,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 128
+      },
+      "log": "foundations_test.py.log"
+    },
+    {
+      "entry": "grounded_dialogue_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 3.007,
+      "reported_unittest_cases": 53,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 416
+      },
+      "log": "grounded_dialogue_test.py.log"
+    },
+    {
+      "entry": "latency_regression_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.727,
+      "reported_unittest_cases": 2,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 22
+      },
+      "log": "latency_regression_test.py.log"
+    },
+    {
+      "entry": "life_continuity_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 15.689,
+      "reported_unittest_cases": 49,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1208
+      },
+      "log": "life_continuity_test.py.log"
+    },
+    {
+      "entry": "life_recovery_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 6.409,
+      "reported_unittest_cases": 42,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 660
+      },
+      "log": "life_recovery_test.py.log"
+    },
+    {
+      "entry": "life_reply_context_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.318,
+      "reported_unittest_cases": 19,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "life_reply_context_test.py.log"
+    },
+    {
+      "entry": "live_acceptance_regression_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.289,
+      "reported_unittest_cases": 9,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "live_acceptance_regression_test.py.log"
+    },
+    {
+      "entry": "local_model_contract_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 2.315,
+      "reported_unittest_cases": 10,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 259
+      },
+      "log": "local_model_contract_test.py.log"
+    },
+    {
+      "entry": "natural_dialogue_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 50.13,
+      "reported_unittest_cases": 46,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 6819
+      },
+      "log": "natural_dialogue_test.py.log"
+    },
+    {
+      "entry": "novel_share_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 71.609,
+      "reported_unittest_cases": 30,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 9865
+      },
+      "log": "novel_share_test.py.log"
+    },
+    {
+      "entry": "offline_runner_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.652,
+      "reported_unittest_cases": 3,
+      "audit": {
+        "database_blocked": 1,
+        "network_blocked": 1,
+        "sqlite_connections": 1
+      },
+      "log": "offline_runner_test.py.log"
+    },
+    {
+      "entry": "ollama_provider_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.463,
+      "reported_unittest_cases": 11,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 3
+      },
+      "log": "ollama_provider_test.py.log"
+    },
+    {
+      "entry": "phase1_review_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 3.047,
+      "reported_unittest_cases": 16,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 329
+      },
+      "log": "phase1_review_test.py.log"
+    },
+    {
+      "entry": "presence_a_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 35.937,
+      "reported_unittest_cases": 60,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1562
+      },
+      "log": "presence_a_test.py.log"
+    },
+    {
+      "entry": "presence_b2_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 13.429,
+      "reported_unittest_cases": 18,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 563
+      },
+      "log": "presence_b2_test.py.log"
+    },
+    {
+      "entry": "presence_b3_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 10.929,
+      "reported_unittest_cases": 17,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 507
+      },
+      "log": "presence_b3_test.py.log"
+    },
+    {
+      "entry": "presence_b4_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 13.137,
+      "reported_unittest_cases": 18,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 503
+      },
+      "log": "presence_b4_test.py.log"
+    },
+    {
+      "entry": "presence_b5_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 13.952,
+      "reported_unittest_cases": 19,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 486
+      },
+      "log": "presence_b5_test.py.log"
+    },
+    {
+      "entry": "presence_b6_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 13.974,
+      "reported_unittest_cases": 21,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 577
+      },
+      "log": "presence_b6_test.py.log"
+    },
+    {
+      "entry": "presence_b_closeout_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 11.86,
+      "reported_unittest_cases": 22,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 588
+      },
+      "log": "presence_b_closeout_test.py.log"
+    },
+    {
+      "entry": "presence_b_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 7.565,
+      "reported_unittest_cases": 8,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 139
+      },
+      "log": "presence_b_test.py.log"
+    },
+    {
+      "entry": "proactive_status_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 2.509,
+      "reported_unittest_cases": 4,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "proactive_status_test.py.log"
+    },
+    {
+      "entry": "proactive_transaction_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 10.583,
+      "reported_unittest_cases": 32,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 607
+      },
+      "log": "proactive_transaction_test.py.log"
+    },
+    {
+      "entry": "proactive_trigger_regression_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 20.232,
+      "reported_unittest_cases": 20,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1147
+      },
+      "log": "proactive_trigger_regression_test.py.log"
+    },
+    {
+      "entry": "release_packaging_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.89,
+      "reported_unittest_cases": 3,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "release_packaging_test.py.log"
+    },
+    {
+      "entry": "review_contract_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.906,
+      "reported_unittest_cases": 9,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "review_contract_test.py.log"
+    },
+    {
+      "entry": "settings_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.39,
+      "reported_unittest_cases": 5,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "settings_test.py.log"
+    },
+    {
+      "entry": "smoke_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 3.003,
+      "reported_unittest_cases": 0,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 93
+      },
+      "log": "smoke_test.py.log"
+    },
+    {
+      "entry": "stability_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.895,
+      "reported_unittest_cases": 7,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 27
+      },
+      "log": "stability_test.py.log"
+    },
+    {
+      "entry": "startup_feedback_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 4.862,
+      "reported_unittest_cases": 11,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 131
+      },
+      "log": "startup_feedback_test.py.log"
+    },
+    {
+      "entry": "temporal_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 3.186,
+      "reported_unittest_cases": 6,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 135
+      },
+      "log": "temporal_test.py.log"
+    },
+    {
+      "entry": "title_resilience_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.483,
+      "reported_unittest_cases": 6,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 15
+      },
+      "log": "title_resilience_test.py.log"
+    },
+    {
+      "entry": "ui_foundation_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 4.301,
+      "reported_unittest_cases": 44,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 120
+      },
+      "log": "ui_foundation_test.py.log"
+    },
+    {
+      "entry": "unanchored_dialogue_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.342,
+      "reported_unittest_cases": 6,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "unanchored_dialogue_test.py.log"
+    },
+    {
+      "entry": "virtual_world_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 130.922,
+      "reported_unittest_cases": 42,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 9207
+      },
+      "log": "virtual_world_test.py.log"
+    },
+    {
+      "entry": "vision_regression_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 9.779,
+      "reported_unittest_cases": 12,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "vision_regression_test.py.log"
+    }
+  ]
+}

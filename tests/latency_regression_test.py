@@ -42,20 +42,23 @@ class LatencyFlowTests(unittest.TestCase):
                        "content": "用户喜欢 Python", "category": "interest"},
             "title": "聊聊编程",
         }
-        history = [
-            (1, 7, "user", "我喜欢 Python", "time"),
-            (2, 7, "assistant", "我记住啦。", "time"),
-        ]
+        import memory as store
+        cid = store.create_conversation('新对话')
+        source_id = store.save_message(cid, 'user', '我喜欢 Python')
+        store.save_message(cid, 'assistant', '我记住啦。')
+        history = store.load_messages(cid)
+        with store.database_connection() as conn:
+            source = dict(conn.execute('SELECT * FROM messages WHERE id=?', (source_id,)).fetchone())
         with patch.object(ai, "load_memories", return_value=[]), \
-                patch.object(ai, "get_conversation", return_value=(7, "新对话")), \
+                patch.object(ai, "get_conversation", return_value=(cid, "新对话")), \
                 patch.object(ai, "load_messages", return_value=history), \
                 patch.object(ai, "_llm_chat", return_value=json.dumps(response)) as request, \
                 patch.object(ai, "change_emotion") as emotion, \
                 patch.object(ai, "change_relationship") as relationship, \
-                patch.object(ai, "save_memory", return_value=True) as memory, \
+                patch.object(ai, "_retain_automatic_memory", wraps=ai._retain_automatic_memory) as memory, \
                 patch.object(ai, "rename_conversation", return_value=True) as rename:
             result = ai.process_post_reply_tasks(
-                "我喜欢 Python", "我记住啦。", conversation_id=7
+                "我喜欢 Python", "我记住啦。", conversation_id=cid
             )
 
         self.assertEqual(result, ("用户喜欢 Python", "聊聊编程"))
@@ -65,8 +68,12 @@ class LatencyFlowTests(unittest.TestCase):
                          {"type": "json_object"})
         emotion.assert_called_once()
         relationship.assert_called_once()
-        memory.assert_called_once_with("用户喜欢 Python", "interest")
-        rename.assert_called_once_with(7, "聊聊编程", only_if_default=True)
+        memory.assert_called_once_with("用户喜欢 Python", "interest", source_row=source)
+        with store.database_connection() as conn:
+            metadata = json.loads(conn.execute("SELECT metadata FROM memories WHERE content='用户喜欢 Python'").fetchone()[0])
+        self.assertEqual(metadata['source_message_id'], source_id)
+        self.assertEqual(metadata['epistemic_state'], 'fact')
+        rename.assert_called_once_with(cid, "聊聊编程", only_if_default=True)
 
 
 if __name__ == "__main__":

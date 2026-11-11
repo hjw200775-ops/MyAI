@@ -1,0 +1,132 @@
+{
+  "human_manual_acceptance": "NOT_RUN",
+  "automated_windows_gui": {
+    "tag": "final",
+    "results": [
+      {
+        "attempt": 1,
+        "child_returncode": 0,
+        "exit": {
+          "elapsed_seconds": 13.9,
+          "pid": 31612,
+          "audit": {
+            "database": 315,
+            "blocked_database": 0,
+            "loopback": 0,
+            "blocked_network": 0
+          }
+        }
+      },
+      {
+        "attempt": 2,
+        "child_returncode": 0,
+        "exit": {
+          "elapsed_seconds": 13.41,
+          "pid": 34976,
+          "audit": {
+            "database": 311,
+            "blocked_database": 0,
+            "loopback": 0,
+            "blocked_network": 0
+          }
+        }
+      },
+      {
+        "attempt": 3,
+        "child_returncode": 0,
+        "exit": {
+          "elapsed_seconds": 12.66,
+          "pid": 12804,
+          "audit": {
+            "database": 313,
+            "blocked_database": 0,
+            "loopback": 0,
+            "blocked_network": 0
+          }
+        }
+      }
+    ],
+    "guard": "pre-connection wrappers; no global audit hook",
+    "duration_target_seconds": 10,
+    "real_windows_gui": true,
+    "human_manual": false
+  },
+  "native_tray": {
+    "started": false,
+    "closed_thread": true,
+    "elapsed": 0.258169300010195,
+    "events": [
+      {
+        "api": "GetModuleHandleW",
+        "ok": true,
+        "last_error": 0
+      },
+      {
+        "api": "RegisterClassW",
+        "ok": true,
+        "last_error": 0
+      },
+      {
+        "api": "RegisterWindowMessageW",
+        "ok": true,
+        "last_error": 0
+      },
+      {
+        "api": "CreateWindowExW",
+        "ok": true,
+        "last_error": 0
+      },
+      {
+        "api": "Shell_NotifyIconW",
+        "ok": false,
+        "last_error": 5
+      },
+      {
+        "command": "error"
+      },
+      {
+        "api": "Shell_NotifyIconW",
+        "ok": false,
+        "last_error": 5
+      }
+    ]
+  },
+  "baseline_idle_observation": {
+    "elapsed_seconds": 902.56,
+    "pid": 36472,
+    "audit": {
+      "database": 31119,
+      "blocked_database": 0,
+      "loopback": 0,
+      "blocked_network": 0
+    }
+  },
+  "audit_hook_diagnostic": [
+    {
+      "case": "tk",
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "case": "ctk",
+      "returncode": 0,
+      "stderr": "customtkinter.windows.widgets.font warning: Preferred drawing method 'font_shapes' can not be used because the font file could not be loaded.\r\nUsing 'circle_shapes' instead. The rendering quality will be bad!\r\n"
+    },
+    {
+      "case": "noop_audit",
+      "returncode": 3221225477,
+      "stderr": "customtkinter.windows.widgets.font warning: Preferred drawing method 'font_shapes' can not be used because the font file could not be loaded.\r\nUsing 'circle_shapes' instead. The rendering quality will be bad!\r\n"
+    },
+    {
+      "case": "wrapped_guard",
+      "returncode": 0,
+      "stderr": "customtkinter.windows.widgets.font warning: Preferred drawing method 'font_shapes' can not be used because the font file could not be loaded.\r\nUsing 'circle_shapes' instead. The rendering quality will be bad!\r\n"
+    }
+  ],
+  "limitations": [
+    "Initial global-audit-hook GUI exit was 0xC0000005; noop hook reproduced, no hook and connection-wrapper guard exited 0. C-level interaction not diagnosed; application exit code not modified.",
+    "Baseline 15-minute idle run ended nonzero; no claim of successful long-duration shutdown.",
+    "Final 3 short wrapper-guarded exits returned 0; not human acceptance or 24/72h test.",
+    "No actual tray menu or native notification click verified."
+  ]
+}

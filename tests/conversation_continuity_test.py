@@ -139,7 +139,9 @@ class Continuity(unittest.TestCase):
   turns=messages('那你接下来想试什么？');body='我想加入一点相位延迟，让节奏里的停顿更明显。'
   with patch('ai._followup_quality',return_value='semantic_OFF_TOPIC'),patch('ai._llm_chat',side_effect=[
        '我想先调整频率。',json.dumps({'text':body},ensure_ascii=False)]) as call:
-   self.assertEqual(ai._text_reply(turns),body)
+   # A new variable still needs an explicit independent ALLOW verdict.
+   with self.assertRaises(ai.ReplyQualityError):
+    ai._text_reply(turns)
   self.assertEqual(call.call_count,2)
  def test_explicit_detail_request_preserves_depth(self):
   body='这里有一个需要逐步说明的区别。'*35
@@ -163,7 +165,8 @@ class SemanticReview(unittest.TestCase):
  def test_second_plain_life_draft_cannot_ignore_explicit_style_or_topic_failure(self):
   frame=frame_for(messages()[1:])
   self.assertTrue(ai._confirmed_followup_review_issue(frame,'书像个老朋友。','semantic_POETIC'))
-  self.assertFalse(ai._confirmed_followup_review_issue(frame,'我想让节奏稍微错开一点。','semantic_OFF_TOPIC'))
+  self.assertTrue(ai._confirmed_followup_review_issue(frame,'我想让节奏稍微错开一点。','semantic_OFF_TOPIC'))
+  self.assertFalse(ai._confirmed_followup_review_issue(frame,'我想让节奏稍微错开一点。',''))
   self.assertTrue(ai._confirmed_followup_review_issue(frame,'想试试拼图或者手工。','semantic_OFF_TOPIC'))
  def test_reason_paraphrase_is_not_accepted_as_a_new_reason(self):
   turns=messages();frame=frame_for(turns[1:])

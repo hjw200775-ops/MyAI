@@ -137,6 +137,8 @@ def is_excluded(rel: Path) -> bool:
     if name == ".env" or name.startswith(".env."):
         return True
     if (rel.suffix.lower() in EXCLUDE_SUFFIXES
+            or name.endswith(('.app.lock', '.proactive.lock'))
+            or re.search(r'\.(?:db|sqlite|sqlite3)[.-]', name)
             or any(name.endswith(suffix + tail) for suffix in ('.db', '.sqlite', '.sqlite3')
                    for tail in ('-wal', '-shm', '-journal'))):
         return True

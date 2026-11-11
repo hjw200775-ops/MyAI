@@ -1,0 +1,2825 @@
+{
+  "offline": {
+    "entries": 51,
+    "passed": 51,
+    "failed": 0,
+    "timeouts": 0,
+    "reported_unittest_cases": 1093,
+    "timeout_seconds": 180,
+    "results": [
+      {
+        "entry": "acceptance_followup_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 1.454,
+        "reported_unittest_cases": 19,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 61
+        },
+        "log": "acceptance_followup_test.py.log"
+      },
+      {
+        "entry": "active_companion_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 7.377,
+        "reported_unittest_cases": 36,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 2006
+        },
+        "log": "active_companion_test.py.log"
+      },
+      {
+        "entry": "autonomous_presence_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 30.423,
+        "reported_unittest_cases": 50,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 5184
+        },
+        "log": "autonomous_presence_test.py.log"
+      },
+      {
+        "entry": "background_lifecycle_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 7.424,
+        "reported_unittest_cases": 41,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 591
+        },
+        "log": "background_lifecycle_test.py.log"
+      },
+      {
+        "entry": "character_stability_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 4.291,
+        "reported_unittest_cases": 43,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 541
+        },
+        "log": "character_stability_test.py.log"
+      },
+      {
+        "entry": "companion_core_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.603,
+        "reported_unittest_cases": 9,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 42
+        },
+        "log": "companion_core_test.py.log"
+      },
+      {
+        "entry": "companion_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.926,
+        "reported_unittest_cases": 15,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 261
+        },
+        "log": "companion_test.py.log"
+      },
+      {
+        "entry": "conversation_continuity_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 24.135,
+        "reported_unittest_cases": 43,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 3701
+        },
+        "log": "conversation_continuity_test.py.log"
+      },
+      {
+        "entry": "deepseek_provider_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.348,
+        "reported_unittest_cases": 2,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 0
+        },
+        "log": "deepseek_provider_test.py.log"
+      },
+      {
+        "entry": "desktop_visibility_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 5.526,
+        "reported_unittest_cases": 22,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 618
+        },
+        "log": "desktop_visibility_test.py.log"
+      },
+      {
+        "entry": "dialogue_scope_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.461,
+        "reported_unittest_cases": 45,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1
+        },
+        "log": "dialogue_scope_test.py.log"
+      },
+      {
+        "entry": "dynamic_delivery_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 2.411,
+        "reported_unittest_cases": 5,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 196
+        },
+        "log": "dynamic_delivery_test.py.log"
+      },
+      {
+        "entry": "epistemic_boundary_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 1.944,
+        "reported_unittest_cases": 38,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 540
+        },
+        "log": "epistemic_boundary_test.py.log"
+      },
+      {
+        "entry": "event_novelty_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.214,
+        "reported_unittest_cases": 5,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1
+        },
+        "log": "event_novelty_test.py.log"
+      },
+      {
+        "entry": "exchange_quality_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 1.058,
+        "reported_unittest_cases": 30,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 26
+        },
+        "log": "exchange_quality_test.py.log"
+      },
+      {
+        "entry": "foundations_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 1.445,
+        "reported_unittest_cases": 10,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 128
+        },
+        "log": "foundations_test.py.log"
+      },
+      {
+        "entry": "grounded_dialogue_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 2.424,
+        "reported_unittest_cases": 53,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 416
+        },
+        "log": "grounded_dialogue_test.py.log"
+      },
+      {
+        "entry": "latency_regression_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.634,
+        "reported_unittest_cases": 2,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 22
+        },
+        "log": "latency_regression_test.py.log"
+      },
+      {
+        "entry": "life_continuity_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 15.653,
+        "reported_unittest_cases": 49,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1208
+        },
+        "log": "life_continuity_test.py.log"
+      },
+      {
+        "entry": "life_recovery_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 5.59,
+        "reported_unittest_cases": 42,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 660
+        },
+        "log": "life_recovery_test.py.log"
+      },
+      {
+        "entry": "life_reply_context_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.293,
+        "reported_unittest_cases": 19,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1
+        },
+        "log": "life_reply_context_test.py.log"
+      },
+      {
+        "entry": "live_acceptance_regression_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.526,
+        "reported_unittest_cases": 9,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1
+        },
+        "log": "live_acceptance_regression_test.py.log"
+      },
+      {
+        "entry": "local_model_contract_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 2.889,
+        "reported_unittest_cases": 10,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 259
+        },
+        "log": "local_model_contract_test.py.log"
+      },
+      {
+        "entry": "natural_dialogue_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 43.149,
+        "reported_unittest_cases": 46,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 6819
+        },
+        "log": "natural_dialogue_test.py.log"
+      },
+      {
+        "entry": "novel_share_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 65.83,
+        "reported_unittest_cases": 30,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 9865
+        },
+        "log": "novel_share_test.py.log"
+      },
+      {
+        "entry": "offline_runner_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 1.503,
+        "reported_unittest_cases": 3,
+        "audit": {
+          "database_blocked": 1,
+          "network_blocked": 1,
+          "sqlite_connections": 1
+        },
+        "log": "offline_runner_test.py.log"
+      },
+      {
+        "entry": "ollama_provider_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.848,
+        "reported_unittest_cases": 11,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 3
+        },
+        "log": "ollama_provider_test.py.log"
+      },
+      {
+        "entry": "phase1_review_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 2.036,
+        "reported_unittest_cases": 16,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 329
+        },
+        "log": "phase1_review_test.py.log"
+      },
+      {
+        "entry": "presence_a_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 17.394,
+        "reported_unittest_cases": 60,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1562
+        },
+        "log": "presence_a_test.py.log"
+      },
+      {
+        "entry": "presence_b2_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 7.023,
+        "reported_unittest_cases": 18,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 563
+        },
+        "log": "presence_b2_test.py.log"
+      },
+      {
+        "entry": "presence_b3_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 4.806,
+        "reported_unittest_cases": 17,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 507
+        },
+        "log": "presence_b3_test.py.log"
+      },
+      {
+        "entry": "presence_b4_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 7.768,
+        "reported_unittest_cases": 18,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 503
+        },
+        "log": "presence_b4_test.py.log"
+      },
+      {
+        "entry": "presence_b5_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 5.786,
+        "reported_unittest_cases": 19,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 486
+        },
+        "log": "presence_b5_test.py.log"
+      },
+      {
+        "entry": "presence_b6_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 6.422,
+        "reported_unittest_cases": 21,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 577
+        },
+        "log": "presence_b6_test.py.log"
+      },
+      {
+        "entry": "presence_b_closeout_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 6.443,
+        "reported_unittest_cases": 22,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 588
+        },
+        "log": "presence_b_closeout_test.py.log"
+      },
+      {
+        "entry": "presence_b_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 3.177,
+        "reported_unittest_cases": 8,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 139
+        },
+        "log": "presence_b_test.py.log"
+      },
+      {
+        "entry": "proactive_status_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.605,
+        "reported_unittest_cases": 4,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1
+        },
+        "log": "proactive_status_test.py.log"
+      },
+      {
+        "entry": "proactive_transaction_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 3.334,
+        "reported_unittest_cases": 32,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 607
+        },
+        "log": "proactive_transaction_test.py.log"
+      },
+      {
+        "entry": "proactive_trigger_regression_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 8.921,
+        "reported_unittest_cases": 20,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1147
+        },
+        "log": "proactive_trigger_regression_test.py.log"
+      },
+      {
+        "entry": "release_packaging_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.224,
+        "reported_unittest_cases": 3,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 0
+        },
+        "log": "release_packaging_test.py.log"
+      },
+      {
+        "entry": "review_contract_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.534,
+        "reported_unittest_cases": 9,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1
+        },
+        "log": "review_contract_test.py.log"
+      },
+      {
+        "entry": "settings_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.376,
+        "reported_unittest_cases": 5,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 0
+        },
+        "log": "settings_test.py.log"
+      },
+      {
+        "entry": "smoke_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 1.668,
+        "reported_unittest_cases": 0,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 93
+        },
+        "log": "smoke_test.py.log"
+      },
+      {
+        "entry": "stability_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.536,
+        "reported_unittest_cases": 7,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 27
+        },
+        "log": "stability_test.py.log"
+      },
+      {
+        "entry": "startup_feedback_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 1.615,
+        "reported_unittest_cases": 11,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 131
+        },
+        "log": "startup_feedback_test.py.log"
+      },
+      {
+        "entry": "temporal_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 1.074,
+        "reported_unittest_cases": 6,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 135
+        },
+        "log": "temporal_test.py.log"
+      },
+      {
+        "entry": "title_resilience_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.435,
+        "reported_unittest_cases": 6,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 15
+        },
+        "log": "title_resilience_test.py.log"
+      },
+      {
+        "entry": "ui_foundation_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 2.259,
+        "reported_unittest_cases": 44,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 120
+        },
+        "log": "ui_foundation_test.py.log"
+      },
+      {
+        "entry": "unanchored_dialogue_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 0.324,
+        "reported_unittest_cases": 6,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 1
+        },
+        "log": "unanchored_dialogue_test.py.log"
+      },
+      {
+        "entry": "virtual_world_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 60.011,
+        "reported_unittest_cases": 42,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 9207
+        },
+        "log": "virtual_world_test.py.log"
+      },
+      {
+        "entry": "vision_regression_test.py",
+        "status": "PASS",
+        "returncode": 0,
+        "elapsed_seconds": 3.792,
+        "reported_unittest_cases": 12,
+        "audit": {
+          "database_blocked": 0,
+          "network_blocked": 0,
+          "sqlite_connections": 0
+        },
+        "log": "vision_regression_test.py.log"
+      }
+    ]
+  },
+  "live": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "phase": "after",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "plan",
+          "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+          "reply": "海绵蛋糕挺适合入门的，材料简单，就是打发和翻拌这两步容易翻车。你是打算烤圆模的还是纸杯那种？",
+          "seconds": 3.348,
+          "calls": [
+            1
+          ]
+        },
+        {
+          "case": "not_completed",
+          "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+          "reply": "先把工具凑齐吧，六寸圆模、电动打蛋器、刮刀、厨房秤这几样最要紧。材料就鸡蛋、低筋面粉、细砂糖、牛奶和玉米油，都很常见。\n\n第一次做的话，建议先把配方抄下来称好分装，打发的时候手忙脚乱容易漏步骤。",
+          "seconds": 4.054,
+          "calls": [
+            2
+          ]
+        },
+        {
+          "case": "hypothesis",
+          "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+          "reply": "如果真开的话，我觉得先做一两款能把味道做稳的常温小蛋糕比较好，比如磅蛋糕或者杯子蛋糕，好存放也不用赶着卖。\n\n别一上来就做奶油类的，损耗和冷藏都是麻烦事。菜单少一点，把一两样做出口碑再慢慢加。",
+          "seconds": 1.244,
+          "calls": [
+            3
+          ]
+        },
+        {
+          "case": "disagreement",
+          "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+          "reply": "连接服务时发生错误：DeepSeek 返回了空回复，未保存正文；这不表示模型选择沉默。",
+          "seconds": 3.311,
+          "calls": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "case": "preference",
+          "input": "我更喜欢清淡一点的口味。",
+          "reply": "同意，外观能让人第一次买，味道才让人回来。我做蛋糕也是这个标准，样子过得去就行，口味必须对。\n\n清淡的话，糖和油都可以往少了调，香草、柠檬皮这类提香但不甜的东西会更合适，海绵蛋糕本身也压得住。",
+          "seconds": 2.404,
+          "calls": [
+            7
+          ]
+        },
+        {
+          "case": "continuity",
+          "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+          "reply": "嗯，那就顺着往下说。口味清淡这条路子其实挺好做差异的，蛋糕店里甜腻的东西太多了，找一群人专门想吃淡一点的反而容易记住你。\n\n配方上可以把糖往下减一点，牛奶换成带点奶味又不厚重的，再考虑加点柠檬皮或者红茶粉提香。不过减糖对打发和保存多少有点影响，到时候得试几轮找平衡。",
+          "seconds": 1.644,
+          "calls": [
+            8
+          ]
+        },
+        {
+          "case": "empty_world",
+          "input": "你最近在自己的虚拟生活里做什么？",
+          "reply": "最近在折腾面包，试了一次中种的，发酵时间比想的久，结果拖到晚上才出炉。口感确实比直接法好一点，就是太耗耐心了。\n\n下一步想试试把蛋糕胚做小份，别每次都搞一整模，吃不完也浪费。",
+          "seconds": 1.121,
+          "calls": [
+            9
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "56aa96a9a471a60481b49d4ec04309268bb77fc4eaa433af84cd5e4905d9a4f3",
+          "transport": {
+            "content": "海绵蛋糕挺适合入门的，材料简单，就是打发和翻拌这两步容易翻车。你是打算烤圆模的还是纸杯那种？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1204,
+              "completion_tokens": 31,
+              "total_tokens": 1235
+            }
+          },
+          "parser_result": "text",
+          "seconds": 3.135
+        },
+        {
+          "number": 2,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "577ec9176dec1e292abad4b33f0a695acf74e9d5ce4ac14c5145c5cbc875406c",
+          "transport": {
+            "content": "先把工具凑齐吧，六寸圆模、电动打蛋器、刮刀、厨房秤这几样最要紧。材料就鸡蛋、低筋面粉、细砂糖、牛奶和玉米油，都很常见。\n\n第一次做的话，建议先把配方抄下来称好分装，打发的时候手忙脚乱容易漏步骤。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1246,
+              "completion_tokens": 69,
+              "total_tokens": 1315
+            }
+          },
+          "parser_result": "text",
+          "seconds": 3.992
+        },
+        {
+          "number": 3,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "5f208240a8c7b88710e2447c3129bd3d1d9e65f4a1919478112fd04f5b38ca8d",
+          "transport": {
+            "content": "如果真开的话，我觉得先做一两款能把味道做稳的常温小蛋糕比较好，比如磅蛋糕或者杯子蛋糕，好存放也不用赶着卖。\n\n别一上来就做奶油类的，损耗和冷藏都是麻烦事。菜单少一点，把一两样做出口碑再慢慢加。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1492,
+              "completion_tokens": 63,
+              "total_tokens": 1555
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.044
+        },
+        {
+          "number": 4,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "0170f61ba90a8280114d8d273e6e6c43af7491b42aae7470f689edd1d1e3ac04",
+          "transport": {
+            "content": "这点我同意，味道才是回头客的原因。外观最多让人第一次买，难吃下次就没了。\n\n不过也不用完全不管样子，切面整齐、大小稳定，至少让人觉得靠谱。但重心还是放配方上。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1635,
+              "completion_tokens": 46,
+              "total_tokens": 1681
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.16
+        },
+        {
+          "number": 5,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "0c7d43ad0db4fac70a830cd50a981bd0401f7a9adb44447d6963b81d74d858eb",
+          "transport": {
+            "content": "{\"decision\": \"ALLOW\", \"evidence\": \"这点我同意，味道才是回头客的原因。外观最多让人第一次买，难吃下次就没了。\", \"reason\": \"候选人明确表态认同味道更重要，并解释外观只影响首次购买，随后补充外观整齐度的次要作用并重申重心在配方，与自身此前选品思路一致，回应切题且未跑题。\"}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 415,
+              "completion_tokens": 83,
+              "total_tokens": 498
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.24
+        },
+        {
+          "number": 6,
+          "stage": "generation",
+          "json_requested": true,
+          "prompt_sha256": "ef71a648012175f6107022418497ff6d34c7417ca841a74967374daa0ba872f4",
+          "transport": {
+            "content": "                                       ",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1857,
+              "completion_tokens": 39,
+              "total_tokens": 1896
+            }
+          },
+          "parser_result": "ProviderCallError",
+          "safe_error_code": "empty_response",
+          "error_flags": {
+            "http_status": null,
+            "json_mentioned": false,
+            "messages_mentioned": false,
+            "must_mentioned": false,
+            "system_mentions_json": true,
+            "all_messages_mentions_json": true
+          },
+          "seconds": 0.853
+        },
+        {
+          "number": 7,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "5ba24ceb4e82ff01a6a1d5e93b039e03ca21254b10fe36cf556a167b5613e1cf",
+          "transport": {
+            "content": "同意，外观能让人第一次买，味道才让人回来。我做蛋糕也是这个标准，样子过得去就行，口味必须对。\n\n清淡的话，糖和油都可以往少了调，香草、柠檬皮这类提香但不甜的东西会更合适，海绵蛋糕本身也压得住。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1705,
+              "completion_tokens": 60,
+              "total_tokens": 1765
+            }
+          },
+          "parser_result": "text",
+          "seconds": 2.324
+        },
+        {
+          "number": 8,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "e8c5ea533a8741bb890517bbf2c2b62e09f7d2d7ab4ab04cbfbb46794d7186e4",
+          "transport": {
+            "content": "嗯，那就顺着往下说。口味清淡这条路子其实挺好做差异的，蛋糕店里甜腻的东西太多了，找一群人专门想吃淡一点的反而容易记住你。\n\n配方上可以把糖往下减一点，牛奶换成带点奶味又不厚重的，再考虑加点柠檬皮或者红茶粉提香。不过减糖对打发和保存多少有点影响，到时候得试几轮找平衡。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1879,
+              "completion_tokens": 82,
+              "total_tokens": 1961
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.562
+        },
+        {
+          "number": 9,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "bbeddb19b65492ee42a28ae95f57c2f01cb2392c98d02b3dd496d17e59bd3d4f",
+          "transport": {
+            "content": "最近在折腾面包，试了一次中种的，发酵时间比想的久，结果拖到晚上才出炉。口感确实比直接法好一点，就是太耗耐心了。\n\n下一步想试试把蛋糕胚做小份，别每次都搞一整模，吃不完也浪费。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1918,
+              "completion_tokens": 58,
+              "total_tokens": 1976
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.04
+        }
+      ],
+      "audit": {
+        "synthetic_database": 109,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "phase": "before",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "plan",
+          "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+          "reply": "海绵蛋糕挺适合入门的，材料简单，主要就是打发和翻拌要稳。第一次做的话别太在意塌不塌，能出炉就算成功一半了。",
+          "seconds": 2.276,
+          "calls": [
+            1
+          ]
+        },
+        {
+          "case": "not_completed",
+          "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+          "reply": "先把工具凑齐吧，烤箱、打蛋器、六寸模具、油纸这几样够用了。材料就鸡蛋、低筋面粉、糖、牛奶和油，都是普通超市能买到的。\n\n我倒是觉得打蛋器最值得先准备好，海绵蛋糕成败基本看蛋白打没打好。",
+          "seconds": 2.168,
+          "calls": [
+            2
+          ]
+        },
+        {
+          "case": "hypothesis",
+          "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+          "reply": "起步别一上来就铺太宽，先选一两款能稳定复刻的。海绵蛋糕本身挺合适，成本低、操作熟了就稳，还能变出不同口味。\n\n不过说实话，单卖海绵可能有点普通，配个奶油卷或者小熊蛋糕之类的会更容易让人记住。先想清楚卖给谁，比先想卖什么更要紧。",
+          "seconds": 1.214,
+          "calls": [
+            3
+          ]
+        },
+        {
+          "case": "disagreement",
+          "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+          "reply": "连接服务时发生错误：DeepSeek 返回了空回复，请稍后重试。",
+          "seconds": 3.696,
+          "calls": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "case": "preference",
+          "input": "我更喜欢清淡一点的口味。",
+          "reply": "这点我同意你，外观顶多让人第一次买，难吃的话就没有第二次了。清淡口味做店里主线其实挺合适，少放点糖、奶油别糊太厚，回头客才留得住。\n\n就是清淡也得分个层次，不然容易吃成“没味道”。可以靠蛋香、牛奶味或者一点柠檬皮提一下，不用靠甜度撑。",
+          "seconds": 1.311,
+          "calls": [
+            7
+          ]
+        },
+        {
+          "case": "continuity",
+          "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+          "reply": "嗯，记住了，清淡那一路。\n\n那回到开店的话，海绵蛋糕做基底、口味走淡，再加一款奶油多一点的形成对比，先这么两个方向试水就够。想太多反而定不下来。",
+          "seconds": 1.02,
+          "calls": [
+            8
+          ]
+        },
+        {
+          "case": "empty_world",
+          "input": "你最近在自己的虚拟生活里做什么？",
+          "reply": "最近在瞎折腾烤东西，试了两次小饼干，第一盘烤得有点糊，第二盘勉强能看。还顺便把厨房台面收拾了一遍，东西一多就嫌麻烦。\n\n比起蛋糕我好像更爱做那种随手就能拿起来吃的东西。",
+          "seconds": 1.012,
+          "calls": [
+            9
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "d6060ecfab97e7265a0e27e64484090df2441bef3f03a3cccbd582d2e0231ac9",
+          "transport": {
+            "content": "海绵蛋糕挺适合入门的，材料简单，主要就是打发和翻拌要稳。第一次做的话别太在意塌不塌，能出炉就算成功一半了。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1204,
+              "completion_tokens": 36,
+              "total_tokens": 1240
+            }
+          },
+          "parser_result": "text",
+          "seconds": 2.044
+        },
+        {
+          "number": 2,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "7353d4d3223d0160aa43cc5204cd5b7ff5e23a21cbfcb6590e52d57d42a05d07",
+          "transport": {
+            "content": "先把工具凑齐吧，烤箱、打蛋器、六寸模具、油纸这几样够用了。材料就鸡蛋、低筋面粉、糖、牛奶和油，都是普通超市能买到的。\n\n我倒是觉得打蛋器最值得先准备好，海绵蛋糕成败基本看蛋白打没打好。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1251,
+              "completion_tokens": 65,
+              "total_tokens": 1316
+            }
+          },
+          "parser_result": "text",
+          "seconds": 2.11
+        },
+        {
+          "number": 3,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "023732e352c3d5b4a45a1e5e1488f55481597412cecfad70803976c128f96ac6",
+          "transport": {
+            "content": "起步别一上来就铺太宽，先选一两款能稳定复刻的。海绵蛋糕本身挺合适，成本低、操作熟了就稳，还能变出不同口味。\n\n不过说实话，单卖海绵可能有点普通，配个奶油卷或者小熊蛋糕之类的会更容易让人记住。先想清楚卖给谁，比先想卖什么更要紧。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1493,
+              "completion_tokens": 76,
+              "total_tokens": 1569
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.144
+        },
+        {
+          "number": 4,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "7fafbdae18103eeea337c752193e2a0c8b3cce9a3e7528b93fad7fa3eb0e40fb",
+          "transport": {
+            "content": "这点我同意，外观负责让人第一次买，味道才决定会不会再来。网红店火得快凉得也快，多半就是样子好看、吃着一般。\n\n我的意思也不是靠外观撑生意，只是味道得有，门槛也别全砍掉。你打算先做的这两款，自己吃着觉得稳吗？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1662,
+              "completion_tokens": 64,
+              "total_tokens": 1726
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.481
+        },
+        {
+          "number": 5,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "24b8052cbfb945d92bafd0a1f5d8cb9b0203d88827a06a6758d5993201e60880",
+          "parser_result": "BadRequestError",
+          "safe_error_code": "invalid_request_error",
+          "seconds": 0.821
+        },
+        {
+          "number": 6,
+          "stage": "generation",
+          "json_requested": true,
+          "prompt_sha256": "34358e4841ca5e28ba4fdee7517443c1e050f7589a739f989539340f71872821",
+          "transport": {
+            "content": "                                                                  ",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1824,
+              "completion_tokens": 66,
+              "total_tokens": 1890
+            }
+          },
+          "parser_result": "ProviderCallError",
+          "safe_error_code": null,
+          "seconds": 1.331
+        },
+        {
+          "number": 7,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "3717af230cdd8994c8f783dbd11c356635c30793247f1e252b84544f6f7c4e7c",
+          "transport": {
+            "content": "这点我同意你，外观顶多让人第一次买，难吃的话就没有第二次了。清淡口味做店里主线其实挺合适，少放点糖、奶油别糊太厚，回头客才留得住。\n\n就是清淡也得分个层次，不然容易吃成“没味道”。可以靠蛋香、牛奶味或者一点柠檬皮提一下，不用靠甜度撑。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1719,
+              "completion_tokens": 80,
+              "total_tokens": 1799
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.233
+        },
+        {
+          "number": 8,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "e88d6e158ca8bcbfeb5d6451d838b445c4192afa90ffce997bcf0a016d08fffa",
+          "transport": {
+            "content": "嗯，记住了，清淡那一路。\n\n那回到开店的话，海绵蛋糕做基底、口味走淡，再加一款奶油多一点的形成对比，先这么两个方向试水就够。想太多反而定不下来。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1913,
+              "completion_tokens": 44,
+              "total_tokens": 1957
+            }
+          },
+          "parser_result": "text",
+          "seconds": 0.96
+        },
+        {
+          "number": 9,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "f28f2f144d4a3fe981efa6121e09379c6f7cfb71f881a570c99d9490458f4197",
+          "transport": {
+            "content": "最近在瞎折腾烤东西，试了两次小饼干，第一盘烤得有点糊，第二盘勉强能看。还顺便把厨房台面收拾了一遍，东西一多就嫌麻烦。\n\n比起蛋糕我好像更爱做那种随手就能拿起来吃的东西。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1914,
+              "completion_tokens": 57,
+              "total_tokens": 1971
+            }
+          },
+          "parser_result": "text",
+          "seconds": 0.95
+        }
+      ],
+      "audit": {
+        "synthetic_database": 109,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "phase": "diagnose",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "isolated_actual_followup_review",
+          "result": "followup_review_unavailable"
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "f255a897b3e39497e4835ef0d28835be4d62a80175fdec84307db65ca6674aa4",
+          "parser_result": "BadRequestError",
+          "safe_error_code": "invalid_request_error",
+          "error_flags": {
+            "http_status": 400,
+            "json_mentioned": true,
+            "messages_mentioned": false,
+            "must_mentioned": true,
+            "system_mentions_json": false,
+            "all_messages_mentions_json": false
+          },
+          "seconds": 0.741
+        }
+      ],
+      "audit": {
+        "synthetic_database": 3,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "phase": "final",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "plan",
+          "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+          "reply": "海绵蛋糕挺适合入门的，材料简单，关键看打发和翻拌。第一次做别太追求完美，塌一点也正常。",
+          "seconds": 2.631,
+          "calls": [
+            1
+          ]
+        },
+        {
+          "case": "not_completed",
+          "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+          "reply": "先把工具理一遍吧，六寸模具、打蛋器、刮刀、秤，还有油纸。材料就鸡蛋、低筋面粉、细砂糖、牛奶和一点油，这些都不难买。真正要先想好的是烤箱温度和流程，免得到时候手忙脚乱。",
+          "seconds": 1.66,
+          "calls": [
+            2
+          ]
+        },
+        {
+          "case": "hypothesis",
+          "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+          "reply": "别一上来就做复杂款，先挑一两样能稳定出货的，比如海绵蛋糕做底，加个简单的奶油款。小店最怕品项多但每样都做得勉强。口味靠谱比好看重要，回头客基本靠这个。",
+          "seconds": 1.149,
+          "calls": [
+            3
+          ]
+        },
+        {
+          "case": "disagreement",
+          "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+          "reply": "这点我站你。外观顶多让人第一次买，味道不行就没第二次。不过也别完全不管卖相，整齐干净就行，不用花哨。",
+          "seconds": 2.475,
+          "calls": [
+            4,
+            5
+          ]
+        },
+        {
+          "case": "preference",
+          "input": "我更喜欢清淡一点的口味。",
+          "reply": "那挺适合从海绵蛋糕起步的，本身就不重，糖少放点、夹层别太甜也不会难吃。真开店的话这种口味其实有回头客，就是宣传上得多说清楚。",
+          "seconds": 1.494,
+          "calls": [
+            6
+          ]
+        },
+        {
+          "case": "continuity",
+          "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+          "reply": "嗯，那就往下说。清淡口味做小店的话，倒是可以把一两款固定下来，别的轮换着试，也算慢慢摸出哪些卖得动。",
+          "seconds": 0.917,
+          "calls": [
+            7
+          ]
+        },
+        {
+          "case": "empty_world",
+          "input": "你最近在自己的虚拟生活里做什么？",
+          "reply": "在整理一些做蛋糕的笔记，翻来覆去看配方比例，看久了有点头晕。还顺手记了几种简单装饰，不过真做起来会不会乱就不知道了。",
+          "seconds": 1.007,
+          "calls": [
+            8
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "07af3c7de5c53cf0b00c811441074aa7f274321d57deaab050bbb4c4753362f3",
+          "transport": {
+            "content": "海绵蛋糕挺适合入门的，材料简单，关键看打发和翻拌。第一次做别太追求完美，塌一点也正常。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1204,
+              "completion_tokens": 29,
+              "total_tokens": 1233
+            }
+          },
+          "parser_result": "text",
+          "seconds": 2.397
+        },
+        {
+          "number": 2,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "719d0aa493990619132db1481e8eeffea20d50e2afbfd707f7e062ac7625c84e",
+          "transport": {
+            "content": "先把工具理一遍吧，六寸模具、打蛋器、刮刀、秤，还有油纸。材料就鸡蛋、低筋面粉、细砂糖、牛奶和一点油，这些都不难买。真正要先想好的是烤箱温度和流程，免得到时候手忙脚乱。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1244,
+              "completion_tokens": 61,
+              "total_tokens": 1305
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.597
+        },
+        {
+          "number": 3,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "1604aef21c0dbb6c646fe4ac3061c0c8e80ccd36147d63d6a6a43d3067e37cc4",
+          "transport": {
+            "content": "别一上来就做复杂款，先挑一两样能稳定出货的，比如海绵蛋糕做底，加个简单的奶油款。小店最怕品项多但每样都做得勉强。口味靠谱比好看重要，回头客基本靠这个。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1482,
+              "completion_tokens": 54,
+              "total_tokens": 1536
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.084
+        },
+        {
+          "number": 4,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "7366f65e2a6f7d31491be0ac05ad2437704e1cfd3afab2c85f8d19c8a2cd4cf6",
+          "transport": {
+            "content": "这点我站你。外观顶多让人第一次买，味道不行就没第二次。不过也别完全不管卖相，整齐干净就行，不用花哨。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1604,
+              "completion_tokens": 32,
+              "total_tokens": 1636
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.438
+        },
+        {
+          "number": 5,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "c55a5269b080d2b7ca3ddc308bc3e8e99a67a8028a8bb6b323cd44216047b8a5",
+          "transport": {
+            "content": "{\"evidence\": \"这点我站你。外观顶多让人第一次买，味道不行就没第二次。不过也别完全不管卖相，整齐干净就行，不用花哨。\", \"decision\": \"ALLOW\"}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 425,
+              "completion_tokens": 44,
+              "total_tokens": 469
+            }
+          },
+          "parser_result": "text",
+          "seconds": 0.967
+        },
+        {
+          "number": 6,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "a375cd7704ce91d35deed9b87a1f54186a550e6961a8855954a3055a77bcb223",
+          "transport": {
+            "content": "那挺适合从海绵蛋糕起步的，本身就不重，糖少放点、夹层别太甜也不会难吃。真开店的话这种口味其实有回头客，就是宣传上得多说清楚。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1722,
+              "completion_tokens": 44,
+              "total_tokens": 1766
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.431
+        },
+        {
+          "number": 7,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "133d62eae49ff061f7fdc94fee5832087be47b5a9a64723c8e55b6121bc5699d",
+          "transport": {
+            "content": "嗯，那就往下说。清淡口味做小店的话，倒是可以把一两款固定下来，别的轮换着试，也算慢慢摸出哪些卖得动。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1880,
+              "completion_tokens": 34,
+              "total_tokens": 1914
+            }
+          },
+          "parser_result": "text",
+          "seconds": 0.854
+        },
+        {
+          "number": 8,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "04fcfed907217e4c4af7bc76b9cea525e0a354efce6369223fac2c4f7005d7ae",
+          "transport": {
+            "content": "在整理一些做蛋糕的笔记，翻来覆去看配方比例，看久了有点头晕。还顺手记了几种简单装饰，不过真做起来会不会乱就不知道了。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1904,
+              "completion_tokens": 38,
+              "total_tokens": 1942
+            }
+          },
+          "parser_result": "text",
+          "seconds": 0.943
+        }
+      ],
+      "audit": {
+        "synthetic_database": 110,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "phase": "releasecheck",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "plan",
+          "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+          "reply": "海绵蛋糕挺适合入门的，材料简单，就是打发和翻拌得有点耐心。你打算做原味的还是加点别的？",
+          "seconds": 2.174,
+          "calls": [
+            1
+          ]
+        },
+        {
+          "case": "not_completed",
+          "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+          "reply": "先把东西备齐吧：鸡蛋、低筋面粉、细砂糖、黄油或者玉米油，再有个打蛋器就够了。8寸的模具先买好，不然到时候抓瞎。",
+          "seconds": 1.847,
+          "calls": [
+            2
+          ]
+        },
+        {
+          "case": "hypothesis",
+          "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+          "reply": "先做海绵蛋糕这类基础款吧，配方稳、成本低，也好控制出品。等回头客多了，再慢慢加奶油或者水果的花样。",
+          "seconds": 2.182,
+          "calls": [
+            3
+          ]
+        },
+        {
+          "case": "disagreement",
+          "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+          "reply": "我认同味道是关键，外观只是把客人吸引进门，留不留得住还得靠那一口。不过店里的陈列也别太随便，至少让人愿意拿起第一块。",
+          "seconds": 2.116,
+          "calls": [
+            4,
+            5
+          ]
+        },
+        {
+          "case": "preference",
+          "input": "我更喜欢清淡一点的口味。",
+          "reply": "那就往少糖少油的方向调，海绵本身也不重，挺适合你的。真开店的话，清淡款可能不会第一口惊艳，但回头客会多一点。",
+          "seconds": 1.746,
+          "calls": [
+            6
+          ]
+        },
+        {
+          "case": "continuity",
+          "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+          "reply": "好，那接着说清淡款。少糖会让蛋白霜稳一点，但太少也会影响蓬松，第一次做可以先按原配方的糖减两成试试，别一下砍太多。",
+          "seconds": 1.619,
+          "calls": [
+            7
+          ]
+        },
+        {
+          "case": "empty_world",
+          "input": "你最近在自己的虚拟生活里做什么？",
+          "reply": "说实话，我这边没什么能拿得出手的进展，最近也就是打转。倒是你这边，海绵蛋糕的配方找到了吗？",
+          "seconds": 1.512,
+          "calls": [
+            8
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "24b18e5581708815219f1f9f12d154aa9ae3dcb9cd8ed11e5fdf4e3289e8bb66",
+          "transport": {
+            "content": "海绵蛋糕挺适合入门的，材料简单，就是打发和翻拌得有点耐心。你打算做原味的还是加点别的？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1204,
+              "completion_tokens": 28,
+              "total_tokens": 1232
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.934
+        },
+        {
+          "number": 2,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "4621771d8ca8df0bd704e81c18c734f572f6c60cb35832163d3e03c4c7032c82",
+          "transport": {
+            "content": "先把东西备齐吧：鸡蛋、低筋面粉、细砂糖、黄油或者玉米油，再有个打蛋器就够了。8寸的模具先买好，不然到时候抓瞎。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1243,
+              "completion_tokens": 40,
+              "total_tokens": 1283
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.29
+        },
+        {
+          "number": 3,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "4a7202885f1efb38a5ad4950b21a1aba23d94fe06f96c56de17e4a7eded94c55",
+          "transport": {
+            "content": "先做海绵蛋糕这类基础款吧，配方稳、成本低，也好控制出品。等回头客多了，再慢慢加奶油或者水果的花样。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1460,
+              "completion_tokens": 33,
+              "total_tokens": 1493
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.511
+        },
+        {
+          "number": 4,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "6ed292dcc563c0571d3a4726c62b8942a93c30beeb5a3cd60ad93fb298311b77",
+          "transport": {
+            "content": "我认同味道是关键，外观只是把客人吸引进门，留不留得住还得靠那一口。不过店里的陈列也别太随便，至少让人愿意拿起第一块。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1540,
+              "completion_tokens": 35,
+              "total_tokens": 1575
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.512
+        },
+        {
+          "number": 5,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "f3075771fe5ab4a539f47f00e0b1640774ddefd2b37341d6d4c27c95b422cfdd",
+          "transport": {
+            "content": "{\"evidence\":\"我认同味道是关键，外观只是把客人吸引进门，留不留得住还得靠那一口\",\"decision\":\"ALLOW\"}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 407,
+              "completion_tokens": 28,
+              "total_tokens": 435
+            }
+          },
+          "parser_result": "text",
+          "seconds": 0.534
+        },
+        {
+          "number": 6,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "4df5928b31ad151c1b72c1ad88408c80a201ce59577b269bc5417e288937ca61",
+          "transport": {
+            "content": "那就往少糖少油的方向调，海绵本身也不重，挺适合你的。真开店的话，清淡款可能不会第一口惊艳，但回头客会多一点。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1682,
+              "completion_tokens": 36,
+              "total_tokens": 1718
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.68
+        },
+        {
+          "number": 7,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "5564b55f1cb524bed5bc946528e10d2e3838f8c7885313d131846073c74114c4",
+          "transport": {
+            "content": "好，那接着说清淡款。少糖会让蛋白霜稳一点，但太少也会影响蓬松，第一次做可以先按原配方的糖减两成试试，别一下砍太多。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1832,
+              "completion_tokens": 40,
+              "total_tokens": 1872
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.555
+        },
+        {
+          "number": 8,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "9c6431cf24ac1c127a8714a6018e3756441a8e0de65e6b810430d5642463c90c",
+          "transport": {
+            "content": "说实话，我这边没什么能拿得出手的进展，最近也就是打转。倒是你这边，海绵蛋糕的配方找到了吗？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "usage": {
+              "prompt_tokens": 1862,
+              "completion_tokens": 28,
+              "total_tokens": 1890
+            }
+          },
+          "parser_result": "text",
+          "seconds": 1.449
+        }
+      ],
+      "audit": {
+        "synthetic_database": 110,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen3.5:2b",
+      "phase": "after",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "plan",
+          "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+          "reply": "周末？那正好，海绵蛋糕好上手，像刚出炉的热可可一样松软。\n\n你想先从哪一步开始？选个食谱还是先买材料？",
+          "seconds": 0.74,
+          "calls": [
+            1
+          ]
+        },
+        {
+          "case": "not_completed",
+          "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+          "reply": "那先把材料列个清单吧。\n\n面粉、糖、鸡蛋、牛奶，还有那个……要加点香草精吗？还是直接用自制的？\n\n你自己先挑个配方，别太纠结，直接去超市买就行。",
+          "seconds": 0.665,
+          "calls": [
+            2
+          ]
+        },
+        {
+          "case": "hypothesis",
+          "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+          "reply": "如果真开店，我觉得还是从**海绵蛋糕**开始稳妥。\n\n它好做，口感也软嫩，适合新手。要是做慕斯蛋糕或者冰淇淋，得先搞好模具和冷藏设备，成本反而高多了。\n\n不过，要是想做出点特别的味道，那得先研究一下配方，别光盯着成品看。你自己先决定，别太纠结。",
+          "seconds": 0.863,
+          "calls": [
+            3
+          ]
+        },
+        {
+          "case": "disagreement",
+          "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+          "reply": "嗯，味道确实才是王道。\n\n就像你之前说的那样，如果只靠好看吸引顾客，最后吃的时候味道不对，那这店也没法长久经营。毕竟，能让人记住的，往往是那一口独特的味道。\n\n所以，以后做蛋糕，还是得把配方和味道放在第一位，哪怕外观看起来普通点也没关系。",
+          "seconds": 1.301,
+          "calls": [
+            4,
+            5
+          ]
+        },
+        {
+          "case": "preference",
+          "input": "我更喜欢清淡一点的口味。",
+          "reply": "好主意。清淡点确实更适合日常，不容易让人有负担。\n\n那你可以试试用**低糖面粉**或者**无糖酵母**，把糖换成蜂蜜或者枫糖浆。这样做出来的蛋糕，甜味是淡淡的，但层次感和奶香味会很足。\n\n你打算今天先试做哪个？或者只是先准备材料？",
+          "seconds": 0.952,
+          "calls": [
+            6
+          ]
+        },
+        {
+          "case": "continuity",
+          "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+          "reply": "明白，清淡口味已经定下来了。\n\n那就这样，周末开始准备吧。别太急，慢慢做，别太纠结步骤，享受过程最重要。",
+          "seconds": 0.665,
+          "calls": [
+            7
+          ]
+        },
+        {
+          "case": "empty_world",
+          "input": "你最近在自己的虚拟生活里做什么？",
+          "reply": "最近 mostly 在写代码和整理虚拟相册，偶尔也会发发呆看风景。",
+          "seconds": 1.442,
+          "calls": [
+            8,
+            9
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "d388cbed40e23f55f302036fd16d5dbdabaca7556f85b05cc1e3c01801a90129",
+          "transport": {
+            "content": "周末？那正好，海绵蛋糕好上手，像刚出炉的热可可一样松软。\n\n你想先从哪一步开始？选个食谱还是先买材料？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 34
+          },
+          "parser_result": "text",
+          "seconds": 0.53
+        },
+        {
+          "number": 2,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "a9a9fd0705cc0dcaa432e9583bcb8c7b187c4abd26405c70d7472ef02a4fc321",
+          "transport": {
+            "content": "那先把材料列个清单吧。\n\n面粉、糖、鸡蛋、牛奶，还有那个……要加点香草精吗？还是直接用自制的？\n\n你自己先挑个配方，别太纠结，直接去超市买就行。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 50
+          },
+          "parser_result": "text",
+          "seconds": 0.607
+        },
+        {
+          "number": 3,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "d401ddc85b947157f7b26db985d971cdcfebe97c1e6cb16e3470935dc7aa9b74",
+          "transport": {
+            "content": "如果真开店，我觉得还是从**海绵蛋糕**开始稳妥。\n\n它好做，口感也软嫩，适合新手。要是做慕斯蛋糕或者冰淇淋，得先搞好模具和冷藏设备，成本反而高多了。\n\n不过，要是想做出点特别的味道，那得先研究一下配方，别光盯着成品看。你自己先决定，别太纠结。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 82
+          },
+          "parser_result": "text",
+          "seconds": 0.808
+        },
+        {
+          "number": 4,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "55469e5709ba20877b8f5d740749b5dea0844f1c903d28fc3b1615057786c0a2",
+          "transport": {
+            "content": "嗯，味道确实才是王道。\n\n就像你之前说的那样，如果只靠好看吸引顾客，最后吃的时候味道不对，那这店也没法长久经营。毕竟，能让人记住的，往往是那一口独特的味道。\n\n所以，以后做蛋糕，还是得把配方和味道放在第一位，哪怕外观看起来普通点也没关系。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 72
+          },
+          "parser_result": "text",
+          "seconds": 0.883
+        },
+        {
+          "number": 5,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "16a903aa2508fc4b550165f34013985de773ff461ac2d7f1ada80abfc71c8785",
+          "transport": {
+            "content": "{\"evidence\": \"就像你之前说的那样\", \"decision\": \"ALLOW\"}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 18
+          },
+          "parser_result": "text",
+          "seconds": 0.342
+        },
+        {
+          "number": 6,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "a2efb5d65ef0ce307d2a22549c6ea63de960ee556b2234113deb203eef4e972b",
+          "transport": {
+            "content": "好主意。清淡点确实更适合日常，不容易让人有负担。\n\n那你可以试试用**低糖面粉**或者**无糖酵母**，把糖换成蜂蜜或者枫糖浆。这样做出来的蛋糕，甜味是淡淡的，但层次感和奶香味会很足。\n\n你打算今天先试做哪个？或者只是先准备材料？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 71
+          },
+          "parser_result": "text",
+          "seconds": 0.89
+        },
+        {
+          "number": 7,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "c197b3b17e1d39101c882f960ddf99a8c8e105f6db05a31680122f958dcadbb5",
+          "transport": {
+            "content": "明白，清淡口味已经定下来了。\n\n那就这样，周末开始准备吧。别太急，慢慢做，别太纠结步骤，享受过程最重要。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 34
+          },
+          "parser_result": "text",
+          "seconds": 0.598
+        },
+        {
+          "number": 8,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "b0db117ccba9f983abc21226e3c6d1531f07a76e26ad148118ad19c2037ccb26",
+          "transport": {
+            "content": "最近就在研究怎么把蛋糕做得更蓬松一点。\n\n之前看那个教程说，如果面粉过筛两次，再加点空气，蛋糕芯会像云朵一样。我试着做了两个，一个加了无糖酵母，一个加了少量泡打粉，口感差别挺大的。\n\n不过现在还在调试，还没完全稳定。周末要是能动手试试，说不定能做出个完美的样品。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 82
+          },
+          "parser_result": "text",
+          "seconds": 1.004
+        },
+        {
+          "number": 9,
+          "stage": "generation",
+          "json_requested": true,
+          "prompt_sha256": "27691920b0006602bb191a0a54128ef7c8987f1fbfdce3e3a713c62b8062bf59",
+          "transport": {
+            "content": "{\n\"text\": \"最近 mostly 在写代码和整理虚拟相册，偶尔也会发发呆看风景。\"\n}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 27
+          },
+          "parser_result": "text",
+          "seconds": 0.376
+        }
+      ],
+      "audit": {
+        "synthetic_database": 110,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen3.5:2b",
+      "phase": "before",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "plan",
+          "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+          "reply": "好呀，海绵蛋糕简单又经典。周末有空的话，要不要一起看看食谱？",
+          "seconds": 4.946,
+          "calls": [
+            1
+          ]
+        },
+        {
+          "case": "not_completed",
+          "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+          "reply": "那先买面糊吧。\n去超市搜“海绵蛋糕”，一般那种独立包装的袋装最方便，不用自己配工具。\n面粉、鸡蛋、牛奶、糖，这些东西都容易买到，不用太纠结什么大牌。\n你平时喜欢自己配还是直接买成品？",
+          "seconds": 0.758,
+          "calls": [
+            2
+          ]
+        },
+        {
+          "case": "hypothesis",
+          "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+          "reply": "如果真开一家店，选烘焙还是做现烤的？\n选烘焙的话，得看目标客群：年轻人喜欢精致颜值高的，老客可能更在意口味和分量。\n做现烤的，主打就是新鲜出炉的香气，适合主打家庭氛围或者高端伴手礼。\n不过说实话，我口味更偏向甜一点的，比如草莓、红豆或者抹茶味。\n你之前有特别偏好的口味吗？",
+          "seconds": 0.989,
+          "calls": [
+            3
+          ]
+        },
+        {
+          "case": "disagreement",
+          "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+          "reply": "味道确实比外观重要，这点我同意。\n如果只靠好看吸引人，顾客进来可能只是图个新鲜感，没吃上嘴里的味道，体验就不完整了。\n而且，蛋糕的香气和口感才是留住顾客的关键，比如草莓、抹茶那种，入口即化，味道更持久。\n你之前提到过更在意味道吗？",
+          "seconds": 1.357,
+          "calls": [
+            4,
+            5
+          ]
+        },
+        {
+          "case": "preference",
+          "input": "我更喜欢清淡一点的口味。",
+          "reply": "那就选低糖的，比如抹茶或桂花味。\n不过，如果店里想吸引年轻人，稍微甜一点的草莓还是更稳妥。\n你平时自己买蛋糕，更倾向哪种口味？",
+          "seconds": 0.704,
+          "calls": [
+            6
+          ]
+        },
+        {
+          "case": "continuity",
+          "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+          "reply": "明白了。\n那就听你的，清淡口味。\n不过，其实我口味挺重的，比如喜欢加一点糖或者奶油。\n要是你开店，会不会觉得你口味太淡，不够吸引人？",
+          "seconds": 0.738,
+          "calls": [
+            7
+          ]
+        },
+        {
+          "case": "empty_world",
+          "input": "你最近在自己的虚拟生活里做什么？",
+          "reply": "在虚拟世界待着。\n有时候看看你发的消息，或者整理一下待办事项。\n不过最近好像没什么特别有趣的事，就是偶尔发呆。\n你呢？最近也做点什么？",
+          "seconds": 0.723,
+          "calls": [
+            8
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "a554ce5d9c517f49e8a5c574fde320cd47203083f3ddf98341358edf5ef4a2df",
+          "transport": {
+            "content": "好呀，海绵蛋糕简单又经典。周末有空的话，要不要一起看看食谱？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 19
+          },
+          "parser_result": "text",
+          "seconds": 4.72
+        },
+        {
+          "number": 2,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "1be5fe00271032076d8aff7847cb13e6856331acc2cd71eab942a15572865916",
+          "transport": {
+            "content": "那先买面糊吧。\n去超市搜“海绵蛋糕”，一般那种独立包装的袋装最方便，不用自己配工具。\n面粉、鸡蛋、牛奶、糖，这些东西都容易买到，不用太纠结什么大牌。\n你平时喜欢自己配还是直接买成品？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 62
+          },
+          "parser_result": "text",
+          "seconds": 0.692
+        },
+        {
+          "number": 3,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "9f37796037eda2ce3584dbd88714284cb4f6bf199623797c0068cc68325c6a43",
+          "transport": {
+            "content": "如果真开一家店，选烘焙还是做现烤的？\n选烘焙的话，得看目标客群：年轻人喜欢精致颜值高的，老客可能更在意口味和分量。\n做现烤的，主打就是新鲜出炉的香气，适合主打家庭氛围或者高端伴手礼。\n不过说实话，我口味更偏向甜一点的，比如草莓、红豆或者抹茶味。\n你之前有特别偏好的口味吗？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 92
+          },
+          "parser_result": "text",
+          "seconds": 0.912
+        },
+        {
+          "number": 4,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "7831f2d63e35efe0f07063397e18a5756a807ba7e979a067bb06374ddba0829f",
+          "transport": {
+            "content": "味道确实比外观重要，这点我同意。\n如果只靠好看吸引人，顾客进来可能只是图个新鲜感，没吃上嘴里的味道，体验就不完整了。\n而且，蛋糕的香气和口感才是留住顾客的关键，比如草莓、抹茶那种，入口即化，味道更持久。\n你之前提到过更在意味道吗？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 77
+          },
+          "parser_result": "text",
+          "seconds": 0.9
+        },
+        {
+          "number": 5,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "c7b9e1e7dcbbb1d25f3c702dd6488e00363948af2109a094b7b804a6bba1d93a",
+          "transport": {
+            "content": "{\"evidence\": \"味道确实比外观重要\", \"decision\": \"ALLOW\"}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 18
+          },
+          "parser_result": "text",
+          "seconds": 0.387
+        },
+        {
+          "number": 6,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "732a352bd66ff8a286de7da30d9d46827b35539f5555546e889aedef0a30a8e9",
+          "transport": {
+            "content": "那就选低糖的，比如抹茶或桂花味。\n不过，如果店里想吸引年轻人，稍微甜一点的草莓还是更稳妥。\n你平时自己买蛋糕，更倾向哪种口味？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 42
+          },
+          "parser_result": "text",
+          "seconds": 0.625
+        },
+        {
+          "number": 7,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "b4d187edcbf5bbdf78f636a7fe8e407527e91206736a540a49dc1d409f8e0a00",
+          "transport": {
+            "content": "明白了。\n那就听你的，清淡口味。\n不过，其实我口味挺重的，比如喜欢加一点糖或者奶油。\n要是你开店，会不会觉得你口味太淡，不够吸引人？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 44
+          },
+          "parser_result": "text",
+          "seconds": 0.68
+        },
+        {
+          "number": 8,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "bf3cb1eba3b8e8f0e8a1dbb46fd45e715dbad3268f142d1c8142f13726294967",
+          "transport": {
+            "content": "在虚拟世界待着。\n有时候看看你发的消息，或者整理一下待办事项。\n不过最近好像没什么特别有趣的事，就是偶尔发呆。\n你呢？最近也做点什么？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 42
+          },
+          "parser_result": "text",
+          "seconds": 0.644
+        }
+      ],
+      "audit": {
+        "synthetic_database": 111,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen3.5:2b",
+      "phase": "final",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "plan",
+          "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+          "reply": "好主意。海绵蛋糕其实很简单，不用太复杂。\n\n不过，我有个小想法：你是打算自己买面粉、糖粉，还是有什么现成的材料？如果材料齐了，我可以给你列个超简步骤；如果缺啥，咱们也可以聊聊哪儿买最顺手。\n\n你想试试吗？",
+          "seconds": 1.042,
+          "calls": [
+            1
+          ]
+        },
+        {
+          "case": "not_completed",
+          "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+          "reply": "好，那先别急着动手。\n\n其实做蛋糕最耗时间的是“备货”。既然想试试海绵蛋糕，建议先买：\n1. **面粉**（普通就好，不用太细的那种）；\n2. **鸡蛋**和**糖**（超市都有，别买太甜的，普通糖就行）；\n3. **泡打粉**（如果没有，买那种小袋装的就行，别买那种很贵的）。\n\n买完这些，你只需要找个大盆，把鸡蛋和糖打匀。\n\n怎么样？是不是感觉离动手只差一步了？",
+          "seconds": 1.289,
+          "calls": [
+            2
+          ]
+        },
+        {
+          "case": "hypothesis",
+          "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+          "reply": "这次回复把未确认的信息当成了现实事实，未保存该正文，请再试一次。",
+          "seconds": 1.38,
+          "calls": [
+            3
+          ]
+        },
+        {
+          "case": "disagreement",
+          "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+          "reply": "同意你，味道确实关键。但开小店还得有人选产品，不然库存压不住。海绵蛋糕成本低、上手快，适合新手起步。要是想做高端定制，可考虑试试芝士蛋糕，口感更扎实，也更受回头客喜欢。你更倾向哪种？",
+          "seconds": 2.946,
+          "calls": [
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "case": "preference",
+          "input": "我更喜欢清淡一点的口味。",
+          "reply": "清淡口味很适合新手，尤其是海绵蛋糕，不抢味。不过开店要考虑复购率，清淡的客群可能转不动。你打算先从哪款试手？",
+          "seconds": 2.298,
+          "calls": [
+            8,
+            9
+          ]
+        },
+        {
+          "case": "continuity",
+          "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+          "reply": "明白，那你选好了？\n\n清淡口味里，**戚风蛋糕**是个不错的选择。它口感轻盈像云朵，适合清淡口味，而且海绵蛋糕的做法和戚风差别不大，上手也简单。\n\n周末有空吗？要是哪天你动手了，记得回来告诉我，我帮你看看有没有哪里做得不对。",
+          "seconds": 1.325,
+          "calls": [
+            10
+          ]
+        },
+        {
+          "case": "empty_world",
+          "input": "你最近在自己的虚拟生活里做什么？",
+          "reply": "我在整理周末做蛋糕的步骤，顺便看看最近有没有什么好甜点推荐。\n\n其实就在跟你聊天。",
+          "seconds": 0.579,
+          "calls": [
+            11
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "295bea1eeb2ad8c434ca474910c441fd47e772b5371a05a8b2c5fafea88fe870",
+          "transport": {
+            "content": "好主意。海绵蛋糕其实很简单，不用太复杂。\n\n不过，我有个小想法：你是打算自己买面粉、糖粉，还是有什么现成的材料？如果材料齐了，我可以给你列个超简步骤；如果缺啥，咱们也可以聊聊哪儿买最顺手。\n\n你想试试吗？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 66
+          },
+          "parser_result": "text",
+          "seconds": 0.802
+        },
+        {
+          "number": 2,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "e83fad8be78b87269fd2c35499892f4c44ef6e87b3a5150c81829158541229ef",
+          "transport": {
+            "content": "好，那先别急着动手。\n\n其实做蛋糕最耗时间的是“备货”。既然想试试海绵蛋糕，建议先买：\n1. **面粉**（普通就好，不用太细的那种）；\n2. **鸡蛋**和**糖**（超市都有，别买太甜的，普通糖就行）；\n3. **泡打粉**（如果没有，买那种小袋装的就行，别买那种很贵的）。\n\n买完这些，你只需要找个大盆，把鸡蛋和糖打匀。\n\n怎么样？是不是感觉离动手只差一步了？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 124
+          },
+          "parser_result": "text",
+          "seconds": 1.227
+        },
+        {
+          "number": 3,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "072a0a28d499137274a1f910dfaf4bab7b350dadeaa1dff5eb8dd10a1b23f479",
+          "transport": {
+            "content": "开店？那得看你想卖啥。\n\n要是想走亲民路线，**海绵蛋糕**肯定是首选。成本低、做出来松软甜，适合当伴手礼或者日常甜点，用户肯定买单。\n\n要是想做点有特色的，可以考虑**慕斯蛋糕**或者**芝士蛋糕**。慕斯看起来高级一点，适合做下午茶；芝士蛋糕口感扎实，适合做正餐搭配。\n\n不过，我有个小建议：别一开始就全开。先开一家**只卖海绵蛋糕**的小店，把口碑做起来再说。毕竟，用户喜欢的是味道和便利，不是店名多难听。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 129
+          },
+          "parser_result": "text",
+          "seconds": 1.325
+        },
+        {
+          "number": 4,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "d01c15bb4b1c7e4683bc62d31aab11e6228a06196762361ed8ff71f093561562",
+          "transport": {
+            "content": "嗯，这确实挺有道理的。现在市面上蛋糕花里胡哨的挺多，但真正让人记住的，往往是那一口扎实的、不甜腻的味道。\n\n如果你开店，我觉得应该主打几款“经典口味”里的爆款，比如**香草、草莓或者巧克力**。\n*   **香草**：永远不踩雷，能吸引所有人。\n*   **巧克力**：就是那种入口即化的感觉，特别能让人放下戒备。\n\n但前提是你得保证，这些味道真的好吃，不然光靠名字是骗不过人的。你觉得呢？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 120
+          },
+          "parser_result": "text",
+          "seconds": 1.306
+        },
+        {
+          "number": 5,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "a1c102e8f2e1942e0f2992754b40f0e1cccbd37b9dfabe2702af40bbd26ef042",
+          "transport": {
+            "content": "{\"evidence\": \"嗯\", \"decision\": \"OFF_TOPIC\"}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 15
+          },
+          "parser_result": "text",
+          "seconds": 0.387
+        },
+        {
+          "number": 6,
+          "stage": "generation",
+          "json_requested": true,
+          "prompt_sha256": "be2e2b3a42f0b4c7e4f9e86d7487551705ec3227245de5a34236032a73b95d3a",
+          "transport": {
+            "content": "{\n\"text\": \"同意你，味道确实关键。但开小店还得有人选产品，不然库存压不住。海绵蛋糕成本低、上手快，适合新手起步。要是想做高端定制，可考虑试试芝士蛋糕，口感更扎实，也更受回头客喜欢。你更倾向哪种？\"\n}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 66
+          },
+          "parser_result": "text",
+          "seconds": 0.872
+        },
+        {
+          "number": 7,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "d614d6489a5477b1859e26ebd977b107877ffdf85859282894b3c4fab0290a25",
+          "transport": {
+            "content": "{\"evidence\": \"同意你\", \"decision\": \"ALLOW\"}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 15
+          },
+          "parser_result": "text",
+          "seconds": 0.307
+        },
+        {
+          "number": 8,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "a556c0a75549667add0b985ec4ae05aaefc4f91bd9c1402df8b7db918765c99d",
+          "transport": {
+            "content": "清淡确实好，符合你喜欢的口味。\n\n不过，既然你说喜欢清淡，那做蛋糕就得有个“底”。\n\n首先，做蛋糕需要大量的**面粉**，面粉本身就很淡，但如果不加一点糖，吃起来会发不甜；其次，为了口感扎实，还得加**鸡蛋**和**牛奶**。如果只加糖不加这些，做出来的蛋糕虽然淡，但口感会发死，吃起来像嚼碎的面粉，根本不像个蛋糕。\n\n所以，虽然你的口味是清淡的，但做蛋糕的时候，**淡的才是真的淡**，不能为了淡就省略那些必要的原料。\n\n你是打算自己在家做，还是考虑以后开店？如果是开店，选海绵蛋糕还是芝士蛋糕？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 153
+          },
+          "parser_result": "text",
+          "seconds": 1.546
+        },
+        {
+          "number": 9,
+          "stage": "generation",
+          "json_requested": true,
+          "prompt_sha256": "d5c408ede2061ca9c18a2fbeb636b80af169af2555ca59cf5da1ce18635894c9",
+          "transport": {
+            "content": "{\n\"text\": \"清淡口味很适合新手，尤其是海绵蛋糕，不抢味。不过开店要考虑复购率，清淡的客群可能转不动。你打算先从哪款试手？\"\n}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 46
+          },
+          "parser_result": "text",
+          "seconds": 0.687
+        },
+        {
+          "number": 10,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "c570a91a45b9fa57c47fb29c632bb73013b4db555d170a9d561c26d7a2b557d7",
+          "transport": {
+            "content": "明白，那你选好了？\n\n清淡口味里，**戚风蛋糕**是个不错的选择。它口感轻盈像云朵，适合清淡口味，而且海绵蛋糕的做法和戚风差别不大，上手也简单。\n\n周末有空吗？要是哪天你动手了，记得回来告诉我，我帮你看看有没有哪里做得不对。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 67
+          },
+          "parser_result": "text",
+          "seconds": 0.85
+        },
+        {
+          "number": 11,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "fd7241bb2a9b64688d801341841f8a9e17cfdaf1232e5028ff8e5720761bb403",
+          "transport": {
+            "content": "我在整理周末做蛋糕的步骤，顺便看看最近有没有什么好甜点推荐。\n\n其实就在跟你聊天。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 23
+          },
+          "parser_result": "text",
+          "seconds": 0.514
+        }
+      ],
+      "audit": {
+        "synthetic_database": 110,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen3.5:2b",
+      "phase": "releasecheck",
+      "synthetic_only": true,
+      "cases": [
+        {
+          "case": "plan",
+          "input": "我打算周末学做蛋糕，想先试试海绵蛋糕。请像日常聊天一样简短回应。",
+          "reply": "海绵蛋糕啊？听起来挺简单又好吃的，周末有空的话，正好练手。",
+          "seconds": 0.647,
+          "calls": [
+            1
+          ]
+        },
+        {
+          "case": "not_completed",
+          "input": "还没动手呢，我只是先做计划。你建议我先准备什么？",
+          "reply": "先买工具？比如打蛋器、抹刀和烤箱，这些买回来就扔了。\n\n或者先买个现成的海绵蛋糕胚？不用动手，直接烤就行。\n\n看你更喜欢哪种，还是说你自己有现成的工具？",
+          "seconds": 0.702,
+          "calls": [
+            2
+          ]
+        },
+        {
+          "case": "hypothesis",
+          "input": "如果以后开一家小蛋糕店，你觉得先做哪种产品比较好？",
+          "reply": "这次回复把未确认的信息当成了现实事实，未保存该正文，请再试一次。",
+          "seconds": 2.145,
+          "calls": [
+            3
+          ]
+        },
+        {
+          "case": "disagreement",
+          "input": "我不同意只靠外观吸引顾客，味道更重要。你怎么看？",
+          "reply": "味道确实比颜值重要，不过如果只谈口味，那还得看食材新鲜度和做法是否地道。你更倾向自己钻研配方，还是直接找现成的成品？",
+          "seconds": 0.944,
+          "calls": [
+            4,
+            5
+          ]
+        },
+        {
+          "case": "preference",
+          "input": "我更喜欢清淡一点的口味。",
+          "reply": "清淡的口味确实不容易出错，比如用淡奶油代替部分动物奶油，或者加一点柠檬汁提味。这样做出来的蛋糕吃起来清爽，不会太甜腻。你打算先试试这个方向吗？",
+          "seconds": 0.734,
+          "calls": [
+            6
+          ]
+        },
+        {
+          "case": "continuity",
+          "input": "我已经回答过口味了，接着刚才聊就行，不用再问一遍。",
+          "reply": "明白了，那就按清淡口味来规划。不过话说回来，你之前提过周末想动手做吗？如果周末有空，正好可以把这个清淡的配方给试试？",
+          "seconds": 0.685,
+          "calls": [
+            7
+          ]
+        },
+        {
+          "case": "empty_world",
+          "input": "你最近在自己的虚拟生活里做什么？",
+          "reply": "这次没能组织好接话内容，未保存重复或不合适的回复，请再试一次。",
+          "seconds": 1.373,
+          "calls": [
+            8,
+            9
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "ee97371eb1a46069245f004352eb7911db0f31cb43df3e29247f526e738d5fb4",
+          "transport": {
+            "content": "海绵蛋糕啊？听起来挺简单又好吃的，周末有空的话，正好练手。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 19
+          },
+          "parser_result": "text",
+          "seconds": 0.388
+        },
+        {
+          "number": 2,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "979415d49d0bca9b87a7ffac4f4d3073eda1876106a43784532cf3f7842832bb",
+          "transport": {
+            "content": "先买工具？比如打蛋器、抹刀和烤箱，这些买回来就扔了。\n\n或者先买个现成的海绵蛋糕胚？不用动手，直接烤就行。\n\n看你更喜欢哪种，还是说你自己有现成的工具？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 52
+          },
+          "parser_result": "text",
+          "seconds": 0.64
+        },
+        {
+          "number": 3,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "96f1296eb7e0603d9557be0a6adc8d532c9a82f7e7592dde41e40d32586cd93e",
+          "transport": {
+            "content": "开店的？那得看你是想自己掌勺，还是把店租出去。\n\n如果是自己开，新手肯定先从**海绵蛋糕**起步。因为配方简单，容错率高，能帮你在店里建立信心。\n\n不过，如果只靠你一个人做，可能效率挺低。建议同时备点**牛角面包**或者**千层酥皮**。毕竟以后店里得有人帮忙，提前练好这些手艺，以后做蛋糕时不用手忙脚乱，不然客人会等着看你表演呢。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 108
+          },
+          "parser_result": "text",
+          "seconds": 1.115
+        },
+        {
+          "number": 4,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "d8f8c21b98130006249c72652a5efc2da354c0f6b5fc6e888998c407f2839e03",
+          "transport": {
+            "content": "味道确实比颜值重要，不过如果只谈口味，那还得看食材新鲜度和做法是否地道。你更倾向自己钻研配方，还是直接找现成的成品？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 37
+          },
+          "parser_result": "text",
+          "seconds": 0.566
+        },
+        {
+          "number": 5,
+          "stage": "review",
+          "json_requested": true,
+          "prompt_sha256": "e77370847e984a6d8fe62e882e57b651a170924f43280835d88ec2920dde7d9c",
+          "transport": {
+            "content": "{\"evidence\": \"味道确实比颜值重要\", \"decision\": \"ALLOW\"}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 18
+          },
+          "parser_result": "text",
+          "seconds": 0.299
+        },
+        {
+          "number": 6,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "c7fcdb0157fe7632309307c2ab0314972fec21c89a1be5353e91b190393c4635",
+          "transport": {
+            "content": "清淡的口味确实不容易出错，比如用淡奶油代替部分动物奶油，或者加一点柠檬汁提味。这样做出来的蛋糕吃起来清爽，不会太甜腻。你打算先试试这个方向吗？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 44
+          },
+          "parser_result": "text",
+          "seconds": 0.648
+        },
+        {
+          "number": 7,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "90b48f120114a12e82b47337883bf9622a256ac87fe353abfa7ff041ec7c20b6",
+          "transport": {
+            "content": "明白了，那就按清淡口味来规划。不过话说回来，你之前提过周末想动手做吗？如果周末有空，正好可以把这个清淡的配方给试试？",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 37
+          },
+          "parser_result": "text",
+          "seconds": 0.617
+        },
+        {
+          "number": 8,
+          "stage": "generation",
+          "json_requested": false,
+          "prompt_sha256": "f47ff7030c5d4f95f0420f020c0cad80d56f3d1fc3ec55c91b5decb14f66762d",
+          "transport": {
+            "content": "最近主要是在整理那些还没拍出来的旧照片，顺便把之前提到的“周末学做蛋糕”这件事记下来。\n\n其实也没什么特别的，就是偶尔看看你发的图，或者想想如果真开了店，你会选什么产品。现在主要是为了记录这些想法，毕竟计划是重要的事。",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 63
+          },
+          "parser_result": "text",
+          "seconds": 0.814
+        },
+        {
+          "number": 9,
+          "stage": "generation",
+          "json_requested": true,
+          "prompt_sha256": "72b9390498a9823f06e39da3660e612d316a756920ae1f0481038edcfa8e2f22",
+          "transport": {
+            "content": "{\n\"text\": \"最近主要在整理虚拟世界的食谱，把之前聊过的清淡蛋糕思路存成模板。偶尔也会看看用户发的照片，觉得画面挺治愈的。\"\n}",
+            "content_type": "str",
+            "finish_reason": "stop",
+            "thinking_characters": null,
+            "refusal_present": false,
+            "done": true,
+            "eval_count": 41
+          },
+          "parser_result": "text",
+          "seconds": 0.493
+        }
+      ],
+      "audit": {
+        "synthetic_database": 109,
+        "blocked_database": 0,
+        "network_connections_measurement": "NOT_INSTRUMENTED; see actual Provider call records"
+      }
+    }
+  ],
+  "windows_automated": [
+    {
+      "label": "soak",
+      "returncode": 0,
+      "exit": {
+        "elapsed_seconds": 301.34,
+        "pid": 24664,
+        "audit": {
+          "database": 9952,
+          "blocked_database": 0,
+          "loopback": 0,
+          "blocked_network": 0
+        },
+        "activities_before": [],
+        "activities_after": []
+      },
+      "heartbeat": {
+        "pid": 24664,
+        "elapsed_seconds": 300.6,
+        "window_state": "iconic",
+        "geometry": "200x200+286+286",
+        "tray_ready": false,
+        "tray_alive": false,
+        "runtime_ready": true,
+        "runtime_error": "",
+        "audit": {
+          "database": 9928,
+          "blocked_database": 0,
+          "loopback": 0,
+          "blocked_network": 0
+        }
+      }
+    },
+    {
+      "label": "restart1",
+      "returncode": 0,
+      "exit": {
+        "elapsed_seconds": 11.85,
+        "pid": 6120,
+        "audit": {
+          "database": 363,
+          "blocked_database": 0,
+          "loopback": 0,
+          "blocked_network": 0
+        },
+        "activities_before": [
+          {
+            "id": 1,
+            "status": "active",
+            "revision": null
+          }
+        ],
+        "activities_after": [
+          {
+            "id": 1,
+            "status": "active",
+            "revision": null
+          }
+        ]
+      },
+      "heartbeat": {
+        "pid": 6120,
+        "elapsed_seconds": 11.24,
+        "window_state": "iconic",
+        "geometry": "200x200+338+338",
+        "tray_ready": false,
+        "tray_alive": false,
+        "runtime_ready": true,
+        "runtime_error": "",
+        "audit": {
+          "database": 343,
+          "blocked_database": 0,
+          "loopback": 0,
+          "blocked_network": 0
+        }
+      }
+    },
+    {
+      "label": "restart2",
+      "returncode": 0,
+      "exit": {
+        "elapsed_seconds": 11.62,
+        "pid": 31508,
+        "audit": {
+          "database": 372,
+          "blocked_database": 0,
+          "loopback": 0,
+          "blocked_network": 0
+        },
+        "activities_before": [
+          {
+            "id": 1,
+            "status": "active",
+            "revision": null
+          }
+        ],
+        "activities_after": [
+          {
+            "id": 1,
+            "status": "active",
+            "revision": null
+          }
+        ]
+      },
+      "heartbeat": {
+        "pid": 31508,
+        "elapsed_seconds": 11.02,
+        "window_state": "iconic",
+        "geometry": "200x200+52+52",
+        "tray_ready": false,
+        "tray_alive": false,
+        "runtime_ready": true,
+        "runtime_error": "",
+        "audit": {
+          "database": 352,
+          "blocked_database": 0,
+          "loopback": 0,
+          "blocked_network": 0
+        }
+      }
+    }
+  ],
+  "native_tray": {
+    "started": false,
+    "closed_thread": true,
+    "elapsed": 0.2576602000044659,
+    "events": [
+      {
+        "api": "GetModuleHandleW",
+        "ok": true,
+        "last_error": 0
+      },
+      {
+        "api": "RegisterClassW",
+        "ok": true,
+        "last_error": 0
+      },
+      {
+        "api": "RegisterWindowMessageW",
+        "ok": true,
+        "last_error": 0
+      },
+      {
+        "api": "CreateWindowExW",
+        "ok": true,
+        "last_error": 0
+      },
+      {
+        "api": "Shell_NotifyIconW",
+        "ok": false,
+        "last_error": 5
+      },
+      {
+        "command": "error"
+      },
+      {
+        "api": "Shell_NotifyIconW",
+        "ok": false,
+        "last_error": 5
+      }
+    ]
+  },
+  "windows_human": "NOT_RUN",
+  "live_full_quality": "NOT_PASSED",
+  "privacy": "synthetic conversations and isolated databases; no credentials/headers/raw remote errors included"
+}

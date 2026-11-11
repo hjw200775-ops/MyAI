@@ -64,6 +64,7 @@ class ReplyEvent:
     reply: str
     saved_memory: str | None = None
     persisted: bool = False           # 回复是否已作为 assistant 消息写入数据库
+    reply_epoch: int | None = None    # 兼容旧事件；新结果绑定前台请求代次
 
 
 @dataclass(frozen=True)

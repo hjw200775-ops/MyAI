@@ -255,6 +255,8 @@ class PresenceRepository:
             ''')
             from core.presence_cleanup import install
             install(c)
+            from core.interaction_decision import initialize
+            initialize(c)
             for spec in self.topic_specs:
                 c.execute('''INSERT OR IGNORE INTO presence_topic(topic,stance,reason,source_ref)
                     VALUES(?,?,?,?)''', (spec.topic,spec.stance,spec.reason,spec.source_ref))
@@ -371,6 +373,10 @@ class PresenceRepository:
                     raise ValueError('unknown_input_event')
                 c.execute('INSERT INTO presence_input_source VALUES(?,?,?)',(event_id,source_id,cid))
                 controls = classify_all(text)
+                from core.interaction_decision import record_input, receipt_feedback
+                self.attention_snapshot(cid,c=c,now=self.now())
+                record_input(c,source,controls,self.now())
+                receipt_feedback(c,cid,source_id,text,controls)
                 for topic, aliases in TOPICS.items():
                     if text in tuple('我们聊聊'+label for label in aliases):
                         c.execute('INSERT OR REPLACE INTO presence_episode VALUES(?,?)',(topic,source_id))
@@ -437,9 +443,7 @@ class PresenceRepository:
             ORDER BY f.source_id DESC LIMIT 1''',(conversation_id,topic)).fetchone()
         if not row:
             return False
-        return not c.execute('''SELECT 1 FROM presence_opinion_revision r
-            JOIN messages m ON m.id=r.source_id AND m.conversation_id=r.conversation_id
-            WHERE r.conversation_id=? AND r.topic=? AND r.source_id>?''',(conversation_id,topic,row[0])).fetchone()
+        return not any(r['topic']==topic and r['source_id']>row[0] for r in self.valid_opinion_revisions(c,conversation_id))
 
     def soft_reply(self, c, source_id):
         row = c.execute("""SELECT s.* FROM presence_soft_source s JOIN messages m ON m.id=s.source_id
@@ -671,7 +675,7 @@ class PresenceRepository:
                 raise ValueError('unsupported_attention_policy')
             decayed_score(row['score'],row['updated_at'],now)
         for spec in self.topic_specs:
-            c.execute('INSERT OR IGNORE INTO presence_attention VALUES(?,?,?,?,?)',
+            c.execute('INSERT OR IGNORE INTO presence_attention(conversation_id,topic,score,updated_at,policy_version) VALUES(?,?,?,?,?)',
                       (cid,spec.topic,ATTENTION_POLICY.initial_score,now,ATTENTION_POLICY.version))
         return tuple(dict(topic=row['topic'],score=decayed_score(row['score'],row['updated_at'],now),
                           policy_version=row['policy_version'])
@@ -750,18 +754,31 @@ class PresenceRepository:
                           world='character', epistemic_type='thought')
                      for r in c.execute('SELECT * FROM presence_topic ORDER BY topic')
                      if r['topic'] not in denied and r['topic'] in self.topic_policies)
-        revisions = c.execute('''SELECT r.* FROM presence_opinion_revision r
-            JOIN messages m ON m.id=r.source_id AND m.role='user' AND m.conversation_id=r.conversation_id
-            WHERE r.conversation_id=? ORDER BY r.source_id DESC''',(conversation_id,)).fetchall()
+        revisions = self.valid_opinion_revisions(c,conversation_id)
         latest = {}
         for revision in revisions:
             latest.setdefault(revision['topic'],revision)
         result = tuple({**item, 'stance':latest[item['topic']]['stance'],
                         'reason':latest[item['topic']]['reason'],
                         'source_ref':'user_message:'+str(latest[item['topic']]['source_id'])+':'+latest[item['topic']]['policy_version'],
-                        'evidence_source_id':latest[item['topic']]['source_id'], 'evidence_type':'user_stated_fact'}
+                        'evidence_source_id':latest[item['topic']]['source_id'], 'evidence_type':'user_stated_fact',
+                        'updated_at':latest[item['topic']]['created_at']}
                        if item['topic'] in latest else item for item in result)
         return result
+
+    def valid_opinion_revisions(self,c,conversation_id):
+        from core.epistemic import source_current,source_digest
+        revisions = c.execute('''SELECT r.*,m.content,m.created_at FROM presence_opinion_revision r
+            JOIN messages m ON m.id=r.source_id AND m.role='user' AND m.conversation_id=r.conversation_id
+            WHERE r.conversation_id=? ORDER BY r.source_id DESC''',(conversation_id,)).fetchall()
+        valid=[]
+        for revision in revisions:
+            spec=self.topic_policies.get(revision['topic'])
+            rule=spec.evidence(revision['content']) if spec else None
+            if (rule is not None and (rule.stance,rule.reason,rule.version)==(revision['stance'],revision['reason'],revision['policy_version'])
+                    and source_current(c,revision['source_id'],source_digest(revision),conversation_id,claim=rule.statement)):
+                valid.append(revision)
+        return valid
 
     def advance_topic(self, c, source_ref, topic=None):
         """Consume only a frozen stage, inside the original delivery transaction."""

@@ -333,7 +333,7 @@ class SettingsPage(ctk.CTkFrame):
             self._background_values[key] = value
             ctk.CTkSwitch(background_card,text=label,variable=value,
                 command=self._toggle_background).pack(anchor='w',padx=SPACING.lg,pady=SPACING.sm)
-        _body_label(background_card,'虚拟世界构思和主动交流遵守总开关、预览、暂停与后台权限；夜间降低闲聊和弹窗。关闭后台运行时，× 最小化到任务栏；真正退出请用托盘“退出 MyAI”。')
+        _body_label(background_card,'虚拟世界构思和主动交流遵守总开关、预览、暂停与后台权限；夜间降低闲聊和弹窗。托盘不可用时，× 正常退出；托盘可用且关闭后台运行时，× 最小化到任务栏，可用托盘“退出 MyAI”彻底退出。')
         self._desktop_status = ctk.CTkLabel(background_card,text='',justify='left',anchor='w',
             wraplength=SIZE.content_max-64,font=theme.font(FONT.sm))
         self._desktop_status.pack(fill='x',padx=SPACING.lg,pady=(0,SPACING.sm))

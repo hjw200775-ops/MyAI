@@ -2,6 +2,12 @@
 import re
 
 
+def asks_current_preference(query):
+    """A direct question about the character's current tastes."""
+    return bool(re.search(r'(?:^|[，。；！？?])\s*你(?:自己)?(?:是)?(?:很|挺|比较|也|更)?'
+                          r'(?:喜欢|爱)[^，。；！？?]{1,24}(?:吗|么)[？?。]?$', query.strip()))
+
+
 def reply_task(facts,query,anchor=''):
     """One conversational task for writer and reviewer; no world mutation.
 
@@ -17,7 +23,7 @@ def reply_task(facts,query,anchor=''):
             or ('书' in facts.get('title','') and '放松' not in query
                 and any(w in query for w in ('更喜欢','更想怎么'))))
     plan=any(w in query for w in ('接下来','下一步','想尝试','准备','打算','想怎么','怎么放松'))
-    kind='disagreement' if vague else 'reason' if reason else 'plan' if plan else 'continue'
+    kind='disagreement' if vague else 'reason' if reason else 'preference' if asks_current_preference(query) else 'plan' if plan else 'continue'
     common=('回应当前这句话，不要求每句话增加新的事实。正常承接可以保留同一想法；'
             '只把旧选择或旧理由换词再播、没有回答本次问点，仍是重复。'
             '愿望和未来计划不证明动作已执行或道具已存在；不编过去经历、身体感受或现有物品。')
@@ -27,6 +33,9 @@ def reply_task(facts,query,anchor=''):
     elif reason:
         aim=('解释当前意愿或取舍，也可以坦率说明只是想这样、没有特别或更多理由。'
              '不强迫创造新的理由或经历；不能把原选择换个说法冒充解释，也不能把旧理由假装成新理由。')
+    elif kind=='preference':
+        aim=('回答此刻的兴趣；整理某处不表示喜欢在那里做某事。可以说明自己的当前兴趣，'
+             '也可以坦率说还不确定。不引用整理进展，不编过往经历。')
     elif plan and finished:
         aim=('原活动已完成且没有待办。休息、犹豫、暂时没有下一件事都是完整回答。'
              '用户问怎样放松也不要求列操作步骤，不重新安排收拾、找物品或使用新道具。')

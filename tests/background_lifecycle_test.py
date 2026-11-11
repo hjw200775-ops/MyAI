@@ -54,13 +54,43 @@ class Lifecycle(unittest.TestCase):
         d=self.desktop(); d.request_close()
         self.assertEqual(self.app.mode,'withdrawn'); self.assertFalse(self.controller.closed)
 
-    def test_no_tray_falls_back_to_accessible_taskbar(self):
+    def test_no_tray_close_exits_and_cleans_controller(self):
         d=self.desktop(False); d.request_close()
-        self.assertEqual(self.app.mode,'iconic'); self.assertFalse(self.app.destroyed)
+        self.assertTrue(self.app.destroyed); self.assertTrue(self.controller.closed)
+        self.assertTrue(d.closed); self.assertFalse(self.tray.alive)
 
     def test_background_setting_off_minimizes_without_exit(self):
         d=self.desktop(); self.controller.set_background_settings(background_enabled=False)
         d.request_close(); self.assertEqual(self.app.mode,'iconic')
+
+    def test_tray_lost_after_start_close_exits_and_cancels_late_work(self):
+        d=self.desktop(); self.pipeline(welcome=True)
+        self.tray.alive=False
+        d.request_close()
+        self.assertTrue(d.closed); self.assertTrue(self.controller.closed)
+        self.assertTrue(self.app.destroyed)
+        self.assertTrue(self.controller.proactive_runtime.closed)
+        d.enqueue('open',self.cid);d.pump()
+        self.assertEqual(self.app.shown,[])
+
+    def test_no_tray_exit_is_idempotent(self):
+        d=self.desktop(False)
+        with patch.object(self.app,'destroy',wraps=self.app.destroy) as destroy:
+            d.request_close();d.request_close();d.exit()
+            destroy.assert_called_once()
+
+    def test_cleanup_error_still_closes_tray_and_destroys_window(self):
+        d=self.desktop(False)
+        with patch.object(self.controller,'close',side_effect=RuntimeError('synthetic cleanup error')):
+            with self.assertRaises(RuntimeError):d.request_close()
+        self.assertFalse(self.tray.alive);self.assertTrue(self.app.destroyed)
+
+    def test_lost_tray_restores_hidden_window_then_allows_normal_exit(self):
+        d=self.desktop();d.request_close()
+        self.tray.alive=False;d.enqueue('error');d.pump()
+        self.assertEqual(self.app.mode,'iconic')
+        self.assertIn('退出',self.controller.desktop_status)
+        d.request_close();self.assertTrue(self.app.destroyed)
 
     def test_tray_callback_is_queued_until_main_thread(self):
         d=self.desktop(); d.request_close()
@@ -309,10 +339,12 @@ class ApplicationWiring(unittest.TestCase):
              patch('ui.app.ctk.set_default_color_theme'),patch('ui.app.ensure_avatar_exists'), \
              patch('ui.app.ChatController') as controller,patch('ui.app.MainWindow') as window, \
              patch('core.companion_runtime.attach_companion') as attach, \
-             patch('core.desktop_lifecycle.DesktopLifecycle') as desktop:
+             patch('core.desktop_lifecycle.DesktopLifecycle') as desktop, \
+             patch('ui.app.check_startup_configuration') as preflight:
             app=create_app()
             attach.assert_called_once_with(app,controller.return_value)
             app.protocol.assert_called_once_with('WM_DELETE_WINDOW',desktop.return_value.request_close)
+            preflight.assert_called_once_with(app,controller.return_value)
 
     def test_failed_desktop_startup_destroys_partial_application(self):
         from ui.app import create_app

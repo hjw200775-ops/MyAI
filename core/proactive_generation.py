@@ -49,7 +49,21 @@ def invitation_issue(text,kind):
     return ''
 
 
-def generate(provider, messages, cancelled, *, required=False):
+def provider_failure_reason(provider, exc):
+    """Shared safe classification; no probes, fallback provider or error body."""
+    from llm.diagnostics import ProviderCallError
+    code=getattr(exc,'code',None)
+    if code in ('empty_response','response_truncated','model_refused','thinking_only','invalid_response'):
+        return 'model_refused' if code=='model_refused' else 'model_empty_response' if code=='empty_response' else 'model_response_incomplete'
+    if getattr(exc,'configuration',False) or getattr(exc,'status_code',None) in (401,403) or type(exc).__name__ in ('LocalValidationError','AuthenticationError','PermissionDeniedError'):
+        return 'configuration_required'
+    if isinstance(exc,(ProviderCallError,OSError,TimeoutError)) or type(exc).__name__ in ('APIConnectionError','APITimeoutError'):
+        local=getattr(getattr(provider,'config',None),'provider',None)=='ollama'
+        return 'waiting_local_model' if local else 'provider_unavailable'
+    return 'generation_failed'
+
+
+def generate(provider, messages, cancelled, *, required=False, timeout=60):
     """Return structured outcomes, never user-visible transport error strings."""
     if cancelled.is_set():
         return '', 'cancelled'
@@ -58,17 +72,10 @@ def generate(provider, messages, cancelled, *, required=False):
         if required:
             fields['send']['enum'] = [True]
             fields['text']['minLength'] = 1
-        raw = provider.chat(messages, response_format=structured_format(provider,fields),timeout=60)
+        raw = provider.chat(messages, response_format=structured_format(provider,fields),timeout=timeout)
     except Exception as exc:
         # No fallback provider lookup, connection checks or sensitive exception text.
-        from llm.diagnostics import ProviderCallError
-        config = getattr(provider, 'config', None)
-        local = getattr(config, 'provider', None) == 'ollama'
-        if getattr(exc, 'configuration', False) or getattr(exc, 'status_code', None) in (401,403) or type(exc).__name__ in ('LocalValidationError','AuthenticationError','PermissionDeniedError'):
-            return '', 'configuration_required'
-        if isinstance(exc, (ProviderCallError, OSError, TimeoutError)):
-            return '', 'waiting_local_model' if local else 'provider_unavailable'
-        return '', 'generation_failed'
+        return '', provider_failure_reason(provider,exc)
     if cancelled.is_set():
         return '', 'cancelled'
     try:
@@ -81,3 +88,16 @@ def generate(provider, messages, cancelled, *, required=False):
         return (text.strip(), '') if acceptable(text) else ('', 'invalid_output')
     except (ValueError, TypeError):
         return '', 'invalid_output'
+
+
+def generate_with_empty_recovery(provider, messages, cancelled, *, required=False):
+    """Give an empty transport body one fresh attempt inside the same ticket."""
+    result = generate(provider, messages, cancelled, required=required, timeout=50)
+    if result[1] != 'model_empty_response':
+        return result
+    retry = [*messages, {'role':'user','content':
+        '刚才没有收到正文。根据同一份上下文重新决定，输出完整的 JSON 对象。'
+        '选择发送时 text 必须包含实际正文；允许沉默时用 send=false 表达。'}]
+    # Both generation calls and the 15s independent review fit the existing
+    # worker budget. Cancellation still suppresses the retry and late commit.
+    return generate(provider, retry, cancelled, required=required, timeout=35)

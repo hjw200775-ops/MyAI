@@ -1,0 +1,32 @@
+{
+  "relative_to": "MyAI_V1.7.10_Ollama_Closeout_Candidate.zip",
+  "baseline_sha256": "24da8f1c09324ca729d20dfa3aa6be7d0f62858694a0a977798caf06a0bdbada",
+  "modified": [
+    "README.md",
+    "ai.py",
+    "context.py",
+    "core/active_companion.py",
+    "core/autonomous_runtime.py",
+    "core/dialogue_context.py",
+    "core/grounded_dialogue.py",
+    "core/life_reply_context.py",
+    "core/proactive_policy.py",
+    "core/unanchored_dialogue.py"
+  ],
+  "added": [
+    "docs/FINALFIX_20261111.md",
+    "docs/verification/OFFLINE_20261111.json",
+    "docs/verification/RECEIPTS_20261111.json",
+    "tests/desk_life_grounding_test.py",
+    "tests/live_evidence_recovery_test.py",
+    "tests/share_offer_reply_test.py",
+    "使用说明.md",
+    "使用说明.txt"
+  ],
+  "removed_runtime_or_required_files": [],
+  "regenerated": [
+    "MANIFEST.json",
+    "SHA256SUMS.txt"
+  ],
+  "note": "Public .env.example restored byte-for-byte from frozen archive; no real .env bundled."
+}

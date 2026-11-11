@@ -2,17 +2,20 @@ from contextvars import ContextVar
 from contextlib import contextmanager
 
 _request_provider = ContextVar("request_provider", default=None)
+_request_cancel = ContextVar("request_cancel", default=None)
 
 @contextmanager
-def text_provider_scope(provider):
+def text_provider_scope(provider, *, cancelled=None):
     token = _request_provider.set(provider)
+    cancel_token = _request_cancel.set(cancelled if cancelled is not None else _request_cancel.get())
     try:
         yield
     finally:
+        _request_cancel.reset(cancel_token)
         _request_provider.reset(token)
 
 import json
-from llm.diagnostics import report_error
+from llm.diagnostics import ProviderCallError, report_error
 from context import CONTEXT_MESSAGE_LIMIT, ContextOptions, default_context_builder
 from time_context import default_time_service
 from emotion import change_emotion
@@ -40,17 +43,46 @@ def _llm_chat(messages, *, response_format=None, timeout=None, temperature=None)
 
 
 class ReplyQualityError(ValueError):
-    pass
+    def __init__(self, message, *, reason='reply_quality'):
+        super().__init__(message)
+        self.reason = reason
+
+
+def _quality_failure(reason, *, grounded=False):
+    from core.epistemic import FACT_RETRY_HINTS
+    if reason in FACT_RETRY_HINTS:
+        detail = '仍有缺乏依据的现实陈述或引用'
+    elif reason in ('invalid_output', 'empty_response'):
+        detail = '模型未返回可核对的回复格式'
+    elif reason in ('unrecorded_own_history', 'unrecorded_history', 'ungrounded_expression',
+                    'invalid_life_records'):
+        detail = '生活陈述未通过记录核对'
+    elif reason == 'cancelled':
+        return ReplyQualityError('已停止本次回复。', reason=reason)
+    elif reason in ('character_preference', 'unsupported_character_flip'):
+        detail = '回复与有依据的角色偏好不一致'
+    elif grounded:
+        detail = '生活接话未通过记录核对或质量检查'
+    else:
+        detail = '回复仍有重复或未通过质量检查'
+    return ReplyQualityError(f'本轮未保存回复：{detail}。你的消息已保留。', reason=reason)
 
 
 def _followup_quality(messages,frame,text):
+    from core.epistemic import fiction_requested, state_of
+    if fiction_requested(frame.query) or state_of(frame.query)=='hypothesis':
+        # This task is imagined, not an assertion about a saved life event.
+        # Persistent boundary validation still runs before any commit.
+        return ''
     daily=('【与你这轮聊天有关的生活记忆】' in messages[0]['content']
            and not any(w in frame.query for w in ('写诗','诗歌','散文','比喻','哲学','人生','孤独','存在','意义','抽象','深聊','详细','展开')))
     if not frame.follows or (not daily and frame.mode!='disagree' and not any(w in frame.query for w in ('为什么','接下来','下一步'))):
         return ''
     from core.proactive_generation import structured_format,json_object
-    from core.grounded_dialogue import read_facts
+    from core.grounded_dialogue import read_facts, reply_facts
     packet_facts=read_facts(messages[0]['content'])
+    if packet_facts:
+        packet_facts=reply_facts(packet_facts,frame.query)
     facts=({k:packet_facts.get(k,'') for k in ('title','status','progress','purpose','thought','next_step','done_when')} if packet_facts else
            messages[0]['content'].partition('【与你这轮聊天有关的生活记忆】')[2][:500])
     if packet_facts:
@@ -185,7 +217,8 @@ def _followup_quality(messages,frame,text):
             '已记录活动的progress决定已完成什么，next_step只是未做打算。把已完成结果重新当成未满足条件、没有新目的又重做已完成动作、操作步骤没有合理联系，均为OFF_TOPIC。候选中任何一个分句跑题都不能ALLOW。'+
             '比起、宁愿引出的备选做法是比较，不表示它已经发生；要核对比较是否解释当前选择，不能只因出现备选做法就判跑题。比较与当前选择无关或重说旧理由仍需拒绝。'+
             ('不写抒情散文或空泛道理，否则POETIC。' if daily else '')+
-            'evidence只选择候选中最能回应问题或暴露缺陷的原文片段，不编造上句内容。再给decision，拿不准为UNCERTAIN。'},
+            'evidence只选择候选中最能回应问题或暴露缺陷的原文片段，不编造上句内容。再给decision，拿不准为UNCERTAIN。'
+            '只返回 JSON {"evidence":"候选原文片段","decision":"ALLOW或REPEAT或OFF_TOPIC或POETIC或UNCERTAIN"}，不添加reason等其他字段。'},
             *calibration,{'role':'user','content':json.dumps(({'小悠上一句原文':frame.anchor[:650],'用户当前问句':frame.query[:600],
                 **({'已记录活动':facts} if packet_facts else {}),'小悠候选原文':text[:1600]} if small else
                 {'previous':frame.anchor[:650],'question':frame.query[:600],
@@ -195,7 +228,9 @@ def _followup_quality(messages,frame,text):
                  'decision':{'type':'string','enum':['ALLOW','REPEAT','OFF_TOPIC','POETIC','UNCERTAIN']}}),timeout=15,temperature=0)
         data=json_object(raw)
         if (not isinstance(data,dict) or set(data)!={'decision','evidence'}
-                or not isinstance(data['evidence'],str) or not 1<=len(data['evidence'])<=120):
+                or not isinstance(data['evidence'],str) or not 1<=len(data['evidence'])<=120
+                or not isinstance(data['decision'],str)
+                or data['decision'] not in ('ALLOW','REPEAT','OFF_TOPIC','POETIC','UNCERTAIN')):
             return 'followup_review_invalid'
         if small and data['evidence'] not in evidence_options:return 'followup_review_invalid'
         return '' if data['decision']=='ALLOW' or (data['decision']=='POETIC' and not daily) else 'semantic_'+str(data['decision'])
@@ -206,18 +241,45 @@ def _followup_quality(messages,frame,text):
 def _confirmed_followup_review_issue(frame,text,issue):
     # Ordinary retries and grounded life replies bind the same negative,
     # unavailable and uncertain verdicts. Similar words cannot overrule them.
-    return bool(issue)
+    return not (isinstance(issue,str) and issue=='')
 
 
 def _text_reply(messages,conversation_id=None):
     provider=_request_provider.get() or get_default_provider()
     with text_provider_scope(provider):
-        return _text_reply_scoped(messages,conversation_id)
+        result = _text_reply_scoped(messages,conversation_id)
+        _check_fact_reply(result,messages)
+        return result
+
+
+def _fact_reply_issue(text, messages, query):
+    from core.epistemic import reply_issue, read_records
+    return reply_issue(text, read_records(messages), query)
+
+
+def _check_fact_reply(text,messages):
+    from core.dialogue_context import frame_for
+    from core.character_state import read,reply_issue as role_issue
+    from core.epistemic import fiction_requested,state_of
+    query=frame_for(messages[1:]).query
+    issue=_fact_reply_issue(text,messages,query)
+    if issue:
+        raise _quality_failure(issue)
+    if not (fiction_requested(query) or state_of(query)=='hypothesis') and role_issue(text,read(messages[0]['content'])):
+        raise _quality_failure('character_preference')
 
 
 def _text_reply_scoped(messages,conversation_id=None):
-    from core.dialogue_context import frame_for,followup_issue,life_reply_issue
+    from core.dialogue_context import (frame_for,followup_issue,life_reply_issue,exchange_issue,
+                                       asks_recent_action,sharing_issue)
     frame=frame_for(messages[1:])
+    def fact_check(text):
+        return _fact_reply_issue(text, messages, frame.query)
+
+    def exchange_check(text):
+        from core.character_state import read,reply_issue as role_issue
+        from core.epistemic import fiction_requested,state_of
+        return exchange_issue(text,messages[1:]) or ('' if fiction_requested(frame.query) or state_of(frame.query)=='hypothesis' else role_issue(text,read(messages[0]['content'])))
     previous=[m['content'] for m in messages[1:] if m.get('role')=='assistant' and isinstance(m.get('content'),str)]
     users=[m['content'] for m in messages[1:] if m.get('role')=='user' and isinstance(m.get('content'),str)]
     if frame.follows and conversation_id is not None:
@@ -231,20 +293,35 @@ def _text_reply_scoped(messages,conversation_id=None):
     provider=_request_provider.get()
     from core.grounded_dialogue import read_facts,supported_model,generate as grounded_generate
     facts=read_facts(messages[0]['content'])
-    casual_unanchored=(supported_model(provider) and facts is None and not frame.follows and frame.mode!='task'
+    from core.epistemic import fiction_requested, state_of
+    imagined=fiction_requested(frame.query) or state_of(frame.query)=='hypothesis'
+    from core.dialogue_context import asks_world
+    empty_world_query=(not imagined and facts is None and asks_world(frame.query)
+                       and any(marker in messages[0]['content'] for marker in ('还没有具体的活动进展可以分享','【生活记录暂不可用】')))
+    casual_unanchored=(not imagined and facts is None and not frame.follows and frame.mode!='task'
         and len(frame.query)<80 and not any(w in frame.query for w in ('写故事','编故事','写小说','角色扮演','演一段','写诗','诗歌','散文','详细','展开','假设','假如')))
     def unanchored_issue(text):
-        if not casual_unanchored:return ''
-        from core.unanchored_dialogue import issue
-        return issue(text,users)
+        from core.unanchored_dialogue import issue, own_experience_issue
+        if not imagined and facts is None and frame.mode!='task':
+            problem = own_experience_issue(text,no_life_records=empty_world_query)
+            if problem:
+                return problem
+        if casual_unanchored or empty_world_query:
+            return issue(text,users,no_life_records=empty_world_query)
+        return ''
     if casual_unanchored:
         from core.unanchored_dialogue import completed_user_work
         if completed_user_work(users):
             messages=[{**messages[0],'content':messages[0]['content']+
                 '\n对方是在分享已经收拾完成的近况，不是在求整理方案。接这件已经完成的小事，说一两句自己的反应；不要重新问准备怎么整理，也不替自己补一段类似经历。'},*messages[1:]]
+    no_record_report=not imagined and facts is None and asks_recent_action(frame.query)
+    if no_record_report:
+        messages=[{**messages[0],'content':messages[0]['content']+
+            '\n当前没有可核对的小悠活动进展。用户问刚才做什么时，坦率说明无法确认即可；'
+            '不要为了接话编整理、听歌、看图片或用户久未出现的经历。'},*messages[1:]]
     if supported_model(provider) and '【生活事实数据】' in messages[0]['content'] and facts is None:
-        raise ReplyQualityError('生活记录格式未通过核对，本次未保存正文。')
-    if (facts and supported_model(provider) and frame.mode not in ('task','change')
+        raise _quality_failure('invalid_life_records')
+    if (not imagined and facts and supported_model(provider) and frame.mode not in ('task','change')
             and len(frame.query)<80 and not any(w in frame.query for w in ('写诗','诗歌','散文','比喻','详细','展开','深聊'))):
         import threading
         # Keep complete persistent boundaries; related life preferences are in facts. Only the ordinary
@@ -252,12 +329,14 @@ def _text_reply_scoped(messages,conversation_id=None):
         system=messages[0]['content'];markers=('【用户设定的交流边界】',)
         starts=[system.index(m) for m in markers if m in system]
         boundaries=system[min(starts):] if starts else ''
-        result,error=grounded_generate(provider,facts,frame.query,previous,threading.Event(),
-            boundary_prompt=boundaries,check=lambda text:followup_issue(text,frame,previous,users) or life_reply_issue(text,system,frame.query) or _followup_quality(messages,frame,text),
+        from core.character_state import read,render
+        boundaries+='\n'+render(read(system))
+        result,error=grounded_generate(provider,facts,frame.query,previous,_request_cancel.get() or threading.Event(),
+            boundary_prompt=boundaries,check=lambda text:fact_check(text) or exchange_check(text) or followup_issue(text,frame,previous,users) or life_reply_issue(text,system,frame.query) or _followup_quality(messages,frame,text),
             user_turn=True,dialogue_anchor=frame.anchor if frame.follows else '',dialogue_history=messages[1:])
-        if error:raise ReplyQualityError('这次生活接话未通过记录核对，未保存补编或重复的正文，请再试一次。')
+        if error:raise _quality_failure(error, grounded=True)
         return result
-    short_life=(frame.follows and '【与你这轮聊天有关的生活记忆】' in messages[0]['content']
+    short_life=(not imagined and frame.follows and '【与你这轮聊天有关的生活记忆】' in messages[0]['content']
                 and getattr(getattr(provider,'config',None),'provider',None)=='ollama'
                 and getattr(provider.config,'model','').rsplit('/',1)[-1].lower()=='qwen3.5:2b'
                 and len(frame.query)<80
@@ -275,11 +354,39 @@ def _text_reply_scoped(messages,conversation_id=None):
         except (ValueError,TypeError):
             result=''
     else:
-        result=_llm_chat(messages)
-    if not isinstance(result,str) or not result.strip():
-        raise ValueError('empty response')
-    result=result.strip()
-    if unanchored_issue(result) or followup_issue(result,frame,previous,users) or (short_life and life_reply_issue(result,messages[0]['content'],frame.query)) or _followup_quality(messages,frame,result):
+        try:
+            result=_llm_chat(messages)
+        except ProviderCallError as exc:
+            if exc.code!='empty_response':
+                raise
+            result=''
+    def local_issue(text):
+        if not imagined:
+            problem = sharing_issue(text, frame.mode)
+            if problem:
+                return problem
+            if asks_recent_action(frame.query):
+                from core.unanchored_dialogue import recent_action_issue
+                problem = recent_action_issue(text, facts)
+                if problem:
+                    return problem
+        return (exchange_check(text) or fact_check(text) or unanchored_issue(text)
+                or followup_issue(text, frame, previous, users)
+                or (life_reply_issue(text, messages[0]['content'], frame.query) if short_life else ''))
+
+    def review_issue(text):
+        issue = _followup_quality(messages, frame, text)
+        if _confirmed_followup_review_issue(frame, text, issue):
+            return issue if isinstance(issue, str) else 'followup_review_invalid'
+        return ''
+
+    result = result.strip() if isinstance(result, str) else ''
+    problem = (local_issue(result) or review_issue(result)) if result else (
+        'invalid_output' if short_life else 'empty_response')
+    if problem:
+        cancelled = _request_cancel.get()
+        if cancelled is not None and cancelled.is_set():
+            raise _quality_failure('cancelled')
         # Same captured provider and boundary-bearing system prompt, one fresh
         # attempt. Never trim, replay or save a rejected body as a new reply.
         import re
@@ -291,41 +398,69 @@ def _text_reply_scoped(messages,conversation_id=None):
         retry_system=messages[0]['content'].replace(
             '上一条你实际说过的话（引用资料）：'+quote(frame.anchor,360),
             '此前表达的一个要点（仅作资料，不照抄）：'+quote(point,100))
+        from core.life_reply_context import reply_task
+        retry_task=reply_task(facts,frame.query,frame.anchor) if facts else None
         retry=[{'role':'system','content':retry_system+
             '\n【本次只接当前话题】前一次表达不合适，重新写。直接回应用户当前问点，再补一个新看法。'
-            '日常接话用两到四句自然口语，具体说这件东西哪里好用、哪里麻烦或打算改哪里。'
+            '围绕当前话题给出具体反应、理由或看法，情绪分享先接住感受；说清就停，不要求追加问题。'
             '没有被问到深层意义时，不写诗意比喻，不把小事升华成人生、关系、孤独或存在的道理。'
             '不复述背景、重新开场、表演动作或解释模型训练。'
             '已说过的话仅为资料，不照抄；关于下一步只说打算，不声称已经执行。'
-            '直接用我和你交流，不用“用户”称呼对方，不声称录下或观察过对方。'},messages[-1]]
+            '直接用我和你交流，不用“用户”称呼对方，不声称录下或观察过对方。'},*messages[1:]]
         if casual_unanchored:
             retry[0]['content']+='\n这轮没有选定小悠的生活经历记录。只接对方刚说的事，不添小悠或对方未记录的昨天、上周或做过的事，不写括号动作。'
-        if '为什么' in frame.query:
+        if retry_task:
+            retry[0]['content']=retry_system+'\n【本轮接话任务】'+retry_task['guidance']+(
+                '\n前一次表达未通过检查，请重新回应当前问点。只使用有效记录，不编经历；'
+                '保持日常口语，不重播旧正文，不把内部检查过程写进回复。')
+        if frame.mode in ('story_offer','story_pause','song_offer'):
+            retry[0]['content']=retry_system+'\n前一稿未通过检查，改用一两句自然接话。\n'+frame.render()
+        if frame.mode=='story_offer':
+            # The full opening is copyable text, not an unanswered question.
+            # Keep the original history for all validators; only the rewrite
+            # writer receives the actual current offer without the old opener.
+            quoted='上一条你实际说过的话（引用资料）：'+quote(frame.anchor,360)
+            retry[0]['content']=retry[0]['content'].replace(quoted,'对方已表示有故事；现在只邀请开始讲或表示愿意听，不再问有没有故事。')
+            retry=[retry[0],{'role':'user','content':frame.query}]
+        if no_record_report:
+            retry[0]['content']+='\n本轮没有可核对的活动进展；只说明还不能确认，不补新经历，也不反问或转聊自己的新计划。'
+        from core.epistemic import FACT_RETRY_HINTS
+        if problem in FACT_RETRY_HINTS:
+            retry[0]['content'] += '\n' + FACT_RETRY_HINTS[problem]
+        elif problem in ('unrecorded_own_history', 'unrecorded_history'):
+            retry[0]['content'] += '\n没有有效记录支持这段经历。只谈有依据的活动、眼下看法或明确的打算。'
+        if problem in ('repeated_question', 'answered_plan_question'):
+            retry[0]['content']+='\n用户已提供的时间、偏好和计划保留在原话中。接着这些信息回应，不再换词询问或确认同一件事；说清就停，可以不提问。计划只作为打算，不能说成已经完成。'
+        if not retry_task and '为什么' in frame.query:
             retry[0]['content']+='\n补充一个前一句没有说过的新原因或权衡，不只是换词重述结论。'
-        if any(w in frame.query for w in ('接下来','下一步')):
+        if not retry_task and any(w in frame.query for w in ('接下来','下一步')):
             retry[0]['content']+='\n只给与当前活动直接相关的一项具体打算，不换到无关活动，不回避问题，不转而询问对方。'
             if short_life:
                 retry[0]['content']+='优先说明生活记忆中尚未完成的下一步，保留该步骤的关键物品和动作。'
-        if frame.mode=='disagree':
+        if not retry_task and frame.mode=='disagree':
             retry[0]['content']+='\n直接回应具体分歧，可以保留自己的观点并补一个理由；不推断对方不喜欢，不编造对方计划，不擅自换话题。'
         direct_answer=frame.mode in ('answer','disagree') or any(w in frame.query for w in ('为什么','怎么看','想尝试','哪种','看法'))
-        if direct_answer:
+        if direct_answer and not retry_task:
             retry[0]['content']+='\n这次先说自己的答案与一个新理由或下一步打算，不再重复原来的选择题。'
         from core.proactive_generation import structured_format,json_object
         simple=len(frame.query)<80 and not any(w in frame.query for w in ('详细','展开','举例','多说','长一点','具体解释'))
         retry[0]['content']+='\n只输出 JSON {"text":"重新组织的聊天正文"}。'+('只回答当前这一问，八十字左右，说清就停。' if short_life else '正文不超过180字。' if simple else '保留用户要求的解释深度。')
         field={'type':'string','minLength':1,'maxLength':100 if short_life else 240 if simple else 4000}
-        raw=_llm_chat(retry,response_format=structured_format(_request_provider.get() or get_default_provider(),{'text':field}))
+        try:
+            raw=_llm_chat(retry,response_format=structured_format(_request_provider.get() or get_default_provider(),{'text':field}))
+        except ProviderCallError as exc:
+            if exc.code=='empty_response':
+                raise _quality_failure('empty_response') from None
+            raise
         try:
             data=json_object(raw)
             result=data['text'] if isinstance(data,dict) and set(data)=={'text'} else None
         except (ValueError,TypeError):
             result=None
-        if (not isinstance(result,str) or not result.strip() or unanchored_issue(result.strip()) or followup_issue(result.strip(),frame,previous,users)
-                or (short_life and life_reply_issue(result.strip(),messages[0]['content'],frame.query))
-                or _confirmed_followup_review_issue(frame,result.strip(),_followup_quality(messages,frame,result.strip()))):
-            raise ReplyQualityError('这次没能组织好接话内容，未保存重复或不合适的回复，请再试一次。')
-        result=result.strip()
+        result = result.strip() if isinstance(result, str) else ''
+        problem = (local_issue(result) or review_issue(result)) if result else 'invalid_output'
+        if problem:
+            raise _quality_failure(problem)
     return result
 
 
@@ -454,10 +589,12 @@ closeness 根据真诚分享、理解与自然的情感联结变化，不等于�
 
 
 def update_interaction_state(user_input):
+    source=_automatic_memory_source(user_input)
+    if source is None:return False
     result = analyze_interaction(user_input)
     if result is None:
         return False
-    change_emotion(result["happiness"], result["sadness"], result["anger"])
+    change_emotion(result["happiness"], result["sadness"], result["anger"],source=source)
     change_relationship(result["trust"], result["familiarity"], result["closeness"])
     return True
 
@@ -514,11 +651,22 @@ content 必须是简洁、独立、客观的中文记忆，none 时必须为空�
     return {"action": action, "memory_id": memory_id, "content": content, "category": category}
 
 
-def _retain_automatic_memory(content, category, memory_id=None):
+def _automatic_memory_source(user_input,conversation_id=None):
+    from memory import database_connection
+    with database_connection() as conn:
+        row=conn.execute("SELECT * FROM messages WHERE role='user'"+
+            (' AND conversation_id=?' if conversation_id is not None else '')+
+            ' ORDER BY id DESC LIMIT 1', (conversation_id,) if conversation_id is not None else ()).fetchone()
+        return dict(row) if row and row['content'].strip()==str(user_input).strip() else None
+
+
+def _retain_automatic_memory(content, category, memory_id=None, *, source_row=None):
     from memory_retention import classify_automatic_memory, MemoryRetentionService
     kind = classify_automatic_memory(content, category)
     if kind == 'sensitive_inference':
         return False
+    if source_row is not None:
+        return MemoryRetentionService().save_from_source(content,category,source_row,memory_id=memory_id)
     if kind in ('inferred_trait_or_value', 'temporary_state_or_plan'):
         # An inferred/temporary correction cannot overwrite an established fact.
         saved = MemoryRetentionService().save(
@@ -532,11 +680,14 @@ def _retain_automatic_memory(content, category, memory_id=None):
 
 def auto_save_memory(user_input):
     result = analyze_memory(user_input)
+    source = _automatic_memory_source(user_input)
+    if source is None:
+        return None
     changed = False
     if result["action"] == "add":
-        changed = _retain_automatic_memory(result["content"], result["category"])
+        changed = _retain_automatic_memory(result["content"], result["category"],source_row=source)
     elif result["action"] == "update":
-        changed = _retain_automatic_memory(result["content"], result["category"], result["memory_id"])
+        changed = _retain_automatic_memory(result["content"], result["category"], result["memory_id"],source_row=source)
     if changed:
         refresh_system_prompt()
         return result["content"]
@@ -611,9 +762,10 @@ def apply_post_reply_proposal(result, user_input, conversation_id):
     needs_title = bool(conversation and conversation[1] in {"新对话", "默认会话"})
     if not isinstance(result,dict):
         return None,None
+    source = _automatic_memory_source(user_input,conversation_id)
     state = result.get("state")
     required = {"happiness", "sadness", "anger", "trust", "familiarity", "closeness"}
-    if isinstance(state, dict) and set(state) == required and all(
+    if source is not None and isinstance(state, dict) and set(state) == required and all(
             not isinstance(state[key], bool) and isinstance(state[key], (int, float))
             for key in required):
         bounds = {
@@ -622,7 +774,7 @@ def apply_post_reply_proposal(result, user_input, conversation_id):
         }
         values = {key: _bounded_number(state[key], *bounds[key]) for key in required}
         try:
-            change_emotion(values["happiness"], values["sadness"], values["anger"])
+            change_emotion(values["happiness"], values["sadness"], values["anger"],source=source)
             change_relationship(values["trust"], values["familiarity"], values["closeness"])
         except Exception:
             # Auxiliary state persistence must never terminate the GUI worker.
@@ -630,6 +782,7 @@ def apply_post_reply_proposal(result, user_input, conversation_id):
 
     saved_memory = None
     memory = result.get("memory")
+    source = _automatic_memory_source(user_input,conversation_id)
     if isinstance(memory, dict) and set(memory) == {"action", "memory_id", "content", "category"}:
         action = memory.get("action")
         category = memory.get("category")
@@ -640,12 +793,12 @@ def apply_post_reply_proposal(result, user_input, conversation_id):
         valid_content = isinstance(content, str) and 0 < len(content) <= 300
         try:
             if action == "add" and memory_id is None and category in VALID_CATEGORIES and valid_content:
-                if _retain_automatic_memory(content, category):
+                if source is not None and _retain_automatic_memory(content, category,source_row=source):
                     saved_memory = content
             elif (action == "update" and type(memory_id) is int and
                   memory_id in {row[0] for row in existing} and
                   category in VALID_CATEGORIES and valid_content):
-                if _retain_automatic_memory(content, category, memory_id):
+                if source is not None and _retain_automatic_memory(content, category, memory_id,source_row=source):
                     saved_memory = content
         except Exception:
             # A memory write is helpful, but not required for a successful reply.
@@ -713,6 +866,8 @@ def chat(user_input="", conversation_id=None, image_path=None):
     try:
         ai_reply = policy.soft_text or (_vision_chat(request_messages) if uses_vision
                     else _text_reply(request_messages,conversation_id))
+        if uses_vision:
+            _check_fact_reply(ai_reply,request_messages)
         proof = validate_scoped_reply(ai_reply,policy) if policy.boundaries and not policy.soft_text else None
         if not ai_reply:
             raise ValueError("empty response")
@@ -742,6 +897,8 @@ def prepare_reply(conversation_id, boundary_revision, temporal=None, policy=None
     add_boundary_prompt(messages,policy)
     uses_vision = any(isinstance(m.get('content'), list) for m in messages)
     result = _vision_chat(messages) if uses_vision else _text_reply(messages,conversation_id)
+    if uses_vision:
+        _check_fact_reply(result,messages)
     if not isinstance(result,str) or not result.strip():
         raise ValueError('empty response')
     result = result.strip()
@@ -789,7 +946,8 @@ def validate_scoped_reply(text, policy):
                 {'role':'user','content':json.dumps({'text':text,'boundaries':policy.boundaries,
                     'response_topics':sorted(policy.response_topics),'source_message_id':policy.source_id,'source_text':policy.source_text},ensure_ascii=False)}],
                 response_format={'type':'json_object'},timeout=15)
-            data = json.loads(raw)
+            from core.proactive_generation import json_object
+            data = json_object(raw)
             valid_ids = {row[0] for row in policy.boundaries}
             if (isinstance(data,dict) and set(data)=={'decision','boundary_ids','evidence'}
                     and data['decision'] in ('ALLOW','DENY','UNCERTAIN')

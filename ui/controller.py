@@ -64,28 +64,35 @@ def provider_label(settings: UserSettings) -> str:
     return PROVIDER_LABELS.get(settings.text_provider, PROVIDER_LABELS["deepseek"])
 
 
+from core.worker_budget import WorkerBudget, WorkerCapacityError
+
+from core.worker_mailbox import CloseableQueue as _CloseableQueue
+
+
 class ChatController:
     """聊天 / 会话 / 记忆 / 设置的非 UI 控制器。所有公开方法只能在主线程调用。"""
 
     def __init__(self, *, thread_factory: Callable[..., threading.Thread] | None = None):
         self.closed = False
+        self.worker_budget = WorkerBudget(limit=4)
         self.desktop_status = ""
         self.proactive_runtime_error = ''
         self.proactive_feedback = ''
         self._thread_factory = thread_factory or (
             lambda **kw: threading.Thread(daemon=True, **kw))
-        self._result_queue: "queue.Queue[ReplyEvent]" = queue.Queue()
-        self._background_queue: "queue.Queue[BackgroundEvent]" = queue.Queue()
-        self._connection_queue: "queue.Queue[ConnectionCheckEvent]" = queue.Queue()
+        self._result_queue: "queue.Queue[ReplyEvent]" = _CloseableQueue()
+        self._background_queue: "queue.Queue[BackgroundEvent]" = _CloseableQueue()
+        self._connection_queue: "queue.Queue[ConnectionCheckEvent]" = _CloseableQueue()
 
         self.conversation_id: int = get_or_create_current_conversation()
         from core.presence import PresenceRepository
         self.presence = PresenceRepository()
         self.reply_epoch = 0
         self._reply_cancel = threading.Event()
-        self._prepared_queue = queue.Queue()
-        self._proposal_queue = queue.Queue()
+        self._prepared_queue = _CloseableQueue()
+        self._proposal_queue = _CloseableQueue()
         self._current_reply = None
+        self._pending_analysis = None
         self.request_in_progress: bool = False
         self.selected_image_path: str | None = None
 
@@ -125,7 +132,7 @@ class ChatController:
 
     def save_settings(self, draft: UserSettings) -> UserSettings:
         """持久化并热切换文字 Provider；OSError / ValueError 原样抛给视图提示。"""
-        self.invalidate_all()
+        self.invalidate_all(notify_reply=True)
         draft = replace(draft, proactive_enabled=self.proactive_enabled,
                         proactive_notice_seen=self.user_settings.proactive_notice_seen,
                         presence_enabled=self.user_settings.presence_enabled,
@@ -156,24 +163,37 @@ class ChatController:
         if self.closed:
             return
         self.closed = True
-        self.invalidate_all()
-        self._current_reply = None
-        self.request_in_progress = False
-        runtime = getattr(self,'proactive_runtime',None)
-        if runtime is not None:
-            runtime.close()
-        for source in (self._prepared_queue,self._proposal_queue,self._result_queue,
-                       self._background_queue,self._connection_queue):
-            while True:
-                try: source.get_nowait()
-                except queue.Empty: break
+        self.worker_budget.close()
+        try:
+            self.invalidate_all()
+        finally:
+            self._current_reply = None
+            self.request_in_progress = False
+            runtime = getattr(self,'proactive_runtime',None)
+            try:
+                if runtime is not None:
+                    runtime.close()
+            finally:
+                for source in (self._prepared_queue,self._proposal_queue,self._result_queue,
+                               self._background_queue,self._connection_queue):
+                    source.close()
 
-    def invalidate_reply(self):
+    def invalidate_reply(self, *, notify=False):
+        previous=self._current_reply
+        self._pending_analysis = None
         self._reply_cancel.set()
         self.reply_epoch += 1
+        # Detach immediately. A cancelled network worker may return much later;
+        # its captured identity must not occupy the next context's send slot.
+        self._current_reply = None
+        self.request_in_progress = False
+        if hasattr(self,'companion') and self.companion.current_activity == 'chatting':
+            self.companion = self.companion.update(current_activity='idle')
+        if notify and previous is not None:
+            self._result_queue.put(ReplyEvent(previous[2],'已停止本次回复。',reply_epoch=self.reply_epoch))
 
-    def invalidate_all(self):
-        self.invalidate_reply()
+    def invalidate_all(self, *, notify_reply=False):
+        self.invalidate_reply(notify=notify_reply)
         self.invalidate_proactive()
 
     def invalidate_proactive(self):
@@ -263,6 +283,9 @@ class ChatController:
             runtime.sync_enabled()
             runtime.next_tick = runtime.delivery.monotonic()+runtime.loop.config.tick_seconds
 
+    def worker_thread_factory(self, **kwargs):
+        return self.worker_budget.thread(self._thread_factory, **kwargs)
+
     def check_connection(self, draft: UserSettings) -> None:
         """异步检查 Ollama；结果经 poll() 以 ConnectionCheckEvent 返回。"""
         if self.closed:
@@ -280,7 +303,10 @@ class ChatController:
             if not self.closed:
                 self._connection_queue.put(ConnectionCheckEvent(draft, text))
 
-        self._thread_factory(target=worker).start()
+        try:
+            self.worker_thread_factory(target=worker).start()
+        except WorkerCapacityError:
+            self._connection_queue.put(ConnectionCheckEvent(draft, '旧请求仍在收尾，请稍后重试连接检查。'))
 
     # ------------------------------------------------------------------ #
     # 会话
@@ -326,8 +352,7 @@ class ChatController:
         was_current = int(conversation_id) == self.conversation_id
         if delete_conversation(conversation_id) and was_current:
             remaining = list_conversations()
-            self.conversation_id = remaining[0][0] if remaining else create_conversation()
-            self._notify_conversation_opened()
+            self.switch_conversation(remaining[0][0] if remaining else create_conversation())
             return True
         return False
 
@@ -395,8 +420,13 @@ class ChatController:
         user_text = user_text.strip()
         if not self.can_send(user_text):
             return False
-        self.invalidate_all()  # Immediate in-memory barrier, before disk I/O.
+        from core.presence import classify
+        if classify(user_text) is None and not self.worker_budget.available():
+            self._result_queue.put(ReplyEvent(self.conversation_id,
+                '旧请求仍在收尾，请稍后重试；输入和选图已保留。', reply_epoch=self.reply_epoch))
+            return False
         was_pending = self.request_in_progress
+        self.invalidate_all()  # Immediate in-memory barrier, before disk I/O.
         image_path = self.selected_image_path
         self.clear_image()
         try:
@@ -411,7 +441,7 @@ class ChatController:
             self.presence.record_topic_input(source_id,event_id=event_id)
         except Exception:
             self.presence.failed = True
-            self._result_queue.put(ReplyEvent(self.conversation_id, '已停止本次回复；控制未能保存，请重试。'))
+            self._result_queue.put(ReplyEvent(self.conversation_id, '已停止本次回复；控制未能保存，请重试。',reply_epoch=self.reply_epoch))
             return True
         self._note_user_message()
         runtime = getattr(self,'proactive_runtime',None)
@@ -423,7 +453,7 @@ class ChatController:
         if control or not self.presence.can_generate(source_id):
             self._current_reply = None
             self._result_queue.put(ReplyEvent(self.conversation_id,
-                '好，已停止本次回复。' if control else '这个话题的边界仍然有效，本次先不展开。'))
+                '好，已停止本次回复。' if control else '这个话题的边界仍然有效，本次先不展开。',reply_epoch=self.reply_epoch))
             return True
         if was_pending:
             return False
@@ -435,7 +465,10 @@ class ChatController:
                    getattr(provider,"config",None), self._reply_cancel, self.presence.reply_policy(source_id))
         self._current_reply = context
         self.request_in_progress = True
-        self._thread_factory(target=self._ask_ai, args=(context,)).start()
+        try:
+            self.worker_thread_factory(target=self._ask_ai, args=(context,)).start()
+        except Exception:
+            self.invalidate_reply(notify=True)
         return True
 
     def _ask_ai(self, context):
@@ -443,13 +476,14 @@ class ChatController:
             return
         try:
             if context[9].is_set():
-                self._prepared_queue.put((context,'','已停止本次回复。'))
                 return
-            with text_provider_scope(context[5]):
+            with text_provider_scope(context[5], cancelled=context[9]):
                 reply = prepare_reply(context[2], context[4], context[7], context[10])
-            if not self.closed:
+            if not self.closed and not context[9].is_set():
                 self._prepared_queue.put((context, reply, None))
         except Exception as exc:
+            if self.closed or context[9].is_set():
+                return
             from ai import ReplyQualityError
             if isinstance(exc,ReplyQualityError):
                 self._prepared_queue.put((context,'',str(exc)))
@@ -488,13 +522,47 @@ class ChatController:
                     except Exception:
                         self.presence.failed = True
             self._result_queue.put(ReplyEvent(context[2], reply if mid else
-                (error if current and error else '已停止本次回复。'), None, mid is not None))
+                (error if current and error else '已停止本次回复。'), None, mid is not None,context[3]))
             if mid:
                 with self.presence.connection() as conn:
                     row = conn.execute("SELECT content FROM messages WHERE id=? AND role='user'",(context[1],)).fetchone()
                 if row and row[0]:
-                    self._thread_factory(target=self._prepare_analysis,
-                        args=(context,mid,row[0],reply)).start()
+                    self._pending_analysis = (context,mid,row[0],reply)
+        self._retry_analysis()
+
+    def _retry_analysis(self):
+        # One current-generation intent, not a worker queue or durable backlog.
+        pending = self._pending_analysis
+        if pending is None:
+            return
+        from llm import get_text_provider_version
+        context, mid, user_text, reply = pending
+        if (self.closed or context[9].is_set() or context[2] != self.conversation_id
+                or context[3] != self.reply_epoch or context[5] is not get_default_provider()
+                or context[6] != get_text_provider_version()
+                or context[8] != getattr(context[5], 'config', None)):
+            self._pending_analysis = None
+            return
+        if not self.worker_budget.available():
+            return
+        try:
+            with self.presence.connection() as conn:
+                receipt = conn.execute('SELECT 1 FROM presence_reply r JOIN messages m ON m.id=r.message_id JOIN messages u ON u.id=r.source_message_id WHERE r.request_id=? AND r.message_id=?',
+                                       (context[0],mid)).fetchone()
+                if not receipt or not self.presence.ordinary_allowed(conn,context[4],context[1]):
+                    self._pending_analysis = None
+                    return
+        except sqlite3.Error:
+            # Keep only this validated generation's intent during DB contention.
+            return
+        self._pending_analysis = None
+        try:
+            self.worker_thread_factory(target=self._prepare_analysis, args=pending).start()
+        except WorkerCapacityError:
+            self._pending_analysis = pending
+        except Exception:
+            # Actual start/model failures retain the existing no-retry policy.
+            pass
 
     def _prepare_analysis(self, context, mid, user_text, reply):
         try:
@@ -550,10 +618,14 @@ class ChatController:
                                (self._connection_queue, result.connection_checks)):
             try:
                 while True:
-                    bucket.append(source.get_nowait())
+                    event=source.get_nowait()
+                    epoch=getattr(event,'reply_epoch',None)
+                    if source is self._result_queue and epoch is not None and epoch!=self.reply_epoch:
+                        continue
+                    bucket.append(event)
             except queue.Empty:
                 pass
-        if result.replies:
+        if result.replies and self._current_reply is None:
             self.request_in_progress = False
             if self.companion.current_activity == "chatting":
                 self.companion = self.companion.update(current_activity="idle")

@@ -1,0 +1,201 @@
+{
+  "entries": 12,
+  "passed": 12,
+  "failed": 0,
+  "timeouts": 0,
+  "reported_unittest_cases": 232,
+  "timeout_seconds": 180,
+  "results": [
+    {
+      "entry": "worker_admission_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.299,
+      "reported_unittest_cases": 5,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 148
+      },
+      "log": "worker_admission_test.py.log"
+    },
+    {
+      "entry": "thread_peak_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.053,
+      "reported_unittest_cases": 1,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 148
+      },
+      "log": "thread_peak_test.py.log"
+    },
+    {
+      "entry": "session_isolation_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 2.049,
+      "reported_unittest_cases": 13,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 201
+      },
+      "log": "session_isolation_test.py.log"
+    },
+    {
+      "entry": "request_cleanup_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.711,
+      "reported_unittest_cases": 6,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 269
+      },
+      "log": "request_cleanup_test.py.log"
+    },
+    {
+      "entry": "runtime_cleanup_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 2.349,
+      "reported_unittest_cases": 8,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 291
+      },
+      "log": "runtime_cleanup_test.py.log"
+    },
+    {
+      "entry": "active_companion_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 5.197,
+      "reported_unittest_cases": 36,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 2008
+      },
+      "log": "active_companion_test.py.log"
+    },
+    {
+      "entry": "autonomous_presence_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 19.172,
+      "reported_unittest_cases": 50,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 5184
+      },
+      "log": "autonomous_presence_test.py.log"
+    },
+    {
+      "entry": "background_lifecycle_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 5.496,
+      "reported_unittest_cases": 45,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 629
+      },
+      "log": "background_lifecycle_test.py.log"
+    },
+    {
+      "entry": "ui_foundation_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.106,
+      "reported_unittest_cases": 44,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 120
+      },
+      "log": "ui_foundation_test.py.log"
+    },
+    {
+      "entry": "vision_regression_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 6.535,
+      "reported_unittest_cases": 12,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 0
+      },
+      "log": "vision_regression_test.py.log"
+    },
+    {
+      "entry": "startup_configuration_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.12,
+      "reported_unittest_cases": 9,
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      },
+      "log": "startup_configuration_test.py.log"
+    },
+    {
+      "entry": "offline_runner_test.py",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 1.318,
+      "reported_unittest_cases": 3,
+      "audit": {
+        "database_blocked": 1,
+        "network_blocked": 1,
+        "sqlite_connections": 1
+      },
+      "log": "offline_runner_test.py.log"
+    }
+  ],
+  "version": "1.7.9",
+  "delivery_revision": 12,
+  "date": "2026-11-02",
+  "baseline_sha256": "a3316607a1b1209c2fe7a11744fb29af45a7e0e22d73fde07cc513205f1fa828",
+  "peak_results": [
+    {
+      "requests": 8,
+      "worker_peak": 4,
+      "remaining_workers": 0,
+      "active_threads_before": 1,
+      "active_threads_after": 1
+    },
+    {
+      "requests": 16,
+      "worker_peak": 4,
+      "remaining_workers": 0,
+      "active_threads_before": 1,
+      "active_threads_after": 1
+    },
+    {
+      "requests": 32,
+      "worker_peak": 4,
+      "remaining_workers": 0,
+      "active_threads_before": 1,
+      "active_threads_after": 1
+    }
+  ],
+  "new_tests": 5,
+  "pre_fix_reproduction": "20 blocked calls created 20 live workers; assertion <=4 failed",
+  "application_launched": false,
+  "real_model_called": false,
+  "private_database_accessed": false,
+  "windows_manual": "NOT_RUN",
+  "history_notice": "Old counts are historical; not added to this run.",
+  "environment_issue": "Initial GUI regressions failed because existing customtkinter files could not be read. Rebuilt authorized official PyPI dependencies in independent directory; final runs passed."
+}

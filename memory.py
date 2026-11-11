@@ -389,12 +389,12 @@ def save_memory(content, category="other"):
     try:
         with database_connection() as conn:
             cursor = conn.execute("""
-                INSERT INTO memories(content,category,created_at,updated_at,retention_category)
-                SELECT ?,?,?,?,? WHERE NOT EXISTS(
+                INSERT INTO memories(content,category,created_at,updated_at,retention_category,metadata)
+                SELECT ?,?,?,?,?,? WHERE NOT EXISTS(
                     SELECT 1 FROM memories WHERE content=?
                 )
             """, (content, _normalize_category(category), now, now,
-                    'preference' if _normalize_category(category) == 'preference' else 'explicit_fact', content))
+                    'preference' if _normalize_category(category) == 'preference' else 'explicit_fact', '{"origin":"manual_user_entry"}', content))
         return cursor.rowcount > 0
     except sqlite3.IntegrityError:
         return False
@@ -413,7 +413,7 @@ def update_memory(memory_id, content, category="other"):
             if conn.execute("SELECT 1 FROM memories WHERE content=? AND id<>?", (content, memory_id)).fetchone():
                 return False
             cursor = conn.execute("""
-                UPDATE memories SET content=?,category=?,updated_at=? WHERE id=? AND retention_status='active' AND retention_category NOT IN ('inferred_trait_or_value','sensitive_inference')
+                UPDATE memories SET content=?,category=?,updated_at=?,metadata='{"origin":"manual_user_entry"}' WHERE id=? AND retention_status='active' AND retention_category NOT IN ('inferred_trait_or_value','sensitive_inference')
             """, (content, _normalize_category(category), datetime.now().isoformat(timespec="seconds"), memory_id))
         return cursor.rowcount > 0
     except sqlite3.IntegrityError:

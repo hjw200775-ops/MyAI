@@ -11,6 +11,9 @@ class ProactiveStatus:
 
 
 TEXT = {
+    'model_empty_response': '模型返回空正文，本次未发送；这不表示模型选择沉默',
+    'model_refused': '模型拒绝了本次输出，本次未发送',
+    'model_response_incomplete': '模型响应不完整或格式无法识别，本次未发送',
     'empty_expression': '这次只有动作描述，没有可交流的正文，未发送；稍后重新组织',
     'repeated_expression': '这次表达重复了已经说过的内容，未发送；稍后重新组织',
     'malformed_expression': '这次表达含有格式残留，未发送；稍后重新组织',
@@ -81,6 +84,7 @@ TEXT = {
 # Ordinary waiting is an enabled policy evaluating its next opportunity.
 # These presentation flags never grant permission or bypass runtime checks.
 WAITING_CODES = frozenset({
+    'model_empty_response','model_refused','model_response_incomplete',
     'empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression',
     'invited_no_expression',
     'invalid_output','review_invalid_output','review_uncertain','review_unavailable',
