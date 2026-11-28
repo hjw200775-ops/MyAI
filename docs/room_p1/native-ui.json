@@ -1,0 +1,261 @@
+{
+  "targets": {
+    "window": {
+      "action": "look",
+      "feet": [
+        145,
+        119
+      ],
+      "hidden": []
+    },
+    "moon_picture": {
+      "action": "look",
+      "feet": [
+        243,
+        121
+      ],
+      "hidden": []
+    },
+    "bed": {
+      "action": "rest",
+      "feet": [
+        53,
+        191
+      ],
+      "hidden": []
+    },
+    "bookshelf": {
+      "action": "read",
+      "feet": [
+        201,
+        166
+      ],
+      "hidden": []
+    },
+    "book_closed": {
+      "action": "read",
+      "feet": [
+        201,
+        166
+      ],
+      "hidden": [
+        "book_closed"
+      ]
+    },
+    "desk": {
+      "action": "work",
+      "feet": [
+        301,
+        189
+      ],
+      "hidden": []
+    },
+    "chair": {
+      "action": "work",
+      "feet": [
+        301,
+        189
+      ],
+      "hidden": []
+    },
+    "laptop": {
+      "action": "work",
+      "feet": [
+        301,
+        189
+      ],
+      "hidden": []
+    },
+    "plant": {
+      "action": "water",
+      "feet": [
+        84,
+        157
+      ],
+      "hidden": []
+    },
+    "lamp_off": {
+      "action": "light",
+      "feet": [
+        348,
+        186
+      ],
+      "hidden": []
+    },
+    "coffee_table": {
+      "action": "drink",
+      "feet": [
+        212,
+        240
+      ],
+      "hidden": [
+        "mug"
+      ]
+    },
+    "book_open": {
+      "action": "read",
+      "feet": [
+        176,
+        225
+      ],
+      "hidden": [
+        "book_open"
+      ]
+    },
+    "mug": {
+      "action": "drink",
+      "feet": [
+        247,
+        224
+      ],
+      "hidden": [
+        "mug"
+      ]
+    },
+    "cat_plush": {
+      "action": "hug",
+      "feet": [
+        141,
+        218
+      ],
+      "hidden": [
+        "cat_plush"
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "canvas": [
+        384,
+        256
+      ],
+      "window_capture": [
+        384,
+        344
+      ],
+      "dpi": 96,
+      "file": "room-100.png"
+    },
+    {
+      "canvas": [
+        576,
+        384
+      ],
+      "window_capture": [
+        576,
+        452
+      ],
+      "dpi": 96,
+      "file": "room-work-150.png"
+    }
+  ],
+  "reopens": [
+    {
+      "canvas_items": 17,
+      "photos": 17,
+      "draw_jobs": 1
+    },
+    {
+      "canvas_items": 17,
+      "photos": 17,
+      "draw_jobs": 1
+    },
+    {
+      "canvas_items": 17,
+      "photos": 17,
+      "draw_jobs": 1
+    },
+    {
+      "canvas_items": 17,
+      "photos": 17,
+      "draw_jobs": 1
+    },
+    {
+      "canvas_items": 17,
+      "photos": 17,
+      "draw_jobs": 1
+    }
+  ],
+  "chat_focus": "wasd",
+  "changed_tables_including_background": [
+    "autonomy_state",
+    "proactive_control",
+    "sqlite_sequence"
+  ],
+  "side_effects": {
+    "tables_checked": 54,
+    "free_room_sql_mutations": 0,
+    "room_network_connections": 0,
+    "follow_sql_mutations": 0,
+    "follow_network_connections": 0
+  },
+  "activity": [
+    {
+      "identity": null,
+      "title": "活动已计划，等待开始",
+      "target": null,
+      "light": null
+    },
+    {
+      "identity": 1,
+      "title": "读书",
+      "target": "bookshelf",
+      "light": null
+    },
+    {
+      "identity": 1,
+      "title": "喝茶",
+      "target": "mug",
+      "light": null
+    },
+    {
+      "identity": 1,
+      "title": "活动暂歇 · 喝茶",
+      "target": null,
+      "light": null
+    },
+    {
+      "identity": null,
+      "title": "目前没有正在进行的活动",
+      "target": null,
+      "light": null
+    }
+  ],
+  "free_mode_cached": {
+    "identity": 1,
+    "title": "浇水",
+    "target": "plant",
+    "light": null
+  },
+  "sql_origins": [
+    {
+      "phase": "room",
+      "origin": "companion pump",
+      "statements": 15
+    },
+    {
+      "phase": "typing",
+      "origin": "chat typing",
+      "statements": 6
+    },
+    {
+      "phase": "follow",
+      "origin": "companion pump",
+      "statements": 11
+    }
+  ],
+  "chat": {
+    "conversation_id": 1,
+    "reply": "下午好呀。\n\n刚醒过来，顺便检查一下今天的天气，还不错。\n\n你最近打算做什么？有没有什么想聊或者想做的？",
+    "room_mapped": true
+  },
+  "requests": [
+    {
+      "phase": "chat",
+      "url": "http://127.0.0.1:11434/api/chat",
+      "count": 2
+    }
+  ],
+  "tk_errors": [],
+  "status": "PASS"
+}

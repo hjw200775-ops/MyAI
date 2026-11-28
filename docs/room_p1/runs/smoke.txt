@@ -1,0 +1,8 @@
+2026-11-29 02:25:21,934 INFO provider=deepseek model=deepseek-v4-flash-vision-exp endpoint=https://api.deepseek.com/chat/completions key=missing timeout=120.0
+2026-11-29 02:25:21,934 ERROR provider=deepseek model=deepseek-v4-flash-vision-exp endpoint=https://api.deepseek.com/chat/completions key=missing | HTTP N/A | LocalValidationError | 未设置 DEEPSEEK_API_KEY 环境变量。
+2026-11-29 02:25:22,033 INFO provider=deepseek model=deepseek-v4-flash-vision-exp endpoint=https://api.deepseek.com/chat/completions key=present timeout=12
+2026-11-29 02:25:22,453 INFO provider=deepseek model=deepseek-v4-flash-vision-exp endpoint=https://api.deepseek.com/chat/completions key=present timeout=120.0
+2026-11-29 02:25:22,521 INFO provider=deepseek model=deepseek-v4-flash-vision-exp endpoint=https://api.deepseek.com/chat/completions key=present timeout=120.0
+2026-11-29 02:25:22,521 ERROR provider=deepseek model=deepseek-v4-flash-vision-exp endpoint=https://api.deepseek.com/chat/completions key=present | HTTP N/A | RuntimeError | 服务调用失败，原始错误内容已隐藏
+MyAI V1.5 smoke test: PASS
+OFFLINE_AUDIT {"database_blocked": 0, "network_blocked": 0, "sqlite_connections": 93}

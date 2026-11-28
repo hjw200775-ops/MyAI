@@ -1,0 +1,30 @@
+..发现疑似真实密钥，已中止打包：
+  config.txt:1  [DeepSeek/OpenAI 风格 key]  [redacted]
+请先清理这些内容，再重新运行。
+.
+----------------------------------------------------------------------
+Ran 3 tests in 0.066s
+
+OK
+MyAI 发布打包  version=1.7
+仓库根: D:\C-Migrated\Documents\ChatGPT\MyAI\ROOM_P1\MyAI\work\offline-temp\tmpt0hrymsi\source
+文件数: 3    原始体积: 0.00 MB
+------------------------------------------------------------
+  .env.example                                                      21
+  core/presence.py                                                  13
+  gui.py                                                            14
+------------------------------------------------------------
+密钥扫描 ...
+  未发现疑似真实密钥
+------------------------------------------------------------
+已写出: D:\C-Migrated\Documents\ChatGPT\MyAI\ROOM_P1\MyAI\work\offline-temp\tmpt0hrymsi\release.zip
+zip 体积: 0.00 MB
+内含 3 个文件，顶层目录 MyAI/
+MyAI 发布打包  version=1.7
+仓库根: D:\C-Migrated\Documents\ChatGPT\MyAI\ROOM_P1\MyAI\work\offline-temp\tmpmg29xgql
+文件数: 1    原始体积: 0.00 MB
+------------------------------------------------------------
+  config.txt                                                        35
+------------------------------------------------------------
+密钥扫描 ...
+OFFLINE_AUDIT {"database_blocked": 0, "network_blocked": 0, "sqlite_connections": 0}

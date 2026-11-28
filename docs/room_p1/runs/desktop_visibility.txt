@@ -1,0 +1,13 @@
+..........2026-11-29 02:25:15,173 INFO proactive_committed event_id=None source_valid=not_applicable send_key=action:1 message_id=2
+.2026-11-29 02:25:15,434 INFO proactive_committed event_id=None source_valid=not_applicable send_key=action:2 message_id=3
+.2026-11-29 02:25:15,697 INFO proactive_committed event_id=None source_valid=not_applicable send_key=action:3 message_id=4
+.2026-11-29 02:25:15,969 INFO proactive_committed event_id=None source_valid=not_applicable send_key=action:4 message_id=5
+..2026-11-29 02:25:16,465 INFO proactive_committed event_id=None source_valid=not_applicable send_key=action:5 message_id=6
+..2026-11-29 02:25:17,209 INFO proactive_committed event_id=None source_valid=not_applicable send_key=action:6 message_id=7
+.2026-11-29 02:25:17,803 INFO proactive_committed event_id=None source_valid=not_applicable send_key=action:7 message_id=8
+....
+----------------------------------------------------------------------
+Ran 22 tests in 4.720s
+
+OK
+OFFLINE_AUDIT {"database_blocked": 0, "network_blocked": 0, "sqlite_connections": 618}

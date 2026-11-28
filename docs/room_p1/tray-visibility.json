@@ -1,0 +1,20 @@
+{
+  "open": {
+    "visible": 1,
+    "state": "normal",
+    "running": true,
+    "job": true
+  },
+  "parent_hidden": {
+    "visible": 0,
+    "state": "withdrawn",
+    "running": false,
+    "job": false
+  },
+  "parent_restored": {
+    "visible": 1,
+    "state": "normal",
+    "running": true,
+    "job": true
+  }
+}

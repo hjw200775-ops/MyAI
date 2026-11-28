@@ -1,0 +1,8 @@
+{
+  "title": "MyAI V1.7.10 · 主动交互增强版 · 自主陪伴 · 待人工验收",
+  "room": "小悠的房间",
+  "visible": true,
+  "canvas_items": 17,
+  "isolated": true,
+  "text_provider": "ollama"
+}
