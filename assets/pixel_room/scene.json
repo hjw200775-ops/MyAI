@@ -1,0 +1,422 @@
+{
+  "version": "0.1.0",
+  "title": "小悠的像素小房间",
+  "width": 384,
+  "height": 256,
+  "background": "assets/room/room_base.png",
+  "walkable": [
+    12,
+    101,
+    360,
+    143
+  ],
+  "spawn": {
+    "x": 123,
+    "y": 220
+  },
+  "character": {
+    "width": 48,
+    "height": 64,
+    "anchor": [
+      0.5,
+      0.9375
+    ],
+    "collisionRadius": 3,
+    "speed": 45,
+    "frames": {
+      "down": [
+        "assets/character/walk_down_0.png",
+        "assets/character/walk_down_1.png",
+        "assets/character/walk_down_2.png",
+        "assets/character/walk_down_3.png"
+      ],
+      "left": [
+        "assets/character/walk_left_0.png",
+        "assets/character/walk_left_1.png",
+        "assets/character/walk_left_2.png",
+        "assets/character/walk_left_3.png"
+      ],
+      "right": [
+        "assets/character/walk_right_0.png",
+        "assets/character/walk_right_1.png",
+        "assets/character/walk_right_2.png",
+        "assets/character/walk_right_3.png"
+      ],
+      "up": [
+        "assets/character/walk_up_0.png",
+        "assets/character/walk_up_1.png",
+        "assets/character/walk_up_2.png",
+        "assets/character/walk_up_3.png"
+      ]
+    },
+    "poses": {
+      "read": "assets/character/pose_read.png",
+      "hug": "assets/character/pose_hug.png",
+      "work": "assets/character/pose_work.png",
+      "rest": "assets/character/pose_rest.png",
+      "water": "assets/character/pose_water.png",
+      "drink": "assets/character/pose_drink.png"
+    },
+    "poseSizes": {
+      "read": [
+        48,
+        64
+      ],
+      "hug": [
+        48,
+        64
+      ],
+      "work": [
+        48,
+        64
+      ],
+      "rest": [
+        48,
+        64
+      ],
+      "water": [
+        64,
+        64
+      ],
+      "drink": [
+        48,
+        64
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "window",
+      "name": "晚星小窗",
+      "src": "assets/props/window.png",
+      "x": 98,
+      "y": 9,
+      "width": 84,
+      "height": 76,
+      "layer": "wall",
+      "order": 0,
+      "action": "look",
+      "approach": [
+        145,
+        119
+      ],
+      "dialogue": "窗外已经有小星星了。今晚，我们慢慢来吧。"
+    },
+    {
+      "id": "moon_picture",
+      "name": "月亮挂画",
+      "src": "assets/props/moon_picture.png",
+      "x": 270,
+      "y": 26,
+      "width": 38,
+      "height": 43,
+      "layer": "wall",
+      "order": 1,
+      "action": "look",
+      "approach": [
+        243,
+        121
+      ],
+      "dialogue": "这轮小月亮，就挂在能陪你工作的地方。"
+    },
+    {
+      "id": "rug",
+      "name": "四叶地毯",
+      "src": "assets/props/rug.png",
+      "x": 142,
+      "y": 159,
+      "width": 104,
+      "height": 74,
+      "layer": "floor",
+      "order": 0,
+      "interactive": false
+    },
+    {
+      "id": "bed",
+      "name": "柔软的小床",
+      "src": "assets/props/bed.png",
+      "x": 23,
+      "y": 99,
+      "width": 53,
+      "height": 78,
+      "layer": "object",
+      "collision": [
+        28,
+        130,
+        43,
+        43
+      ],
+      "sortY": 177,
+      "approach": [
+        53,
+        191
+      ],
+      "action": "rest",
+      "posePlacement": {
+        "x": 26,
+        "y": 108,
+        "width": 48,
+        "height": 64,
+        "sortY": 178
+      }
+    },
+    {
+      "id": "bookshelf",
+      "name": "小悠的书架",
+      "src": "assets/props/bookshelf.png",
+      "x": 174,
+      "y": 90,
+      "width": 52,
+      "height": 58,
+      "layer": "object",
+      "collision": [
+        177,
+        127,
+        47,
+        21
+      ],
+      "sortY": 148,
+      "approach": [
+        201,
+        166
+      ],
+      "action": "read"
+    },
+    {
+      "id": "book_closed",
+      "name": "四叶书签本",
+      "src": "assets/props/book_closed.png",
+      "x": 183,
+      "y": 82,
+      "width": 12,
+      "height": 15,
+      "layer": "object",
+      "parentId": "bookshelf",
+      "sortY": 149,
+      "approach": [
+        201,
+        166
+      ],
+      "action": "read"
+    },
+    {
+      "id": "desk",
+      "name": "奶油色书桌",
+      "src": "assets/props/desk.png",
+      "x": 265,
+      "y": 113,
+      "width": 77,
+      "height": 59,
+      "layer": "object",
+      "collision": [
+        270,
+        137,
+        66,
+        32
+      ],
+      "sortY": 172,
+      "approach": [
+        301,
+        189
+      ],
+      "action": "work",
+      "posePlacement": {
+        "x": 280,
+        "y": 68,
+        "width": 48,
+        "height": 64,
+        "sortY": 171
+      }
+    },
+    {
+      "id": "chair",
+      "name": "紫色软椅",
+      "src": "assets/props/chair.png",
+      "x": 288,
+      "y": 98,
+      "width": 31,
+      "height": 37,
+      "layer": "object",
+      "parentId": "desk",
+      "sortY": 136,
+      "approach": [
+        301,
+        189
+      ],
+      "action": "work",
+      "posePlacement": {
+        "x": 280,
+        "y": 68,
+        "width": 48,
+        "height": 64,
+        "sortY": 171
+      }
+    },
+    {
+      "id": "laptop",
+      "name": "小悠的电脑",
+      "src": "assets/props/laptop.png",
+      "x": 287,
+      "y": 109,
+      "width": 28,
+      "height": 24,
+      "layer": "object",
+      "parentId": "desk",
+      "sortY": 174,
+      "approach": [
+        301,
+        189
+      ],
+      "action": "work",
+      "posePlacement": {
+        "x": 280,
+        "y": 68,
+        "width": 48,
+        "height": 64,
+        "sortY": 171
+      }
+    },
+    {
+      "id": "plant",
+      "name": "小叶子",
+      "src": "assets/props/plant.png",
+      "x": 103,
+      "y": 115,
+      "width": 29,
+      "height": 32,
+      "layer": "object",
+      "collision": [
+        109,
+        137,
+        19,
+        9
+      ],
+      "sortY": 147,
+      "approach": [
+        84,
+        157
+      ],
+      "action": "water",
+      "dialogue": "给你一点点水，明天也要精神满满呀。"
+    },
+    {
+      "id": "lamp_off",
+      "name": "床边小灯",
+      "src": "assets/props/lamp_off.png",
+      "x": 350,
+      "y": 116,
+      "width": 25,
+      "height": 53,
+      "layer": "object",
+      "alternateSrc": "assets/props/lamp_on.png",
+      "collision": [
+        358,
+        158,
+        13,
+        11
+      ],
+      "sortY": 169,
+      "approach": [
+        348,
+        186
+      ],
+      "action": "light"
+    },
+    {
+      "id": "coffee_table",
+      "name": "圆圆的小茶几",
+      "src": "assets/props/coffee_table.png",
+      "x": 184,
+      "y": 190,
+      "width": 56,
+      "height": 40,
+      "layer": "object",
+      "collision": [
+        190,
+        212,
+        44,
+        16
+      ],
+      "sortY": 230,
+      "approach": [
+        212,
+        240
+      ],
+      "action": "drink",
+      "actionHiddenIds": [
+        "mug"
+      ]
+    },
+    {
+      "id": "book_open",
+      "name": "正在看的书",
+      "src": "assets/props/book_open.png",
+      "x": 193,
+      "y": 195,
+      "width": 17,
+      "height": 12,
+      "layer": "object",
+      "parentId": "coffee_table",
+      "sortY": 231,
+      "approach": [
+        176,
+        225
+      ],
+      "action": "read",
+      "actionHiddenIds": [
+        "book_open"
+      ]
+    },
+    {
+      "id": "mug",
+      "name": "热茶杯",
+      "src": "assets/props/mug.png",
+      "x": 222,
+      "y": 194,
+      "width": 10,
+      "height": 9,
+      "layer": "object",
+      "parentId": "coffee_table",
+      "sortY": 232,
+      "approach": [
+        247,
+        224
+      ],
+      "action": "drink",
+      "actionHiddenIds": [
+        "mug"
+      ]
+    },
+    {
+      "id": "cat_plush",
+      "name": "白猫玩偶",
+      "src": "assets/props/cat_plush.png",
+      "x": 151,
+      "y": 182,
+      "width": 21,
+      "height": 22,
+      "layer": "object",
+      "collision": [
+        153,
+        197,
+        17,
+        7
+      ],
+      "sortY": 204,
+      "approach": [
+        141,
+        218
+      ],
+      "action": "hug",
+      "actionHiddenIds": [
+        "cat_plush"
+      ]
+    }
+  ],
+  "notes": {
+    "units": "logical pixels; all item positions are top-left; collisions and approach are absolute scene coordinates.",
+    "layerOrder": "room, wall and floor, then object/character sorted by sortY or foot y.",
+    "preview": "Local scripted interactions only. No LLM calls, microphone, screen capture or persistent memory.",
+    "assetSource": "Original character references supplied by user. Artwork generated for MyAI / Xiaoyou. Technical PNG atlas export only."
+  }
+}

@@ -53,6 +53,10 @@ class MainWindow(ctk.CTk):
             variable=self._proactive_value, command=self._toggle_proactive,
             font=theme.font(theme.FONT.sm))
         self._proactive_switch.pack(side="right")
+        self.room = None
+        self.room_button = ctk.CTkButton(self.titlebar.right_slot, text="小悠的房间",
+                                         width=96, command=self.open_room)
+        self.room_button.pack(side="right", padx=SPACING.sm)
 
         self.sidebar = Sidebar(self, on_select=self.show_page)
         self.sidebar.grid(row=1, column=0, sticky="ns")
@@ -109,6 +113,17 @@ class MainWindow(ctk.CTk):
     # ------------------------------------------------------------------ #
     # 页面切换
     # ------------------------------------------------------------------ #
+    def open_room(self):
+        from .pixel_room import PixelRoom
+        if self.room is None or not self.room.winfo_exists():
+            def current_world():
+                runtime = getattr(self.controller, "proactive_runtime", None)
+                return runtime.world if runtime and not runtime.closed else None
+            self.room = PixelRoom(self, current_world)
+        self.room.deiconify()
+        self.room.lift()
+        self.room.canvas.focus_set()
+
     def show_page(self, key: str) -> None:
         if self._current_page is not None and key != self._current_page:
             self.controller.invalidate_proactive()
@@ -203,6 +218,8 @@ class MainWindow(ctk.CTk):
         if getattr(self,'_closing',False):
             return
         self._closing = True
+        if getattr(self, "room", None) is not None and self.room.winfo_exists():
+            self.room.destroy()
         desktop = getattr(self,'desktop',None)
         try:
             if desktop is not None:

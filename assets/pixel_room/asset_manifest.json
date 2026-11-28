@@ -1,0 +1,490 @@
+{
+  "version": "0.1.0",
+  "pixelArtExport": {
+    "filter": "nearest",
+    "alpha": "binary, threshold 128",
+    "originals": "source/"
+  },
+  "character": {
+    "frameSize": [
+      48,
+      64
+    ],
+    "anchorPx": [
+      24,
+      60
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "columns": [
+      "idle",
+      "walk_a",
+      "passing",
+      "walk_b"
+    ],
+    "frames": {
+      "down": [
+        "assets/character/walk_down_0.png",
+        "assets/character/walk_down_1.png",
+        "assets/character/walk_down_2.png",
+        "assets/character/walk_down_3.png"
+      ],
+      "left": [
+        "assets/character/walk_left_0.png",
+        "assets/character/walk_left_1.png",
+        "assets/character/walk_left_2.png",
+        "assets/character/walk_left_3.png"
+      ],
+      "right": [
+        "assets/character/walk_right_0.png",
+        "assets/character/walk_right_1.png",
+        "assets/character/walk_right_2.png",
+        "assets/character/walk_right_3.png"
+      ],
+      "up": [
+        "assets/character/walk_up_0.png",
+        "assets/character/walk_up_1.png",
+        "assets/character/walk_up_2.png",
+        "assets/character/walk_up_3.png"
+      ]
+    },
+    "atlas": "assets/character/walk_atlas.png",
+    "atlasSize": [
+      192,
+      256
+    ],
+    "poses": {
+      "read": "assets/character/pose_read.png",
+      "hug": "assets/character/pose_hug.png",
+      "work": "assets/character/pose_work.png",
+      "rest": "assets/character/pose_rest.png",
+      "water": "assets/character/pose_water.png",
+      "drink": "assets/character/pose_drink.png"
+    },
+    "poseSizes": {
+      "read": [
+        48,
+        64
+      ],
+      "hug": [
+        48,
+        64
+      ],
+      "work": [
+        48,
+        64
+      ],
+      "rest": [
+        48,
+        64
+      ],
+      "water": [
+        64,
+        64
+      ],
+      "drink": [
+        48,
+        64
+      ]
+    },
+    "interactionAtlas": "assets/character/interaction_atlas.png",
+    "interactionAtlasFrameSize": [
+      64,
+      64
+    ],
+    "interactionOrder": [
+      "read",
+      "hug",
+      "work",
+      "rest",
+      "water",
+      "drink"
+    ]
+  },
+  "props": {
+    "bed": {
+      "path": "assets/props/bed.png",
+      "size": [
+        53,
+        78
+      ],
+      "sourceRect": [
+        62,
+        31,
+        255,
+        316
+      ],
+      "transparent": true,
+      "atlasRect": [
+        37,
+        14,
+        53,
+        78
+      ]
+    },
+    "desk": {
+      "path": "assets/props/desk.png",
+      "size": [
+        77,
+        59
+      ],
+      "sourceRect": [
+        341,
+        85,
+        602,
+        285
+      ],
+      "transparent": true,
+      "atlasRect": [
+        153,
+        33,
+        77,
+        59
+      ]
+    },
+    "bookshelf": {
+      "path": "assets/props/bookshelf.png",
+      "size": [
+        52,
+        58
+      ],
+      "sourceRect": [
+        676,
+        61,
+        892,
+        300
+      ],
+      "transparent": true,
+      "atlasRect": [
+        294,
+        34,
+        52,
+        58
+      ]
+    },
+    "chair": {
+      "path": "assets/props/chair.png",
+      "size": [
+        31,
+        37
+      ],
+      "sourceRect": [
+        997,
+        61,
+        1197,
+        300
+      ],
+      "transparent": true,
+      "atlasRect": [
+        432,
+        55,
+        31,
+        37
+      ]
+    },
+    "rug": {
+      "path": "assets/props/rug.png",
+      "size": [
+        104,
+        74
+      ],
+      "sourceRect": [
+        22,
+        390,
+        291,
+        581
+      ],
+      "transparent": true,
+      "atlasRect": [
+        12,
+        114,
+        104,
+        74
+      ]
+    },
+    "coffee_table": {
+      "path": "assets/props/coffee_table.png",
+      "size": [
+        56,
+        40
+      ],
+      "sourceRect": [
+        347,
+        402,
+        594,
+        580
+      ],
+      "transparent": true,
+      "atlasRect": [
+        164,
+        148,
+        56,
+        40
+      ]
+    },
+    "plant": {
+      "path": "assets/props/plant.png",
+      "size": [
+        29,
+        32
+      ],
+      "sourceRect": [
+        666,
+        355,
+        893,
+        603
+      ],
+      "transparent": true,
+      "atlasRect": [
+        305,
+        156,
+        29,
+        32
+      ]
+    },
+    "lamp_off": {
+      "path": "assets/props/lamp_off.png",
+      "size": [
+        25,
+        53
+      ],
+      "sourceRect": [
+        1031,
+        341,
+        1159,
+        614
+      ],
+      "transparent": true,
+      "atlasRect": [
+        435,
+        135,
+        25,
+        53
+      ]
+    },
+    "window": {
+      "path": "assets/props/window.png",
+      "size": [
+        84,
+        76
+      ],
+      "sourceRect": [
+        26,
+        664,
+        289,
+        902
+      ],
+      "transparent": true,
+      "atlasRect": [
+        22,
+        208,
+        84,
+        76
+      ]
+    },
+    "cat_plush": {
+      "path": "assets/props/cat_plush.png",
+      "size": [
+        21,
+        22
+      ],
+      "sourceRect": [
+        368,
+        685,
+        572,
+        900
+      ],
+      "transparent": true,
+      "atlasRect": [
+        181,
+        262,
+        21,
+        22
+      ]
+    },
+    "laptop": {
+      "path": "assets/props/laptop.png",
+      "size": [
+        28,
+        24
+      ],
+      "sourceRect": [
+        657,
+        677,
+        909,
+        891
+      ],
+      "transparent": true,
+      "atlasRect": [
+        306,
+        260,
+        28,
+        24
+      ]
+    },
+    "mug": {
+      "path": "assets/props/mug.png",
+      "size": [
+        10,
+        9
+      ],
+      "sourceRect": [
+        1013,
+        703,
+        1207,
+        868
+      ],
+      "transparent": true,
+      "atlasRect": [
+        443,
+        275,
+        10,
+        9
+      ]
+    },
+    "book_open": {
+      "path": "assets/props/book_open.png",
+      "size": [
+        17,
+        12
+      ],
+      "sourceRect": [
+        35,
+        1018,
+        283,
+        1197
+      ],
+      "transparent": true,
+      "atlasRect": [
+        55,
+        368,
+        17,
+        12
+      ]
+    },
+    "book_closed": {
+      "path": "assets/props/book_closed.png",
+      "size": [
+        12,
+        15
+      ],
+      "sourceRect": [
+        378,
+        988,
+        561,
+        1213
+      ],
+      "transparent": true,
+      "atlasRect": [
+        186,
+        365,
+        12,
+        15
+      ]
+    },
+    "moon_picture": {
+      "path": "assets/props/moon_picture.png",
+      "size": [
+        38,
+        43
+      ],
+      "sourceRect": [
+        682,
+        972,
+        885,
+        1202
+      ],
+      "transparent": true,
+      "atlasRect": [
+        301,
+        337,
+        38,
+        43
+      ]
+    },
+    "lamp_on": {
+      "path": "assets/props/lamp_on.png",
+      "size": [
+        25,
+        53
+      ],
+      "sourceRect": [
+        1032,
+        958,
+        1161,
+        1232
+      ],
+      "transparent": true,
+      "atlasRect": [
+        435,
+        327,
+        25,
+        53
+      ]
+    }
+  },
+  "room": {
+    "path": "assets/room/room_base.png",
+    "size": [
+      384,
+      256
+    ],
+    "layers": [
+      {
+        "path": "assets/room/wall.png",
+        "position": [
+          0,
+          0
+        ],
+        "size": [
+          384,
+          94
+        ]
+      },
+      {
+        "path": "assets/room/floor.png",
+        "position": [
+          0,
+          94
+        ],
+        "size": [
+          384,
+          162
+        ]
+      }
+    ]
+  },
+  "propsAtlas": {
+    "path": "assets/props/props_atlas.png",
+    "size": [
+      512,
+      384
+    ],
+    "cellSize": [
+      128,
+      96
+    ],
+    "order": [
+      "bed",
+      "desk",
+      "bookshelf",
+      "chair",
+      "rug",
+      "coffee_table",
+      "plant",
+      "lamp_off",
+      "window",
+      "cat_plush",
+      "laptop",
+      "mug",
+      "book_open",
+      "book_closed",
+      "moon_picture",
+      "lamp_on"
+    ]
+  }
+}
