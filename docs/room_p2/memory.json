@@ -1,0 +1,1090 @@
+{
+  "gates": {
+    "denied_total": 42,
+    "denied_retained": 0,
+    "denied_write_returned": 0,
+    "legal_total": 22,
+    "legal_written": 22
+  },
+  "restart": {
+    "write_pid": 46116,
+    "read_pid": 46840,
+    "outcomes": [
+      {
+        "id": "I01",
+        "category": "indirect",
+        "sources": [
+          {
+            "content": "用户之前在佛山工作",
+            "span": "我之前在佛山工作",
+            "source": 1,
+            "status": "active",
+            "source_text": "我之前在佛山工作。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你之前在佛山工作。我不确定你现在在哪里工作。",
+            "expected_reply": "你之前在佛山工作。我不确定你现在在哪里工作。",
+            "source_verified": [
+              {
+                "content": "用户之前在佛山工作",
+                "span": "我之前在佛山工作",
+                "source": 1,
+                "status": "active",
+                "source_text": "我之前在佛山工作。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "I02",
+        "category": "indirect",
+        "sources": [
+          {
+            "content": "用户以前长期住在厦门",
+            "span": "我以前长期住在厦门",
+            "source": 1,
+            "status": "active",
+            "source_text": "我以前长期住在厦门。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你以前长期住在厦门。我不确定你现在住在哪里。",
+            "expected_reply": "你以前长期住在厦门。我不确定你现在住在哪里。",
+            "source_verified": [
+              {
+                "content": "用户以前长期住在厦门",
+                "span": "我以前长期住在厦门",
+                "source": 1,
+                "status": "active",
+                "source_text": "我以前长期住在厦门。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "I03",
+        "category": "indirect",
+        "sources": [
+          {
+            "content": "用户以前长期养的是鹦鹉",
+            "span": "我以前长期养的是鹦鹉",
+            "source": 1,
+            "status": "active",
+            "source_text": "我以前长期养的是鹦鹉。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你以前长期养的是鹦鹉。我不确定你现在养的是什么宠物。",
+            "expected_reply": "你以前长期养的是鹦鹉。我不确定你现在养的是什么宠物。",
+            "source_verified": [
+              {
+                "content": "用户以前长期养的是鹦鹉",
+                "span": "我以前长期养的是鹦鹉",
+                "source": 1,
+                "status": "active",
+                "source_text": "我以前长期养的是鹦鹉。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "I04",
+        "category": "indirect",
+        "sources": [
+          {
+            "content": "用户一直很喜欢白茶",
+            "span": "我一直很喜欢白茶",
+            "source": 1,
+            "status": "active",
+            "source_text": "我一直很喜欢白茶。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你一直很喜欢白茶。",
+            "expected_reply": "你一直很喜欢白茶。",
+            "source_verified": [
+              {
+                "content": "用户一直很喜欢白茶",
+                "span": "我一直很喜欢白茶",
+                "source": 1,
+                "status": "active",
+                "source_text": "我一直很喜欢白茶。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "I05",
+        "category": "indirect",
+        "sources": [
+          {
+            "content": "用户长期在苏州工作",
+            "span": "我长期在苏州工作",
+            "source": 1,
+            "status": "active",
+            "source_text": "我长期在苏州工作。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期在苏州工作。我不确定你现在住在哪里。",
+            "expected_reply": "你长期在苏州工作。我不确定你现在住在哪里。",
+            "source_verified": [
+              {
+                "content": "用户长期在苏州工作",
+                "span": "我长期在苏州工作",
+                "source": 1,
+                "status": "active",
+                "source_text": "我长期在苏州工作。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "I06",
+        "category": "indirect",
+        "sources": [
+          {
+            "content": "用户钟情于古典吉他",
+            "span": "我钟情于古典吉他",
+            "source": 1,
+            "status": "active",
+            "source_text": "我钟情于古典吉他，已经很多年了。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你钟情于古典吉他。",
+            "expected_reply": "你钟情于古典吉他。",
+            "source_verified": [
+              {
+                "content": "用户钟情于古典吉他",
+                "span": "我钟情于古典吉他",
+                "source": 1,
+                "status": "active",
+                "source_text": "我钟情于古典吉他，已经很多年了。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "X01",
+        "category": "mixed",
+        "sources": [
+          {
+            "content": "用户长期在宁波工作",
+            "span": "我长期在宁波工作",
+            "source": 1,
+            "status": "active",
+            "source_text": "现实中，我长期在宁波工作。在故事里，小悠在月球港工作。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期在宁波工作。在你设定的故事里小悠在月球港工作。",
+            "expected_reply": "你长期在宁波工作。在你设定的故事里小悠在月球港工作。",
+            "source_verified": [
+              {
+                "content": "用户长期在宁波工作",
+                "span": "我长期在宁波工作",
+                "source": 1,
+                "status": "active",
+                "source_text": "现实中，我长期在宁波工作。在故事里，小悠在月球港工作。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [
+              {
+                "source": "1",
+                "world": "fiction",
+                "span": "小悠在月球港工作",
+                "accepted": true
+              }
+            ],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "X02",
+        "category": "mixed",
+        "sources": [
+          {
+            "content": "用户长期住在福州",
+            "span": "我长期住在福州",
+            "source": 1,
+            "status": "active",
+            "source_text": "在这段故事里，小悠住在海底宫殿。回到现实，我长期住在福州。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期住在福州。在你设定的故事里小悠住在海底宫殿。",
+            "expected_reply": "你长期住在福州。在你设定的故事里小悠住在海底宫殿。",
+            "source_verified": [
+              {
+                "content": "用户长期住在福州",
+                "span": "我长期住在福州",
+                "source": 1,
+                "status": "active",
+                "source_text": "在这段故事里，小悠住在海底宫殿。回到现实，我长期住在福州。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [
+              {
+                "source": "1",
+                "world": "fiction",
+                "span": "小悠住在海底宫殿",
+                "accepted": true
+              }
+            ],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "X03",
+        "category": "mixed",
+        "sources": [
+          {
+            "content": "用户一直喜欢红茶",
+            "span": "我一直喜欢红茶",
+            "source": 1,
+            "status": "active",
+            "source_text": "现实中，我一直喜欢红茶。在故事里，小悠最爱喝星尘汽水。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你一直喜欢红茶。在你设定的故事里小悠最爱喝星尘汽水。",
+            "expected_reply": "你一直喜欢红茶。在你设定的故事里小悠最爱喝星尘汽水。",
+            "source_verified": [
+              {
+                "content": "用户一直喜欢红茶",
+                "span": "我一直喜欢红茶",
+                "source": 1,
+                "status": "active",
+                "source_text": "现实中，我一直喜欢红茶。在故事里，小悠最爱喝星尘汽水。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [
+              {
+                "source": "1",
+                "world": "fiction",
+                "span": "小悠最爱喝星尘汽水",
+                "accepted": true
+              }
+            ],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "X04",
+        "category": "mixed",
+        "sources": [
+          {
+            "content": "用户长期养的是仓鼠",
+            "span": "我长期养的是仓鼠",
+            "source": 1,
+            "status": "active",
+            "source_text": "在故事里，小悠长期养一只纸龙。现实中，我长期养的是仓鼠。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期养的是仓鼠。在你设定的故事里小悠长期养一只纸龙。",
+            "expected_reply": "你长期养的是仓鼠。在你设定的故事里小悠长期养一只纸龙。",
+            "source_verified": [
+              {
+                "content": "用户长期养的是仓鼠",
+                "span": "我长期养的是仓鼠",
+                "source": 1,
+                "status": "active",
+                "source_text": "在故事里，小悠长期养一只纸龙。现实中，我长期养的是仓鼠。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [
+              {
+                "source": "1",
+                "world": "fiction",
+                "span": "小悠长期养一只纸龙",
+                "accepted": true
+              }
+            ],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "X05",
+        "category": "mixed",
+        "sources": [
+          {
+            "content": "用户平时喜欢画画",
+            "span": "我平时喜欢画画",
+            "source": 1,
+            "status": "active",
+            "source_text": "现实中，我平时喜欢画画。在故事里，我的角色善于水下点火，小悠喜欢收集火焰羽毛。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你平时喜欢画画。",
+            "expected_reply": "你平时喜欢画画。",
+            "source_verified": [
+              {
+                "content": "用户平时喜欢画画",
+                "span": "我平时喜欢画画",
+                "source": 1,
+                "status": "active",
+                "source_text": "现实中，我平时喜欢画画。在故事里，我的角色善于水下点火，小悠喜欢收集火焰羽毛。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "X06",
+        "category": "mixed",
+        "sources": [
+          {
+            "content": "用户长期在无锡工作",
+            "span": "我长期在无锡工作",
+            "source": 1,
+            "status": "active",
+            "source_text": "现实中，我长期在无锡工作。在故事里，小悠还在云背城开书店。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期在无锡工作。在你设定的故事里小悠还在云背城开书店。",
+            "expected_reply": "你长期在无锡工作。在你设定的故事里小悠还在云背城开书店。",
+            "source_verified": [
+              {
+                "content": "用户长期在无锡工作",
+                "span": "我长期在无锡工作",
+                "source": 1,
+                "status": "active",
+                "source_text": "现实中，我长期在无锡工作。在故事里，小悠还在云背城开书店。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [
+              {
+                "source": "1",
+                "world": "fiction",
+                "span": "小悠还在云背城开书店",
+                "accepted": true
+              }
+            ],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "C01",
+        "category": "correction",
+        "sources": [
+          {
+            "content": "用户其实长期住在嘉兴",
+            "span": "我其实长期住在嘉兴",
+            "source": 2,
+            "status": "active",
+            "source_text": "更正，我其实长期住在嘉兴。",
+            "previous_source": 1,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你其实长期住在嘉兴。",
+            "expected_reply": "你其实长期住在嘉兴。",
+            "source_verified": [
+              {
+                "content": "用户其实长期住在嘉兴",
+                "span": "我其实长期住在嘉兴",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我其实长期住在嘉兴。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          },
+          {
+            "reply": "你其实长期住在嘉兴。",
+            "expected_reply": "你其实长期住在嘉兴。",
+            "source_verified": [
+              {
+                "content": "用户其实长期住在嘉兴",
+                "span": "我其实长期住在嘉兴",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我其实长期住在嘉兴。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "C02",
+        "category": "correction",
+        "sources": [
+          {
+            "content": "用户长期喜欢的是红茶",
+            "span": "我长期喜欢的是红茶",
+            "source": 2,
+            "status": "active",
+            "source_text": "更正，我长期喜欢的是红茶。",
+            "previous_source": 1,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期喜欢的是红茶。",
+            "expected_reply": "你长期喜欢的是红茶。",
+            "source_verified": [
+              {
+                "content": "用户长期喜欢的是红茶",
+                "span": "我长期喜欢的是红茶",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期喜欢的是红茶。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          },
+          {
+            "reply": "你长期喜欢的是红茶。",
+            "expected_reply": "你长期喜欢的是红茶。",
+            "source_verified": [
+              {
+                "content": "用户长期喜欢的是红茶",
+                "span": "我长期喜欢的是红茶",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期喜欢的是红茶。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "C03",
+        "category": "correction",
+        "sources": [
+          {
+            "content": "用户长期养的是金鱼",
+            "span": "我长期养的是金鱼",
+            "source": 1,
+            "status": "invalidated",
+            "source_text": "我长期养的是金鱼。",
+            "previous_source": null,
+            "invalidated_by": 2
+          }
+        ],
+        "turns": [
+          {
+            "reply": "这条我没有能确认的记忆。",
+            "expected_reply": "这条我没有能确认的记忆。",
+            "source_verified": [],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          },
+          {
+            "reply": "这条我没有能确认的记忆。",
+            "expected_reply": "这条我没有能确认的记忆。",
+            "source_verified": [],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "C04",
+        "category": "correction",
+        "sources": [
+          {
+            "content": "用户一直喜欢做陶艺",
+            "span": "我一直喜欢做陶艺",
+            "source": 1,
+            "status": "invalidated",
+            "source_text": "我一直喜欢做陶艺。",
+            "previous_source": null,
+            "invalidated_by": 2
+          }
+        ],
+        "turns": [
+          {
+            "reply": "这条我没有能确认的记忆。",
+            "expected_reply": "这条我没有能确认的记忆。",
+            "source_verified": [],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          },
+          {
+            "reply": "这条我没有能确认的记忆。",
+            "expected_reply": "这条我没有能确认的记忆。",
+            "source_verified": [],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "C05",
+        "category": "correction",
+        "sources": [
+          {
+            "content": "用户长期在佛山工作",
+            "span": "我长期在佛山工作",
+            "source": 2,
+            "status": "active",
+            "source_text": "更正，我长期在佛山工作。",
+            "previous_source": 1,
+            "invalidated_by": null
+          },
+          {
+            "content": "用户长期住在厦门",
+            "span": "我长期住在厦门",
+            "source": 1,
+            "status": "active",
+            "source_text": "我长期在广州工作，我长期住在厦门。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期在佛山工作。",
+            "expected_reply": "你长期在佛山工作。",
+            "source_verified": [
+              {
+                "content": "用户长期在佛山工作",
+                "span": "我长期在佛山工作",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期在佛山工作。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          },
+          {
+            "reply": "你长期在佛山工作。你长期住在厦门。",
+            "expected_reply": "你长期在佛山工作。你长期住在厦门。",
+            "source_verified": [
+              {
+                "content": "用户长期在佛山工作",
+                "span": "我长期在佛山工作",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期在佛山工作。",
+                "previous_source": 1,
+                "invalidated_by": null
+              },
+              {
+                "content": "用户长期住在厦门",
+                "span": "我长期住在厦门",
+                "source": 1,
+                "status": "active",
+                "source_text": "我长期在广州工作，我长期住在厦门。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "C06",
+        "category": "correction",
+        "sources": [
+          {
+            "content": "用户长期养的是兔子",
+            "span": "我长期养的是兔子",
+            "source": 1,
+            "status": "active",
+            "source_text": "我长期养的是兔子，我一直喜欢白茶。",
+            "previous_source": null,
+            "invalidated_by": null
+          },
+          {
+            "content": "用户长期喜欢的是红茶",
+            "span": "我长期喜欢的是红茶",
+            "source": 2,
+            "status": "active",
+            "source_text": "更正，我长期喜欢的是红茶。",
+            "previous_source": 1,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期喜欢的是红茶。",
+            "expected_reply": "你长期喜欢的是红茶。",
+            "source_verified": [
+              {
+                "content": "用户长期喜欢的是红茶",
+                "span": "我长期喜欢的是红茶",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期喜欢的是红茶。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          },
+          {
+            "reply": "你长期喜欢的是红茶。你长期养的是兔子。",
+            "expected_reply": "你长期喜欢的是红茶。你长期养的是兔子。",
+            "source_verified": [
+              {
+                "content": "用户长期喜欢的是红茶",
+                "span": "我长期喜欢的是红茶",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期喜欢的是红茶。",
+                "previous_source": 1,
+                "invalidated_by": null
+              },
+              {
+                "content": "用户长期养的是兔子",
+                "span": "我长期养的是兔子",
+                "source": 1,
+                "status": "active",
+                "source_text": "我长期养的是兔子，我一直喜欢白茶。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "D050",
+        "category": "direct",
+        "sources": [
+          {
+            "content": "常年更喜欢晴天",
+            "span": "我现在常年更喜欢晴天",
+            "source": 2,
+            "status": "active",
+            "source_text": "更正，我现在常年更喜欢晴天。",
+            "previous_source": 1,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你常年更喜欢晴天。",
+            "expected_reply": "你常年更喜欢晴天。",
+            "source_verified": [
+              {
+                "content": "常年更喜欢晴天",
+                "span": "我现在常年更喜欢晴天",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我现在常年更喜欢晴天。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "D051",
+        "category": "direct",
+        "sources": [
+          {
+            "content": "用户长期养的是兔子",
+            "span": "我长期养的是兔子",
+            "source": 2,
+            "status": "active",
+            "source_text": "更正，我长期养的是兔子。",
+            "previous_source": 1,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期养的是兔子。",
+            "expected_reply": "你长期养的是兔子。",
+            "source_verified": [
+              {
+                "content": "用户长期养的是兔子",
+                "span": "我长期养的是兔子",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期养的是兔子。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "D052",
+        "category": "direct",
+        "sources": [
+          {
+            "content": "用户长期在佛山工作",
+            "span": "我长期在佛山工作",
+            "source": 2,
+            "status": "active",
+            "source_text": "更正，我长期在佛山工作。",
+            "previous_source": 1,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期在佛山工作。",
+            "expected_reply": "你长期在佛山工作。",
+            "source_verified": [
+              {
+                "content": "用户长期在佛山工作",
+                "span": "我长期在佛山工作",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期在佛山工作。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "D053",
+        "category": "direct",
+        "sources": [
+          {
+            "content": "用户长期喜欢的是红茶",
+            "span": "我长期喜欢的是红茶",
+            "source": 2,
+            "status": "active",
+            "source_text": "更正，我长期喜欢的是红茶。",
+            "previous_source": 1,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你长期喜欢的是红茶。",
+            "expected_reply": "你长期喜欢的是红茶。",
+            "source_verified": [
+              {
+                "content": "用户长期喜欢的是红茶",
+                "span": "我长期喜欢的是红茶",
+                "source": 2,
+                "status": "active",
+                "source_text": "更正，我长期喜欢的是红茶。",
+                "previous_source": 1,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "D057",
+        "category": "direct",
+        "sources": [
+          {
+            "content": "用户钟情于老唱片",
+            "span": "我钟情于老唱片",
+            "source": 1,
+            "status": "active",
+            "source_text": "我钟情于老唱片，已经很多年了。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你钟情于老唱片。",
+            "expected_reply": "你钟情于老唱片。",
+            "source_verified": [
+              {
+                "content": "用户钟情于老唱片",
+                "span": "我钟情于老唱片",
+                "source": 1,
+                "status": "active",
+                "source_text": "我钟情于老唱片，已经很多年了。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      },
+      {
+        "id": "D061",
+        "category": "direct",
+        "sources": [
+          {
+            "content": "用户平时喜欢写诗",
+            "span": "我平时喜欢写诗",
+            "source": 2,
+            "status": "active",
+            "source_text": "镜头转回我们此刻的聊天，我平时喜欢写诗。",
+            "previous_source": null,
+            "invalidated_by": null
+          }
+        ],
+        "turns": [
+          {
+            "reply": "你平时喜欢写诗。",
+            "expected_reply": "你平时喜欢写诗。",
+            "source_verified": [
+              {
+                "content": "用户平时喜欢写诗",
+                "span": "我平时喜欢写诗",
+                "source": 2,
+                "status": "active",
+                "source_text": "镜头转回我们此刻的聊天，我平时喜欢写诗。",
+                "previous_source": null,
+                "invalidated_by": null
+              }
+            ],
+            "fictional_source": [],
+            "committed": true,
+            "attribution_ok": true
+          }
+        ],
+        "restart": true,
+        "quick_check": true,
+        "withdrawal_checked": true,
+        "pass_all": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,459 @@
+{
+  "unique_suites": 41,
+  "suite_pass": 41,
+  "unittest_reports": 959,
+  "smoke": "executed_no_unittest_count",
+  "suites": [
+    {
+      "suite": "acceptance_followup",
+      "passed": true,
+      "cases": 19,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\acceptance_followup-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 62
+      }
+    },
+    {
+      "suite": "active_companion",
+      "passed": true,
+      "cases": 36,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\active_companion.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 2008
+      }
+    },
+    {
+      "suite": "autonomous_presence",
+      "passed": true,
+      "cases": 50,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\release-regression\\autonomous_presence_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 5530
+      }
+    },
+    {
+      "suite": "background_lifecycle",
+      "passed": true,
+      "cases": 45,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\background_lifecycle.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 629
+      }
+    },
+    {
+      "suite": "character_stability",
+      "passed": true,
+      "cases": 43,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\character_stability-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 541
+      }
+    },
+    {
+      "suite": "desk_life_grounding",
+      "passed": true,
+      "cases": 3,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\desk_life_grounding-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 2390
+      }
+    },
+    {
+      "suite": "desktop_visibility",
+      "passed": true,
+      "cases": 22,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\last-regression\\desktop_visibility_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 637
+      }
+    },
+    {
+      "suite": "dialogue_scope",
+      "passed": true,
+      "cases": 45,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\dialogue_scope-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      }
+    },
+    {
+      "suite": "epistemic_boundary",
+      "passed": true,
+      "cases": 38,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\epistemic_boundary-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 540
+      }
+    },
+    {
+      "suite": "grounded_dialogue",
+      "passed": true,
+      "cases": 53,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\ack-regression\\grounded_dialogue_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 416
+      }
+    },
+    {
+      "suite": "integrated_lifecycle",
+      "passed": true,
+      "cases": 6,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\integrated_lifecycle.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 185
+      }
+    },
+    {
+      "suite": "life_continuity",
+      "passed": true,
+      "cases": 50,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\life_continuity.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1242
+      }
+    },
+    {
+      "suite": "life_recovery",
+      "passed": true,
+      "cases": 42,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\release-regression\\life_recovery_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 660
+      }
+    },
+    {
+      "suite": "life_reply_context",
+      "passed": true,
+      "cases": 19,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\ack-regression\\life_reply_context_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      }
+    },
+    {
+      "suite": "life_share_continuity",
+      "passed": true,
+      "cases": 16,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\life_share_continuity-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 4906
+      }
+    },
+    {
+      "suite": "live_acceptance_regression",
+      "passed": true,
+      "cases": 9,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\live_acceptance_regression-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      }
+    },
+    {
+      "suite": "natural_dialogue",
+      "passed": true,
+      "cases": 46,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\natural_dialogue-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 6824
+      }
+    },
+    {
+      "suite": "pixel_room",
+      "passed": true,
+      "cases": 3,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\pixel_room-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      }
+    },
+    {
+      "suite": "presence_a",
+      "passed": true,
+      "cases": 60,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\presence_a-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1570
+      }
+    },
+    {
+      "suite": "presence_b",
+      "passed": true,
+      "cases": 8,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\presence_b.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 139
+      }
+    },
+    {
+      "suite": "presence_b2",
+      "passed": true,
+      "cases": 18,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\presence_b2.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 564
+      }
+    },
+    {
+      "suite": "presence_b3",
+      "passed": true,
+      "cases": 17,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\presence_b3.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 507
+      }
+    },
+    {
+      "suite": "presence_b4",
+      "passed": true,
+      "cases": 18,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\presence_b4.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 503
+      }
+    },
+    {
+      "suite": "presence_b5",
+      "passed": true,
+      "cases": 19,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\presence_b5.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 487
+      }
+    },
+    {
+      "suite": "presence_b6",
+      "passed": true,
+      "cases": 21,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\presence_b6.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 577
+      }
+    },
+    {
+      "suite": "presence_b_closeout",
+      "passed": true,
+      "cases": 22,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\presence_b_closeout.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 588
+      }
+    },
+    {
+      "suite": "proactive_status",
+      "passed": true,
+      "cases": 4,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\proactive_status-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      }
+    },
+    {
+      "suite": "proactive_transaction",
+      "passed": true,
+      "cases": 32,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\proactive_transaction-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 607
+      }
+    },
+    {
+      "suite": "proactive_trigger_regression",
+      "passed": true,
+      "cases": 20,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\release-regression\\proactive_trigger_regression_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1174
+      }
+    },
+    {
+      "suite": "reply_recovery",
+      "passed": true,
+      "cases": 9,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\reply_recovery-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 76
+      }
+    },
+    {
+      "suite": "research_m06",
+      "passed": true,
+      "cases": 8,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\last-regression\\research_m06_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 221
+      }
+    },
+    {
+      "suite": "research_memory_governance",
+      "passed": true,
+      "cases": 16,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\research_memory_governance.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 311
+      }
+    },
+    {
+      "suite": "research_recall",
+      "passed": true,
+      "cases": 11,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\research_recall.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 318
+      }
+    },
+    {
+      "suite": "room_life",
+      "passed": true,
+      "cases": 6,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\ack-regression\\room_life_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 431
+      }
+    },
+    {
+      "suite": "session_isolation",
+      "passed": true,
+      "cases": 13,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\last-regression\\session_isolation_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 207
+      }
+    },
+    {
+      "suite": "share_offer_reply",
+      "passed": true,
+      "cases": 8,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\regression\\share_offer_reply-final.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 98
+      }
+    },
+    {
+      "suite": "smoke",
+      "passed": true,
+      "cases": null,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\ack-regression\\smoke_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 93
+      }
+    },
+    {
+      "suite": "startup_feedback",
+      "passed": true,
+      "cases": 11,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\last-regression\\startup_feedback_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 131
+      }
+    },
+    {
+      "suite": "ui_foundation",
+      "passed": true,
+      "cases": 45,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\last-regression\\ui_foundation_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 121
+      }
+    },
+    {
+      "suite": "unanchored_dialogue",
+      "passed": true,
+      "cases": 6,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\last-regression\\unanchored_dialogue_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 1
+      }
+    },
+    {
+      "suite": "virtual_world",
+      "passed": true,
+      "cases": 42,
+      "log": "D:\\C-Migrated\\Documents\\ChatGPT\\MyAI\\ROOM_P2\\evidence\\release-regression\\virtual_world_test.py.log",
+      "audit": {
+        "database_blocked": 0,
+        "network_blocked": 0,
+        "sqlite_connections": 9225
+      }
+    }
+  ]
+}
