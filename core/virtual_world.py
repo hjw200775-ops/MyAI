@@ -561,6 +561,8 @@ class VirtualWorld:
                     and short_step(location['title'], location['place'])):
                 plan = {**plan, 'next_minutes': min(3, plan['next_minutes'])}
             if plan['action'] == 'start':
+                from core.room_activities import activity_place
+                plan={**plan,'place':activity_place(plan['title'],plan['place'])}
                 if active is not None:
                     return None
                 cursor = c.execute('''INSERT INTO virtual_activity

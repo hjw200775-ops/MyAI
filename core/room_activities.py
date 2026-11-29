@@ -27,13 +27,21 @@ def short_step(title, place):
         ("整理桌面", "整理书桌", "折纸", "叠纸", "纸", "手工", "素描", "调色", "草稿", "画画"))
 
 
+def activity_place(title, proposed):
+    # The room follows this same furniture ID. Record its location at activation
+    # so dialogue and motion cannot pick different destinations for one event.
+    places={'bookshelf':'书架旁','desk':'书桌旁','bed':'床边','plant':'盆栽旁',
+            'cat_plush':'玩偶旁','mug':'茶杯旁','lamp_off':'床边小灯旁'}
+    return places.get(furniture(title,proposed),proposed)
+
+
 def executed_event(plan, previous):
     """Describe the room transition, using the saved step for existing tasks."""
     action=plan['action']
     if action=='start':
         # Activation registers this location as the active room destination.
         if furniture(plan['title'],plan['place']):
-            step='转到'+plan['place'] if plan['place'] else '开始'+plan['title']
+            step='转到'+activity_place(plan['title'],plan['place'])
             return {**plan,'step_taken':step,'progress':step+'，开始'+plan['title']+'。'}
         # No furniture executor for this choice. Opening a work entry is real;
         # its proposed physical effects are not. Keep the first intention

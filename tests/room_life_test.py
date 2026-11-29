@@ -41,6 +41,15 @@ class RoomLifeTests(unittest.TestCase):
         self.assertFalse(activity_conflict('我拿你寄来的信封垫着纸。',dict(progress='接过你寄来的信封，垫着纸。')))
         self.assertEqual(user_clues([dict(role='user',content='今天翻出几张浅蓝色的彩纸。我喜欢能浮起来的纸船。')]),['我喜欢能浮起来的纸船。'])
 
+    def test_room_destination_and_executed_first_step_agree(self):
+        from core.room_activities import activity_place,executed_event
+        plan=dict(title='整理书架',place='书桌旁',action='start',step_taken='收好几本书',
+                  progress='我看见了书中的麻雀')
+        actual=executed_event(plan,None)
+        self.assertEqual(activity_place(plan['title'],plan['place']),'书架旁')
+        self.assertIn('书架旁',actual['step_taken'])
+        self.assertNotIn('麻雀',actual['progress'])
+
     def passage(self):
         self.advance(STEP)
         self.runtime.evaluate()
