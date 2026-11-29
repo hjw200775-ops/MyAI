@@ -25,3 +25,21 @@ def short_step(title, place):
         return True
     return target == "desk" and any(word in title for word in
         ("整理桌面", "整理书桌", "折纸", "叠纸", "纸", "手工", "素描", "调色", "草稿", "画画"))
+
+
+def executed_event(plan, previous):
+    """Describe the room transition, using the saved step for existing tasks."""
+    action=plan['action']
+    if action=='start':
+        # Activation registers this location as the active room destination.
+        if furniture(plan['title'],plan['place']):
+            step='转到'+plan['place'] if plan['place'] else '开始'+plan['title']
+            return {**plan,'step_taken':step,'progress':step+'，开始'+plan['title']+'。','next_step':plan['step_taken']}
+        return {**plan,'progress':plan['step_taken']+'。'}
+    if action in ('continue','complete') and previous is not None:
+        step=plan['step_taken']
+        # transition_issue has already checked the action against the stored
+        # next step. Additional consequences in the proposed prose are unproved.
+        return {**plan,'progress':step+'。'}
+    state={'abandon':'已放下当前活动。','rest':'暂时休息。','blocked':'这一步暂未做成。','reflect':'停下来想了想当前活动。'}
+    return {**plan,'progress':state[action]} if action in state else plan

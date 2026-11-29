@@ -29,10 +29,12 @@ def run(scenario, out, minutes, keep_open=False):
         data=dict(elapsed=round(time.monotonic()-origin,2),wall=time.time(),kind=kind,**fields)
         with (out/"trace.jsonl").open("a",encoding="utf8") as f:
             f.write(json.dumps(data,ensure_ascii=False,default=str)+"\n")
+    accepted=[]
     recording=True
     original=OllamaProvider.chat
     def logged(self,messages,**kw):
         start=time.monotonic()
+        if recording:record("call_started",call_started=start-origin,messages=messages)
         try:
             result=original(self,messages,**kw)
         except Exception as e:
@@ -54,8 +56,10 @@ def run(scenario, out, minutes, keep_open=False):
     app.report_callback_exception=lambda *args: record("tk_error",error="".join(traceback.format_exception(*args)))
     def send(text):
         app.chat_page.input_panel.textbox._textbox.insert("1.0",text)
+        received=time.time()
         app.chat_page.send_message()
-        record("chat_input",text=text)
+        accepted.append(received)
+        record("chat_input",text=text,received=received)
     def capture(window,name):
         window.update_idletasks()
         ImageGrab.grab(window=int(window.frame(),0)).save(out/(name+".png"))
@@ -64,8 +68,11 @@ def run(scenario, out, minutes, keep_open=False):
     p3 = scenario in ("continuous","chat","pause-chat","expression")
     if p3:
         minutes = settings["scenarios"]["chat" if scenario=="pause-chat" else scenario]["limit_seconds"]/60
+    admission=scenario.startswith('review-')
     def begin():
-        if scenario=="status":
+        if admission:
+            send(samples[{'review-life':'continuous','review-free':'expression','review-chat':'chat'}[scenario]][0])
+        elif scenario=="status":
             send(samples["chat"][0])
         elif p3:
             send(samples["chat" if scenario=="pause-chat" else scenario][0])
@@ -82,8 +89,10 @@ def run(scenario, out, minutes, keep_open=False):
     photos=set()
     next_input = 0
     last_input_at = 0
+    pause_due=None
+    last_bubble=0
     def monitor():
-        nonlocal last,asked,resumed,next_input,last_input_at
+        nonlocal last,asked,resumed,next_input,last_input_at,pause_due,last_bubble
         age=time.monotonic()-origin
         with closing(sqlite3.connect(Path(os.environ["MYAI_DB_PATH"]).as_uri()+"?mode=ro",uri=True)) as c:
             c.row_factory=sqlite3.Row
@@ -92,8 +101,8 @@ def run(scenario, out, minutes, keep_open=False):
             events=rows("SELECT * FROM virtual_event ORDER BY id")
             ledger=rows("SELECT s.send_key,s.message_id,m.content FROM proactive_sent s JOIN messages m ON m.id=s.message_id ORDER BY s.message_id")
             thoughts=rows("SELECT id,kind,attempts,status,reason,world_event FROM autonomy_thought ORDER BY id")
-            links=rows("SELECT * FROM virtual_successor") if p3 or scenario=="status" else []
-            contracts=rows("SELECT * FROM virtual_feedback") if p3 or scenario=="status" else []
+            links=rows("SELECT * FROM virtual_successor") if p3 or admission or scenario=="status" else []
+            contracts=rows("SELECT * FROM virtual_feedback") if p3 or admission or scenario=="status" else []
             pages=rows("SELECT * FROM virtual_reading")
             world=rows("SELECT revision,last_error FROM virtual_world_state")
         room=app.room
@@ -111,6 +120,38 @@ def run(scenario, out, minutes, keep_open=False):
         if pose and pose not in photos and room.winfo_viewable():
             capture(room,"room-"+pose)
             photos.add(pose)
+        reached=False
+        if admission and accepted:
+            now=time.time()
+            if visible and visible[-1][0]!=last_bubble:
+                last_bubble=visible[-1][0]
+                if visible[-1][1] in ('assistant','proactive'):
+                    capture(app,'bubble-'+str(last_bubble))
+            if scenario=='review-free':
+                reached=now>=accepted[0]+600
+            elif scenario=='review-life':
+                done=next((e for e in events if e['kind']=='complete'),None)
+                if done:
+                    successor=next((e for e in events if e['activity_id']!=done['activity_id'] and e['kind'] in ('start','continue') and done['created']<=e['created']<=done['created']+300),None)
+                    if successor and not asked and not ctl.request_in_progress:
+                        send(samples['continuous'][1]);asked=True
+                        capture(room,'successor')
+                    reached=now>=done['created']+300 and (not asked or visible[-1][1]=='assistant' or now>=accepted[-1]+120)
+                else:
+                    reached=now>=accepted[0]+480
+            else:
+                prompts=[*samples['pause'],samples['chat'][1],samples['chat'][2],samples['chat'][4],'你现在在做什么？','你为什么选现在这件事？']
+                if next_input<len(prompts) and pages and not ctl.request_in_progress and now>=accepted[-1]+3:
+                    ready=True
+                    if next_input==0:
+                        pause_due=activities[0]['due']
+                    if next_input==1:
+                        ready=now>=pause_due+5
+                    if next_input==4:
+                        ready=pages[0]['pages_read']>=1 or now>activities[0]['due']+60
+                    if ready:
+                        send(prompts[next_input]);next_input+=1
+                reached=(next_input==len(prompts) and not ctl.request_in_progress and now>accepted[-1]+6) or now>=accepted[0]+600
         if scenario=="status" and age<minutes*60 and age>8 and not ctl.request_in_progress and next_input<2 and age-last_input_at>4 and pages:
             send(samples["chat"][next_input+1])
             next_input+=1
@@ -154,7 +195,7 @@ def run(scenario, out, minutes, keep_open=False):
                 app.lift()
                 capture(app,"chat")
                 photos.add("chat")
-        if age >= minutes*60:
+        if reached or (not admission and age >= minutes*60):
             room.withdraw()
             app.deiconify()
             app.attributes("-topmost",True)
@@ -187,7 +228,7 @@ def run(scenario, out, minutes, keep_open=False):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("scenario",choices=("status","reading","shared","ordinary","consistency","quiet","continuous","chat","pause-chat","expression"))
+    parser.add_argument("scenario",choices=("review-life","review-free","review-chat","status","reading","shared","ordinary","consistency","quiet","continuous","chat","pause-chat","expression"))
     parser.add_argument("output",type=Path)
     parser.add_argument("--minutes",type=float,default=21)
     parser.add_argument("--keep-open",action="store_true")

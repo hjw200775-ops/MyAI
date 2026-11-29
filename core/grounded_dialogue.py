@@ -386,9 +386,9 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
         # Direct questions select their subject from the active event. The record
         # of a motive is evidence for wanting something, never for achieving it.
         evidence=activity_evidence(facts,room_intent,query)
-        task={'status':'朋友问到此刻的活动或刚刚给的安排。检查所说的当前地点和动作。没有读完一段也可以说正在读。','reason':'核对回答给出的原因是否对应当时保存的用意，不另编原因或效果。',
+        task={'status':'朋友问到此刻的活动或刚刚给的安排。检查所说的当前地点和动作。没有读完一段也可以说正在读。','reason':'只要解释了登记用意的一项就切题。愿望、个人偏好、预期的益处和现在的感想可以新说，不要求逐字或逐项复述。不能把别的历史事件说成起因。',
               'passage':'核对对已读文字的评论。引述应来自原文。允许新的感受和明确的想象。','free_share':'有一个刚发生的活动细节，还说了自己的想法、疑问或偏好。'}[room_intent]
-        prompt=('核对候选答话。'+task+' 只判断候选里实际说出的事实。换说法和省略不影响正确性。'
+        prompt=('核对候选答话。'+task+' 分别看候选陈述的动作、动作后的物品位置和主观理解。结束一个动作不代表物品已移动到某处。只判断候选里实际说出的事实。换说法和省略不影响正确性。'
                 '地点、对象、动作及已经取得的结果必须和记录一致。自己的用意、联想和打算不能冒充已发生。逐项比较后选择核对结果。')
         packet={'活动记录':evidence,'朋友的话':query,'候选答话':text}
     else:
@@ -677,10 +677,11 @@ def activity_evidence(facts,kind,query):
             packet['前一活动（仅提供先后关系）']=facts['previous_result'].partition('：')[0]
     if kind=='status':
         packet={k:facts[k] for k in ('title','place','phase','status','progress') if facts.get(k)}
-    if kind=='status' and facts.get('previous_result'):
+    if kind in ('status','reason') and facts.get('previous_result'):
         from core.activity_arrangements import command
-        if command(query):
-            packet['刚换掉的活动结果']=facts['previous_result']
+        if command(query) or kind=='reason':
+            packet['前项实际结束记录']=facts['previous_result'].partition('：“')[0]
+            packet['物品位置证据']='仅以事件中明确发生的移动为准，放下时未登记归还地点。' if command(query)=='draw' else '每件物品只有记录中的动作和去向。'
     return packet
 
 
@@ -697,7 +698,7 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
     packet=activity_evidence(facts,kind,query)
     instructions={
         'status':'只用一句简短口语，把当前 progress 换成第一人称回应朋友。只讲已经到的这一步，无须添加环境、天气、用具或成果。当前暂停就说明暂停。',
-        'reason':'朋友在问你为什么选现在这项活动。说出当时保存的用意，简短一句就好。不要设想如果不做会发生什么，也不用编另一个动机。',
+        'reason':'朋友在问你为什么选现在这项活动。说出当时保存的用意，用自己的话说出其中一项即可。你现在的看法或期待也可以说，别把它当作另一件已经发生的事。',
         'passage':'围绕对方提到的已读文字说自己的看法。引文必须逐字来自已读内容。可自由联想，不能把想象的细节说成原文。',
         'free_share':'你想找朋友聊刚才这件事。用一两句聊一个刚发生的具体细节，再说你自己的感受、想法或者想问朋友的事。'}
     prompt=[{'role':'system','content':'你是小悠，在和朋友聊天。'+instructions[kind]+' 写一句完整简短的口语，约二三十字。用户物品属于用户；作品中的事属于作品。只填写答话。'+boundary_prompt},

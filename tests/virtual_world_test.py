@@ -128,7 +128,9 @@ class WorldTests(unittest.TestCase):
         self.finish()
         snapshot = self.runtime.world.snapshot()
         self.assertEqual(snapshot['activities'][0]['status'],'completed')
-        self.assertIn('收进',snapshot['events'][-1]['progress'])
+        # Completing the saved step does not also file the score in a notebook.
+        self.assertIn('给旋律插入一段留白',snapshot['events'][-1]['progress'])
+        self.assertNotIn('收进',snapshot['events'][-1]['progress'])
 
     def test_interests_can_differ_from_user_and_persist(self):
         self.model.transform = lambda p:{**p,'interest':{'label':'整齐节奏','preference':-.6,'reason':'比起整齐更喜欢自由变化'}}
