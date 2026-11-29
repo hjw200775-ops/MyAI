@@ -713,10 +713,21 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
                 continue
         elif kind=='passage' and '：“' in facts['progress']:
             quoted=facts['progress'].split('：“',1)[1].split('”',1)[0]
+            from core.short_reading import PASSAGES
+            part='第一段' if '第一段' in query else '第二段' if '第二段' in query else ''
+            if part:
+                requested=PASSAGES[0 if part=='第一段' else 1]
+                if requested not in quoted:return '', 'unread_passage'
+                quoted=requested
             excerpts=[s for s in re.split(r'[，。！？；]',quoted) if len(s)>=3]
             if not excerpts:return '', 'unread_passage'
             fields={'原文':{'type':'string','enum':excerpts},'感受':{'type':'string','minLength':4,'maxLength':38,
                 'pattern':r'^我(觉得|喜欢|在意|偏爱|不太喜欢)[^。！？；]{1,28}[。！]?$'}}
+            # On rejection, the small writer may select an aesthetic judgment.
+            # None of these choices asserts a new event, object or property of the cup.
+            impressions=['我喜欢这几个字的节奏。','我读到这里，心里一下子静了下来。','我觉得这个停顿有点长。','这里我没什么特别的感觉。']
+            if attempt:
+                fields['感受']={'type':'string','enum':impressions}
             raw=provider.chat([*prompt,{'role':'user','content':'选一处已读原文，说你喜欢或在意哪个字。感受只写主观看法，不加物品外观或情节。'}],
                               response_format=structured_format(provider,fields),timeout=30)
             try:
@@ -726,10 +737,10 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
             except (TypeError,ValueError,KeyError):
                 reason='invalid_output'
                 continue
-            if quote not in excerpts or not isinstance(reaction,str) or not re.match(r'我(?:更|特别|很|挺|不太)?(?:觉得|喜欢|在意|想|偏爱)',reaction):
+            if quote not in excerpts or not isinstance(reaction,str) or (reaction not in impressions and not re.match(r'我(?:更|特别|很|挺|不太)?(?:觉得|喜欢|在意|想|偏爱)',reaction)):
                 reason='ungrounded_expression'
                 continue
-            reason=expression_part_issue(reaction,'view',facts,query=query)
+            reason='' if attempt and reaction in impressions else expression_part_issue(reaction,'view',facts,query=query)
             if reason:
                 logger.info('activity_answer kind=passage attempt=%s rejected_reaction=%s',attempt+1,reason)
                 continue
