@@ -216,6 +216,10 @@ def _followup_quality(messages,frame,text):
                     {'role':'assistant','content':json.dumps({'evidence':candidate.split('，')[0].rstrip('。'),'decision':verdict},ensure_ascii=False)}])
         anchor_for_review=frame.anchor
         from core.grounded_dialogue import activity_question
+        if packet_facts and activity_question(packet_facts,frame.query)=='status':
+            rule='用户明确询问或安排当前活动。核对此刻的阶段和动作。仍在同一阶段时允许回答同一事实。答错阶段、主体、书名或新增未经证实的动作须判OFF_TOPIC。'
+            calibration=[]
+            anchor_for_review=''
         if packet_facts and activity_question(packet_facts,frame.query)=='reason':
             rule='本轮问的是现在选这项活动的原因。对照当前活动的purpose核对是否接住问点。已经提到前一个活动不要求重复其内容。改写有依据的动机可接住问点；虚构原因或只讲前一个活动应拒绝。'
             facts['上一项的真实结果']=packet_facts['previous_result']
@@ -345,8 +349,14 @@ def _text_reply_scoped(messages,conversation_id=None):
         boundaries=system[min(starts):] if starts else ''
         from core.character_state import read,render
         boundaries+='\n'+render(read(system))
+        from core.grounded_dialogue import activity_question,status_wordings
+        status_options=status_wordings(facts) if activity_question(facts,frame.query)=='status' else ()
+        def check_grounded(text):
+            comparison=() if text in status_options else previous
+            return (fact_check(text) or exchange_check(text) or followup_issue(text,frame,comparison,users)
+                    or life_reply_issue(text,system,frame.query) or _followup_quality(messages,frame,text))
         result,error=grounded_generate(provider,facts,frame.query,previous,_request_cancel.get() or threading.Event(),
-            boundary_prompt=boundaries,check=lambda text:fact_check(text) or exchange_check(text) or followup_issue(text,frame,previous,users) or life_reply_issue(text,system,frame.query) or _followup_quality(messages,frame,text),
+            boundary_prompt=boundaries,check=check_grounded,
             user_turn=True,dialogue_anchor=frame.anchor if frame.follows else '',dialogue_history=messages[1:])
         if error:raise _quality_failure(error, grounded=True)
         return result

@@ -637,7 +637,9 @@ def cited_report(text,facts,*,query=''):
 def activity_question(facts, query):
     from core.activity_arrangements import command
     from core.dialogue_context import asks_current_action
-    if asks_current_action(query) or command(query):
+    from core.short_reading import invitation
+    if (asks_current_action(query) or command(query) or
+            facts.get('event_kind')=='start' and facts.get('title','').startswith('阅读《') and invitation(query)):
         return 'status'
     if facts.get('previous_result') and re.search(r'为什么.{0,6}(?:选|做).{0,10}(?:件事|活动)', query):
         return 'reason'
@@ -768,7 +770,11 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
             if not re.fullmatch(r'(?:我)?(?:现在|这会儿)?(?:正|刚)?(?:在|开始)?(?:看|读|翻)(?:着)?(?:这本|这篇)?书(?:呢)?',words):
                 reason='status_detail_requires_record'
         if not reason:
-            reason=activity_conflict(text,facts) or detail_issue(text,facts) or expression_issue(text,previous) or (check(text) if check else '')
+            # A requested status may truthfully match an earlier status. Only
+            # current, source-derived options qualify; unsolicited shares and
+            # free wording keep the usual cross-message repetition check.
+            comparison=() if kind=='status' and text in choices else previous
+            reason=activity_conflict(text,facts) or detail_issue(text,facts) or expression_issue(text,comparison) or (check(text) if check else '')
         if not reason and not review(provider,text,facts,cancelled,query=query):
             reason='ungrounded_expression'
         if not reason:return text,''
