@@ -438,14 +438,15 @@ class VirtualWorld:
         from core.life_continuity import exists
         if exists(conn,'virtual_successor'):
             for activity in activities:
-                previous = conn.execute('''SELECT e.*,a.title,a.source AS initial_source,a.source_digest AS initial_digest
-                    FROM virtual_successor link JOIN virtual_event e ON e.id=link.previous_event
+                previous = conn.execute('''SELECT e.*,a.title,a.source AS initial_source,a.source_digest AS initial_digest, successor.source AS successor_source
+                    FROM virtual_successor link JOIN virtual_activity successor ON successor.id=link.activity_id
+                    JOIN virtual_event e ON e.id=link.previous_event
                     JOIN virtual_activity a ON a.id=e.activity_id WHERE link.activity_id=?
                     AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)''',(activity['id'],)).fetchone()
                 if previous and all(VirtualWorld.source_valid(conn,previous[source],previous['origin_cid'],previous[digest])
                                     for source,digest in [('source','source_digest'),('initial_source','initial_digest')]):
-                    if previous['kind']=='abandon' and previous['source']==activity['source'] and activity['source']:
-                        message=conn.execute('SELECT content FROM messages WHERE id=?',(activity['source'],)).fetchone()
+                    if previous['kind']=='abandon' and previous['source']==previous['successor_source'] and previous['source']:
+                        message=conn.execute('SELECT content FROM messages WHERE id=?',(previous['source'],)).fetchone()
                         from core.activity_arrangements import command
                         if message and command(message[0])=='draw':
                             activity['change_request']=message[0]

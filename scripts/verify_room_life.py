@@ -140,7 +140,7 @@ def run(scenario, out, minutes, keep_open=False):
                 else:
                     reached=now>=accepted[0]+480
             else:
-                prompts=[*samples['pause'],samples['chat'][1],samples['chat'][2],samples['chat'][4],'你现在在做什么？','你为什么选现在这件事？']
+                prompts=[*samples['pause'],'你现在在做什么？',samples['chat'][2],samples['chat'][4],'你现在在做什么？','你为什么选现在这件事？']
                 if next_input<len(prompts) and pages and not ctl.request_in_progress and now>=accepted[-1]+3:
                     ready=True
                     if next_input==0:

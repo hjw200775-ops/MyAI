@@ -50,6 +50,14 @@ class RoomLifeTests(unittest.TestCase):
         self.assertIn('书架旁',actual['step_taken'])
         self.assertNotIn('麻雀',actual['progress'])
 
+    def test_replacement_keeps_its_real_user_message_in_projection(self):
+        self.invite()
+        text='先放下书，去桌边画一会儿吧。'
+        self.user(text)
+        self.runtime.user_message_saved()
+        active=[a for a in self.runtime.world.snapshot()['activities'] if a['status']=='active']
+        self.assertEqual([a.get('change_request') for a in active],[text])
+
     def passage(self):
         self.advance(STEP)
         self.runtime.evaluate()
