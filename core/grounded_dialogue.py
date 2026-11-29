@@ -779,6 +779,11 @@ def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prom
             output_schema=wording_schema(facts,' '.join(values(facts)),next_question=next_question,
                 choice_question=choice_question,reason_question=reason_question,history=dialogue_history,anchor=dialogue_anchor,disagreement=vague_disagreement,
                 conversational=not choice_question and not current_method)
+            if conversation_task.get('reading_invite'):
+                # The accepted start supports an intention. On retry, ask only
+                # for future wording, leaving the content and style to the writer.
+                output_schema['话'] = {**output_schema['话'], 'pattern':
+                    r'^(我想|我先|那我先|我准备|我打算|我会先)[^了过刚已曾昨？?]{3,32}[。！]?$'}
             pattern=output_schema['话']['pattern']
             state_options=list(dict.fromkeys([facts['progress'],*[p.strip() for p in re.split(r'[，。；！？\n]',facts['progress']) if p.strip()]]))
             safe_dialogue=[row['content'] for row in messages[1:-1] if row.get('role')=='assistant']

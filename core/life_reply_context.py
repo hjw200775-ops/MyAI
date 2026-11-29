@@ -29,7 +29,7 @@ def reply_task(facts,query,anchor=''):
             '愿望和未来计划不证明动作已执行或道具已存在；不编过去经历、身体感受或现有物品。')
     from core.short_reading import invitation
     if facts.get('status')=='active' and facts.get('title','').startswith('阅读《') and invitation(query):
-        return dict(kind='plan',choice=False,finished_without_plan=False,guidance=(
+        return dict(kind='plan',choice=False,finished_without_plan=False,reading_invite=True,guidance=(
             '对方刚邀请你读一小段，目前才翻开。只用一句自然的口语回应接下来的阅读打算。'
             '说清会先读哪一段就够了；此时还没有读后感，不讨论任何书中细节或故事情节。'))
     if vague:
