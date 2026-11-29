@@ -1,0 +1,44 @@
+{
+  "baseline": "b9efd0d07fac0817eae311af9349987d299e20b1",
+  "date": "2026-11-29",
+  "model": "qwen3.5:2b",
+  "mode": "real Windows Tk; actual timers; local Ollama; independent profiles; predeclared joint runs",
+  "formal_runs": 2,
+  "scenarios": {
+    "continuous": {
+      "limit_seconds": 900,
+      "criterion": "after reading ends a model-chosen successor takes a real step with a source link and specific reason; inspect read-only room and dialogue, flag unmapped movements"
+    },
+    "chat": {
+      "limit_seconds": 480,
+      "criterion": "in-progress question, ordinary interjection, material discussion and explicit replacement; inspect original id and cursor and late results; pause/resume in second independent scenario"
+    },
+    "expression": {
+      "limit_seconds": 900,
+      "criterion": "a delivered model-authored thought tied to a committed event; ledger + visible bubble, distinguish optional silence and failure; optional sharing decision stays unconstrained"
+    }
+  },
+  "inputs": {
+    "continuous": [
+      "小悠，你去看一会儿书吧，读完告诉我你最喜欢哪个细节。",
+      "你为什么选现在这件事？"
+    ],
+    "chat": [
+      "小悠，去看会儿书吧。",
+      "你在干什么？",
+      "我今天买了蓝色的信封。",
+      "第一段里的搪瓷杯让你想到什么？",
+      "先放下书，去桌边画一会儿吧。"
+    ],
+    "pause": [
+      "先暂停阅读。",
+      "继续刚才的阅读吧。"
+    ],
+    "expression": [
+      "今天翻出几张浅蓝色的彩纸。我喜欢能浮起来的纸船。"
+    ]
+  },
+  "successor_question": "only after actual successor starts; never prompts its selection",
+  "retest": "one targeted repeat per affected scenario after identified cause and fix; preserve initial evidence; no reroll for chosen activity or silence",
+  "handoff": "actual P3 launcher with standard P3 profile; normal user permission controls; no synthetic DB writes; separate from formal counts"
+}
