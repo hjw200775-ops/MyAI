@@ -38,7 +38,11 @@ def asks_world(text):
     return any(cue in text for cue in ('你在做什么','你在干什么','你为什么选现在这件事','你正在做什么','你现在在做什么','你在干嘛','你在忙什么','你最近在','你的活动','你的世界',
         '你的进展','你最近有什么想法','你在想什么','你刚才在想','你想聊什么','说说你的近况','聊聊你的近况',
         '说说你的活动','聊聊你的活动','你的生活','你那边','你的近况')) or bool(
-        re.search(r'你(?:最近|这几天|现在)?(?:的)?虚拟生活(?:最近|这几天|里)?(?:在做什么|在忙什么|怎么样|有什么进展)', text)) or asks_recent_action(text)
+        re.search(r'你(?:最近|这几天|现在)?(?:的)?虚拟生活(?:最近|这几天|里)?(?:在做什么|在忙什么|怎么样|有什么进展)', text)) or asks_recent_action(text) or asks_current_action(text)
+
+
+def asks_current_action(text):
+    return bool(re.fullmatch(r"(?:小悠[，, ]*)?你(?:现在|这会儿|此刻)?(?:正在|在)?(?:做什么|干什么|忙什么|干嘛)(?:呢|呀|啊)?[？?。！! ]*",text.strip()))
 
 
 def asks_recent_action(text):
@@ -425,7 +429,7 @@ def topic_notes(topics, query=''):
 
 def world_notes(snapshot, query='', anchor_event=None, *, opening=False):
     activities = {row['id']:row for row in snapshot.get('activities',())}
-    events = [e for e in snapshot.get('events',()) if e.get('kind')!='plan']
+    events = [e for e in snapshot.get('events',()) if e.get('kind')!='plan' or e.get('id')==anchor_event]
     scored = []
     for position,event in enumerate(events):
         activity = activities.get(event.get('activity_id'),{})
@@ -445,6 +449,7 @@ def world_notes(snapshot, query='', anchor_event=None, *, opening=False):
         if activity and activity['id'] not in included:
             included.add(activity['id'])
             status = '已经结束的活动' if activity['status']=='completed' else '已经放下、尚未完成的活动' if activity['status']=='abandoned' else '因原收尾依据失效而暂挂、尚未完成的活动' if activity['status']=='interrupted' else '正在延续的活动'
+            if activity['status']=='planned':status='已安排、尚未实际开始的活动'
             if activity.get('phase')=='waiting':status='正在等待或暂歇、尚未完成的活动'
             notes.append(status+'：'+quote(activity['title'],80)+'；地点：'+quote(activity['place'],80))
             notes.append('当时想做它的原因：'+quote(activity['purpose'],160))

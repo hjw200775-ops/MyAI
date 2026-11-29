@@ -585,9 +585,9 @@ class AutonomousCompanion(ActiveCompanion):
         if reason in ('empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression'):
             with self.controller.presence.connection() as c:
                 thought = c.execute('SELECT status FROM autonomy_thought WHERE id=?',(request.thought_id,)).fetchone()
-            if thought and thought['status']=='silent':
+            if thought and thought['status'] in ('silent','failed'):
                 self.world.reconsider(self.delivery.now().timestamp(),reason)
-        elif reason not in ('context_changed','delivery_deferred'):
+        elif reason not in ('context_changed','delivery_deferred','role_choice'):
             self.world.defer(self.delivery.now().timestamp(),reason)
 
     def notification_allowed(self):

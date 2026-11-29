@@ -511,6 +511,8 @@ class DeliveryService:
                 if mid is None:
                     raise DeliveryBlocked('deleted_conversation')
                 conn.execute("UPDATE messages SET message_type='proactive_text' WHERE id=?",(mid,))
+                from core.activity_arrangements import record
+                record(conn,ticket.conversation_id,mid)
                 if fault: fault('message')
                 conn.execute('INSERT INTO proactive_sent(send_key,action_id,message_id,conversation_id,checked_utc,confirmed_utc) VALUES(?,?,?,?,?,NULL)',
                              (ticket.send_key, ticket.action_id, mid, ticket.conversation_id, now.isoformat()))

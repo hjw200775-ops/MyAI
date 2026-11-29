@@ -18,6 +18,7 @@ def source_facts(world,event_id,*,recent=False):
     if event is None:return None
     activity=next((a for a in world.get('activities',()) if a['id']==event.get('activity_id')),{})
     facts={k:activity.get(k,'') for k in ('title','place','purpose','previous_result','status','phase','next_step','done_when')}
+    facts['event_kind'] = event.get('kind','')
     facts.update(progress=event.get('progress',''),thought=event.get('thought',''))
     for key in ('step_taken','outcome'):
         if isinstance(event.get(key),str):facts[key]=event[key]
@@ -633,10 +634,67 @@ def cited_report(text,facts,*,query=''):
     return bool(clauses) and all(recorded_result_report(clause,facts,query=query) or re.fullmatch(ack,clause) for clause in clauses)
 
 
+def activity_question(facts, query):
+    from core.activity_arrangements import command
+    from core.dialogue_context import asks_current_action
+    if asks_current_action(query) or command(query):
+        return 'status'
+    if facts.get('previous_result') and re.search(r'为什么.{0,6}(?:选|做).{0,10}(?:件事|活动)', query):
+        return 'reason'
+    if facts.get('title','').startswith('阅读《') and re.search(r'第[一二]段|短文里|文中|搪瓷杯',query):
+        return 'passage'
+    return None
+
+
+def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt,check):
+    """Answer an explicit question about one already selected application event."""
+    from core.proactive_generation import acceptable
+    from core.expression_quality import expression_issue
+    from llm.diagnostics import logger
+    packet={k:facts[k] for k in ('title','status','phase','event_kind','progress','purpose','next_step','previous_result') if facts.get(k)}
+    instructions={
+        'status':'朋友问的是这会儿的状态，或者刚作了新安排。用自己的口吻说一句当下正在做、刚停下、准备做或已经结束的事，和记录的阶段一致。不要预测材料内容。',
+        'passage':'只讨论已经读到的原文，提一个具体用词和自己的当下感受。原文里的物品和经历属于作品。没读到的内容坦率说还没读到。',
+        'reason':'用自己的口吻直接说选择当前活动的具体原因。上一项的记录只说明先后；原因以当前活动保存的purpose为准，不额外编因果。'}
+    messages=[{'role':'system','content':'你是小悠。'+instructions[kind]+' 不补动作、旁观者、场景或用户经历。不反问，直接给朋友一两句聊天正文。'+boundary_prompt},
+              {'role':'user','content':json.dumps({'自己的虚拟活动':packet,'朋友问':query},ensure_ascii=False)}]
+    # A rejected detail changes the instruction on the next existing attempt.
+    reason=''
+    for attempt in range(4):
+        if cancelled.is_set():return '', 'cancelled'
+        prompt = messages if not reason else [dict(messages[0],content=messages[0]['content']+
+            ' 上一次没有通过核对（'+reason+'）。只根据本次记录回答，用短句，不补理由以外的细节。'),messages[1]]
+        text=provider.chat(prompt,timeout=30).strip()
+        if cancelled.is_set():return '', 'cancelled'
+        reason = '' if acceptable(text) and len(text)<=140 else 'invalid_output'
+        if not reason:
+            reason=activity_conflict(text,facts) or detail_issue(text,facts) or expression_issue(text,previous) or (check(text) if check else '')
+        if not reason and not review(provider,text,facts,cancelled,query=query):
+            reason='ungrounded_expression'
+        if not reason:return text,''
+        logger.info('activity_answer kind=%s attempt=%s reason=%s',kind,attempt+1,reason)
+    return '',reason
+
+
+def activity_conflict(text,facts):
+    if re.search(r'你(?:现在|刚才|刚刚)?(?:正在|在)(?:看书|读|翻书|画画)',text):
+        return 'wrong_activity_owner'
+    if facts.get('status')!='completed' and re.search(r'(?:已经|我|刚)?(?:全都|全部|刚刚)?(?:读完|看完|画完|做完)(?:了|啦)|(?:已经|刚刚)读完',text):
+        return 'premature_completion'
+    if facts.get('phase')=='waiting' and re.search(r'我?(?:正在|还在|继续在)(?:看书|读|翻书|画)',text):
+        return 'activity_paused'
+    if facts.get('status')=='planned' and re.search(r'正在|已经|刚刚|刚(?:翻|读|看|画)',text):
+        return 'activity_not_started'
+    return ''
+
+
 def generate(provider,facts,query,previous,cancelled,*,share=False,boundary_prompt='',check=None,user_turn=False,dialogue_anchor='',dialogue_history=()):
     from core.proactive_generation import structured_format,json_object
     from core.expression_quality import expression_issue,everyday_issue,progress_issue
     if not facts or not facts.get('progress'):return '', 'ungrounded_expression'
+    kind=activity_question(facts,query) if user_turn and not share else None
+    if kind:
+        return activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt,check)
     facts=reply_facts(facts,query)
     from core.life_reply_context import reply_task
     conversation_task=reply_task(facts,query,dialogue_anchor)

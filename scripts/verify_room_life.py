@@ -65,7 +65,9 @@ def run(scenario, out, minutes, keep_open=False):
     if p3:
         minutes = settings["scenarios"]["chat" if scenario=="pause-chat" else scenario]["limit_seconds"]/60
     def begin():
-        if p3:
+        if scenario=="status":
+            send(samples["chat"][0])
+        elif p3:
             send(samples["chat" if scenario=="pause-chat" else scenario][0])
         elif scenario=="ordinary":
             send("今天翻出几张浅蓝色的彩纸。我喜欢纸的小玩意，尤其是能浮起来的纸船。")
@@ -90,8 +92,8 @@ def run(scenario, out, minutes, keep_open=False):
             events=rows("SELECT * FROM virtual_event ORDER BY id")
             ledger=rows("SELECT s.send_key,s.message_id,m.content FROM proactive_sent s JOIN messages m ON m.id=s.message_id ORDER BY s.message_id")
             thoughts=rows("SELECT id,kind,attempts,status,reason,world_event FROM autonomy_thought ORDER BY id")
-            links=rows("SELECT * FROM virtual_successor") if p3 else []
-            contracts=rows("SELECT * FROM virtual_feedback") if p3 else []
+            links=rows("SELECT * FROM virtual_successor") if p3 or scenario=="status" else []
+            contracts=rows("SELECT * FROM virtual_feedback") if p3 or scenario=="status" else []
             pages=rows("SELECT * FROM virtual_reading")
             world=rows("SELECT revision,last_error FROM virtual_world_state")
         room=app.room
@@ -101,13 +103,18 @@ def run(scenario, out, minutes, keep_open=False):
         visible=[(b.item.message_id,b.item.kind.value,b.item.content) for b in app.chat_page.bubbles if b.item.persisted]
         state=dict(links=links,contracts=contracts,pages=pages,activities=activities,events=events,ledger=ledger,thoughts=thoughts,world=world,
             window_state=app.state(),mode=room.mode.get(),feet=feet,pose=pose,room_label=room.note.get(),visible=visible,
-            runtime_status=ctl.proactive_runtime.status_info.code)
+            runtime_status=ctl.proactive_runtime.status_info.code,
+            temporary=[(b.item.kind.value,b.item.content) for b in app.chat_page.bubbles if not b.item.persisted])
         if state!=last:
             record("observation",**state)
             last=state
         if pose and pose not in photos and room.winfo_viewable():
             capture(room,"room-"+pose)
             photos.add(pose)
+        if scenario=="status" and age<minutes*60 and age>8 and not ctl.request_in_progress and next_input<2 and age-last_input_at>4 and pages:
+            send(samples["chat"][next_input+1])
+            next_input+=1
+            last_input_at=age
         if p3 and age<minutes*60 and not ctl.request_in_progress and age-last_input_at>4:
             prompt = None
             if scenario=="continuous" and not asked and links and any(
@@ -180,7 +187,7 @@ def run(scenario, out, minutes, keep_open=False):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("scenario",choices=("reading","shared","ordinary","consistency","quiet","continuous","chat","pause-chat","expression"))
+    parser.add_argument("scenario",choices=("status","reading","shared","ordinary","consistency","quiet","continuous","chat","pause-chat","expression"))
     parser.add_argument("output",type=Path)
     parser.add_argument("--minutes",type=float,default=21)
     parser.add_argument("--keep-open",action="store_true")

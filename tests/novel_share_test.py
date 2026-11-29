@@ -162,8 +162,8 @@ class Pipeline(unittest.TestCase):
   for seconds in (0,30,120):self.advance(seconds);self.start();self.finish()
   self.assertEqual(self.sent(),1)
   with memory.database_connection() as c:
-   row=c.execute("SELECT status,attempts FROM autonomy_thought WHERE kind='virtual_world_share'").fetchone()
-   self.assertEqual(tuple(row),('silent',3))
+   row=c.execute("SELECT status,attempts,reason FROM autonomy_thought WHERE kind='virtual_world_share'").fetchone()
+   self.assertEqual(tuple(row),('failed',3,'repeated_expression'))
   self.assertLessEqual(self.runtime.world.snapshot()['state']['next_due'],self.wall.timestamp()+60)
  def test_closing_source_still_invalidates_new_expression(self):
   self.prepare_share();self.start();self.jobs.run();self.user('先不聊这个了')

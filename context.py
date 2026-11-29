@@ -198,10 +198,20 @@ class ContextBuilder:
                     if row and any(event['id']==row['id'] for event in snapshot['events']):
                         anchor_event=row['id']
             if activity_query:
-                owned = {r[0] for r in c.execute("SELECT id FROM virtual_event WHERE origin_cid=?",(conversation_id,))}
+                from core.dialogue_context import asks_current_action
+                if asks_current_action(frame.query):
+                    pending = c.execute("""SELECT e.* FROM virtual_event e JOIN virtual_activity a ON a.id=e.activity_id
+                        WHERE a.status='planned' AND a.origin_cid=? AND e.kind='plan' ORDER BY e.id DESC LIMIT 1""",(conversation_id,)).fetchone()
+                    if pending and any(a['id']==pending['activity_id'] and a['status']=='planned' for a in snapshot['activities']) and VirtualWorld.source_valid(c,pending['source'],conversation_id,pending['source_digest']):
+                        snapshot['events'].append(dict(pending))
+                scoped_ids = {e['id'] for e in snapshot['events']}
+                owned = {r[0] for r in c.execute("SELECT id FROM virtual_event WHERE origin_cid=? AND id IN ("+
+                    ",".join("?" for _ in scoped_ids)+")",(conversation_id,*scoped_ids))} if scoped_ids else set()
                 current = next((e for e in reversed(snapshot['events']) if e['id'] in owned),None)
                 if current:
                     anchor_event = current['id']
+                elif asks_current_action(frame.query):
+                    return '\n【生活记录暂不可用】当前会话还没有可核对的活动。'
             notes = world_notes(snapshot,frame.query_context,anchor_event)
             return '\n'+notes if notes else ''
         except (sqlite3.Error,ValueError,TypeError):

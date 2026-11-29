@@ -314,7 +314,7 @@ def _text_reply_scoped(messages,conversation_id=None):
         if casual_unanchored or empty_world_query:
             return issue(text,[*users,*recall_users],no_life_records=empty_world_query)
         return ''
-    if casual_unanchored:
+    if casual_unanchored and frame.query.strip('。！？!? ') not in ('你好','您好','嗨','哈喽'):
         messages=[{**messages[0],'content':messages[0]['content']+
             '\n围绕对方刚提到的事表达当下看法。没有自己的生活记录时，不借用对方的物品、经历或习惯来找共同点。'},*messages[1:]]
         from core.unanchored_dialogue import completed_user_work
