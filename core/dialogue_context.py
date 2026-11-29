@@ -34,8 +34,12 @@ def relevance(query, value):
     return len(terms(query) & terms(value))
 
 
+def asks_activity_reason(text):
+    return bool(re.search(r'(?:为什么|怎么会|为啥).{0,8}(?:选(?:现在|这个|这件)|开始(?:整理|画|读|折|写|做)|想(?:去|要)(?:整理|画|读|折|写))',text))
+
+
 def asks_world(text):
-    return any(cue in text for cue in ('你在做什么','你在干什么','你为什么选现在这件事','你正在做什么','你现在在做什么','你在干嘛','你在忙什么','你最近在','你的活动','你的世界',
+    return asks_activity_reason(text) or any(cue in text for cue in ('你在做什么','你在干什么','你为什么选现在这件事','你正在做什么','你现在在做什么','你在干嘛','你在忙什么','你最近在','你的活动','你的世界',
         '你的进展','你最近有什么想法','你在想什么','你刚才在想','你想聊什么','说说你的近况','聊聊你的近况',
         '说说你的活动','聊聊你的活动','你的生活','你那边','你的近况')) or bool(
         re.search(r'你(?:最近|这几天|现在)?(?:的)?虚拟生活(?:最近|这几天|里)?(?:在做什么|在忙什么|怎么样|有什么进展)', text)) or asks_recent_action(text) or asks_current_action(text)

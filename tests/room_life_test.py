@@ -21,6 +21,20 @@ class RoomLifeTests(unittest.TestCase):
         self.runtime.user_message_saved()
         return mid
 
+    def test_progress_is_relative_to_material_and_activity(self):
+        from core.short_reading import material_issue, TITLE
+        from core.grounded_dialogue import activity_conflict
+        from core.virtual_world import user_clues
+        self.assertTrue(material_issue('整理书架','从《雨后的窗台》第三段抽出一张纸'))
+        self.assertFalse(material_issue(TITLE,'这篇文章没有第三段。'))
+        self.assertFalse(material_issue(TITLE,'想到《另一篇》第三段。'))
+        self.assertFalse(material_issue('写诗','完成第三段'))
+        record=dict(place='书桌旁',progress='摊开了画纸。')
+        self.assertTrue(activity_conflict('我正坐在沙发上。',record))
+        self.assertTrue(activity_conflict('我刚画了两笔。',record))
+        self.assertFalse(activity_conflict('我想试试能画出什么来。',record))
+        self.assertEqual(user_clues([dict(role='user',content='今天翻出几张浅蓝色的彩纸。我喜欢能浮起来的纸船。')]),['我喜欢能浮起来的纸船'])
+
     def passage(self):
         self.advance(STEP)
         self.runtime.evaluate()

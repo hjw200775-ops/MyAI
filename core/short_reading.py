@@ -22,11 +22,19 @@ QUIET_RESULT = re.compile(r"(?:不用|不必|别|不要)(?:再|主动)?(?:跟我
 def material_issue(title, *fields):
     """Check paragraph addresses only for the edition actually on this shelf."""
     for field in fields:
-        if not isinstance(field,str) or (TITLE not in title and TITLE not in field):
+        if not isinstance(field,str):
             continue
-        for number in re.findall(r'第([零〇一二两三四五六七八九十百千0-9]+)(?:个)?(?:自然)?段',field):
-            if number not in ('一','二','两') and not (number.isdecimal() and 1<=int(number)<=len(PASSAGES)):
-                return '《'+TITLE+'》全文只有两个自然段，不能引用第'+number+'段'
+        for sentence in re.split(r'[。！？；\n]',field):
+            work=title
+            for ref in re.finditer(r'《([^》]+)》|第([零〇一二两三四五六七八九十百千0-9]+)(?:个)?(?:自然)?段',sentence):
+                if ref[1]:
+                    work=ref[1]
+                    continue
+                if TITLE not in work or re.search(r'(?:没有|并无|不存在|如果有|假如有)(?:所谓的)?$',sentence[:ref.start()]):
+                    continue
+                number=ref[2]
+                if number not in ('一','二','两') and not (number.isdecimal() and 1<=int(number)<=len(PASSAGES)):
+                    return '《'+TITLE+'》全文只有两个自然段，不能引用第'+number+'段'
     return ''
 
 
