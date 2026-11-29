@@ -87,6 +87,7 @@ def start(c,now):
         # Revision invalidates even an older task with no new claim token.
         c.execute('''UPDATE virtual_world_state SET revision=revision+1,
             next_due=MAX(next_due,?) WHERE id=1''',(now+900,))
+        c.execute('UPDATE virtual_event SET wants_share=0 WHERE created<=? AND shared_send_key IS NULL',(now,))
         if c.execute("SELECT 1 FROM sqlite_master WHERE name='autonomy_thought'").fetchone():
             # DeliveryService has already reconciled UNKNOWN receipts. Never
             # touch its ledger or completed actions here.
@@ -103,9 +104,15 @@ def start(c,now):
                 for thought in c.execute("""SELECT id,world_event FROM autonomy_thought
                         WHERE kind='virtual_world_share' AND attempts=0 AND action_id IS NULL
                         AND expires>? AND (status IN ('held','ready') OR (status='expired' AND reason='restart_expired'))""",(now,)).fetchall():
-                    if expected_result(c,thought['world_event']) and VirtualWorld.event_valid(c,thought['world_event']):
-                        recovered_contracts.add(thought["id"])
-                        c.execute("UPDATE autonomy_thought SET status='held',reason='awaiting_contract_review' WHERE id=?",(thought['id'],))
+                    eid=thought['world_event']
+                    if not expected_result(c,eid):
+                        continue
+                    c.execute("UPDATE virtual_event SET wants_share=1 WHERE id=? AND shared_send_key IS NULL",(eid,))
+                    if not VirtualWorld.event_valid(c,eid):
+                        c.execute("UPDATE virtual_event SET wants_share=0 WHERE id=? AND shared_send_key IS NULL",(eid,))
+                        continue
+                    recovered_contracts.add(thought["id"])
+                    c.execute("UPDATE autonomy_thought SET status='held',reason='awaiting_contract_review' WHERE id=?",(thought['id'],))
             pending=c.execute('''SELECT t.*,o.requested_due,o.exact FROM autonomy_thought t
                 LEFT JOIN autonomy_schedule_origin o ON o.thought_id=t.id
                 WHERE t.status IN ('held','ready','generating')''').fetchall()
@@ -125,7 +132,6 @@ def start(c,now):
                     c.execute("UPDATE autonomy_thought SET status='expired',reason='restart_expired',action_id=NULL WHERE id=?",(row['id'],))
                 else:
                     c.execute('UPDATE autonomy_thought SET due=MAX(due,?) WHERE id=?',(original,row['id']))
-        c.execute('UPDATE virtual_event SET wants_share=0 WHERE created<=? AND shared_send_key IS NULL',(now,))
     token=uuid.uuid4().hex
     c.execute('''INSERT INTO virtual_life_runtime(id,token,status,started,backlog_cutoff) VALUES(1,?,'running',?,?)
         ON CONFLICT(id) DO UPDATE SET token=excluded.token,status='running',started=excluded.started,

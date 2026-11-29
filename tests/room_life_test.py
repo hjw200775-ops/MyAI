@@ -129,6 +129,19 @@ class RoomLifeTests(unittest.TestCase):
         self.assertTrue(activity_conflict('刚停下。',facts()))
         self.assertEqual(facts()['event_kind'],'continue')
 
+    def test_restart_restores_only_unattempted_current_feedback(self):
+        from core.life_recovery import start
+        self.invite()
+        self.passage()
+        self.passage()
+        event=self.events()[-1]['id']
+        with memory.database_connection() as c:
+            start(c,self.wall.timestamp()+40)
+            self.assertTrue(self.runtime.world.event_valid(c,event))
+            status=c.execute("SELECT status,attempts FROM autonomy_thought WHERE world_event=?",(event,)).fetchone()
+            self.assertEqual(tuple(status),('held',0))
+            self.assertFalse(c.execute("SELECT 1 FROM proactive_sent").fetchone())
+
     def test_optional_result_promise_and_later_cancellation(self):
         from core.activity_arrangements import arrangement,record
         from core.short_reading import expected_result
