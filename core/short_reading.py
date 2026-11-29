@@ -37,7 +37,7 @@ def invitation(text):
         return None
     if QUIET_RESULT.search(text):
         return "private"
-    return "requested" if re.search(r"告诉我|跟我(?:说|聊)|分享|说给我|聊聊|读后感", text) else "shared"
+    return "requested" if re.search(r"告诉我|跟我(?:说|聊)|分享|说给我|聊聊|读后感", text) else "optional"
 
 
 def initialize(c):
@@ -47,17 +47,17 @@ def initialize(c):
         expectation TEXT NOT NULL, pages_read INTEGER NOT NULL DEFAULT 0 CHECK(pages_read>=0))""")
 
 
-def _event(c, row, action, progress, now, next_step, due, share=False):
+def _event(c, row, action, progress, now, next_step, due, share=False, *, initial_step="翻开短文", goal=GOAL):
     from core.life_continuity import save_plan
     aid = row["id"]
     eid = c.execute("""INSERT INTO virtual_event(activity_id,origin_cid,source,source_digest,
         kind,progress,thought,question,created,wants_share) VALUES(?,?,?,?,?,?,?,?,?,?)""",
         (aid,row["origin_cid"],row["source"],row["source_digest"],action,progress,"","",now,int(share))).lastrowid
     prior = c.execute("SELECT next_step,done_when FROM virtual_activity_plan WHERE activity_id=?", (aid,)).fetchone()
-    taken = "" if action == "abandon" else prior["next_step"] if prior else "翻开短文"
+    taken = "" if action == "abandon" else progress if action=="rest" or progress=="重新翻到刚才停下的地方。" else prior["next_step"] if prior else initial_step
     outcome = {"complete":"finished","abandon":"blocked"}.get(action, "progressed")
     save_plan(c, aid, eid, dict(action=action, step_taken=taken, outcome=outcome,
-        next_step=next_step, done_when=prior["done_when"] if prior else GOAL, next_minutes=(due-now)/60))
+        next_step=next_step, done_when=prior["done_when"] if prior else goal, next_minutes=(due-now)/60))
     status = {"complete":"completed","abandon":"abandoned"}.get(action, "active")
     c.execute("UPDATE virtual_activity SET status=?,stage=stage+1,updated=?,due=? WHERE id=?",
               (status,now,due,aid))
@@ -90,8 +90,50 @@ def start(world, cid, message, expectation, now):
             (cid,source,digest,"阅读《"+TITLE+"》","阅读","书架旁",GOAL,now,now,now+STEP)).lastrowid
         c.execute("INSERT INTO virtual_reading(activity_id,source,expectation) VALUES(?,?,?)",
                   (aid,source,expectation))
+        from core.activity_arrangements import record
+        record(c,cid,source,activity=aid)
         row = c.execute("SELECT * FROM virtual_activity WHERE id=?", (aid,)).fetchone()
         _event(c,row,"start","翻开了短文《"+TITLE+"》，正从第一段看起。",now,"读第一段",now+STEP)
+        clear_claim(c)
+        return True
+
+
+def control(world, cid, message, action, now):
+    """Apply a conversation-local directive without consuming an extra passage."""
+    from core.life_recovery import clear_claim
+    from core.life_projection import reconcile
+    digest = fingerprint(message)
+    with world.connection() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if not world.source_valid(c,message["id"],cid,digest):
+            return False
+        reconcile(c)
+        row = c.execute("""SELECT a.*,r.pages_read FROM virtual_activity a JOIN virtual_reading r ON r.activity_id=a.id
+            WHERE a.origin_cid=? AND a.status='active' AND NOT EXISTS
+            (SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)""",(cid,)).fetchone()
+        if not row or not world.source_valid(c,row["source"],cid,row["source_digest"]):
+            return False
+        if c.execute("SELECT 1 FROM virtual_event WHERE source=? AND origin_cid=?",(message["id"],cid)).fetchone():
+            return False
+        last = c.execute("SELECT kind FROM virtual_event WHERE activity_id=? ORDER BY id DESC LIMIT 1",(row["id"],)).fetchone()
+        paused = bool(last and last[0]=="rest")
+        evidence = {**dict(row),"source":message["id"],"source_digest":digest}
+        next_step = ("读第一段","读第二段")[row["pages_read"]]
+        if action == "pause" and not paused:
+            _event(c,evidence,"rest","暂时合上了书，保留原来的阅读位置。",now,next_step,now+STEP)
+        elif action == "resume" and paused:
+            _event(c,evidence,"continue","重新翻到刚才停下的地方。",now,next_step,now+STEP)
+        elif action == "draw":
+            previous = _event(c,evidence,"abandon","按新安排放下了书。",now,"",now)
+            aid = c.execute("""INSERT INTO virtual_activity(origin_cid,source,source_digest,title,topic,place,
+                purpose,status,stage,created,updated,due) VALUES(?,?,?,?,?,?,?,'active',0,?,?,?)""",
+                (cid,message["id"],digest,"桌边画画","画画","书桌旁","按刚才的邀请先放下书，画一会儿。",now,now,now+120)).lastrowid
+            c.execute("INSERT INTO virtual_successor VALUES(?,?)",(aid,previous))
+            current = c.execute("SELECT * FROM virtual_activity WHERE id=?",(aid,)).fetchone()
+            _event(c,current,"start","来到书桌旁，摊开了画纸。",now,"在纸上画出第一笔",now+120,
+                   initial_step="摊开画纸",goal="在纸上完成一幅小草图")
+        else:
+            return False
         clear_claim(c)
         return True
 
@@ -112,9 +154,14 @@ def advance(world, now):
             return False
         if not row:
             return False
+        last = c.execute("SELECT kind FROM virtual_event WHERE activity_id=? ORDER BY id DESC LIMIT 1",(row["id"],)).fetchone()
+        if last and last["kind"] == "rest":
+            return False
         idx = row["pages_read"]
         if not 0 <= idx < len(PASSAGES):
             return False
+        from core.activity_arrangements import arrangement
+        contract = arrangement(c,row["id"])
         page = PASSAGES[idx]
         done = idx + 1 == len(PASSAGES)
         # The cursor and evidence live in the same transaction as completion.
@@ -123,7 +170,7 @@ def advance(world, now):
                     else "读到短文的第一段：“"+page+"”")
         _event(c,row,"complete" if done else "continue",progress,now,
                "" if done else "读第二段",now+(180 if done else STEP),
-               share=done and row["expectation"]!="private")
+               share=done and (row["expectation"]!="private" or contract in ("requested","promised")) and contract!="cancelled")
         return True
 
 
@@ -132,7 +179,7 @@ def active(c):
         WHERE a.status='active' AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)""").fetchone()
 
 
-def reading_share(provider, cancelled):
+def reading_share(provider, cancelled, *, optional=False):
     from core.proactive_generation import acceptable, json_object, provider_failure_reason, structured_format
     # Both fields are selected/written by the model. Quoting a source clause
     # verbatim prevents a paraphrase from silently changing the subject.
@@ -143,6 +190,9 @@ def reading_share(provider, cancelled):
         "你是小悠，朋友想听你的读后感。挑一句最喜欢的原文，在感想里只聊这几个字给你什么印象、为什么喜欢。"
         "像和朋友聊天，一句就好。不要再讲一遍情节，不补画面细节，不谈人生，不写比喻。两个字段会一起发给朋友。"},
         {"role": "user", "content": "《"+TITLE+"》\n"+"".join(PASSAGES)}]
+    if optional:
+        fields["分享"] = {"type":"boolean"}
+        messages[0]["content"] = "你是小悠，刚自己读完短文。你自己决定此刻想不想和朋友分享。如果想，挑一句原文，说一句自己的具体感受；也可以选择不分享。"
     if cancelled.is_set():
         return "", "cancelled"
     try:
@@ -155,6 +205,11 @@ def reading_share(provider, cancelled):
         body = json_object(raw)
         if not isinstance(body, dict) or set(body) != set(fields) or body["引文"] not in excerpts:
             return "", "ungrounded_expression"
+        if optional:
+            if type(body.get("分享")) is not bool:
+                return "", "invalid_output"
+            if not body["分享"]:
+                return "", "role_choice"
         reaction = body["感想"]
         if not isinstance(reaction, str) or not 4 <= len(reaction.strip()) <= 54:
             return "", "invalid_output"
@@ -167,5 +222,13 @@ def reading_share(provider, cancelled):
 
 
 def expected_result(c, event):
-    return c.execute("""SELECT r.expectation FROM virtual_event e JOIN virtual_reading r ON r.activity_id=e.activity_id
-        WHERE e.id=? AND e.kind='complete' AND r.expectation IN ('shared','requested')""",(event,)).fetchone()
+    from core.activity_arrangements import arrangement, REQUEST
+    row = c.execute("""SELECT e.activity_id,r.expectation,m.content FROM virtual_event e
+        LEFT JOIN virtual_reading r ON r.activity_id=e.activity_id LEFT JOIN messages m ON m.id=r.source
+        WHERE e.id=? AND e.kind='complete'""",(event,)).fetchone()
+    if not row:
+        return False
+    latest = arrangement(c,row['activity_id'])
+    if latest:
+        return latest in ('promised','requested')
+    return row['expectation']=='requested' or bool(row['expectation']=='shared' and REQUEST.search(row['content'] or ''))

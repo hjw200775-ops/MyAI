@@ -93,6 +93,13 @@ class AutonomousCompanion(ActiveCompanion):
         expectation = short_reading.invitation(message['content']) if message and not message['image_path'] else None
         if expectation and self._life_enabled() and self._boundary_bridge() and self.controller.presence.can_generate(message['id']):
             short_reading.start(self.world,cid,message,expectation,self.delivery.now().timestamp())
+        elif message and not message['image_path'] and self._life_enabled():
+            from core.activity_arrangements import record, command
+            with self.world.connection() as c:
+                record(c,cid,message['id'])
+            control = command(message['content'])
+            if control and self._boundary_bridge() and self.controller.presence.can_generate(message['id']):
+                short_reading.control(self.world,cid,message,control,self.delivery.now().timestamp())
         self.autonomy.tick(self.controller.conversation_id,self.delivery.now().astimezone())
         self.next_tick = self.delivery.monotonic()
         summary = self.autonomy.schedule_summary(self.controller.conversation_id)
@@ -502,6 +509,8 @@ class AutonomousCompanion(ActiveCompanion):
             world = self.world.snapshot(c)
             from core.short_reading import expected_result
             reading_feedback = expected_result(c,thought['world_event'])
+            reading_complete = c.execute("""SELECT 1 FROM virtual_event e JOIN virtual_reading r ON r.activity_id=e.activity_id
+                WHERE e.id=? AND e.kind='complete'""",(thought['world_event'],)).fetchone()
             previous_expressions = recent_assistant(c,thought['cid'])
             from core.character_state import packet,render
             from emotion import get_emotion
@@ -518,9 +527,9 @@ class AutonomousCompanion(ActiveCompanion):
                     time_text=now.isoformat(timespec='seconds'),state=state,topic_state=topics,world=world)
                 from core.grounded_dialogue import supported_model,source_facts,generate as grounded_generate
                 grounded_share=thought['kind']=='virtual_world_share' and supported_model(provider)
-                if reading_feedback:
+                if reading_complete:
                     from core.short_reading import reading_share
-                    text,error = reading_share(provider,request.cancelled)
+                    text,error = reading_share(provider,request.cancelled,optional=not reading_feedback)
                 elif grounded_share:
                     text,error=grounded_generate(provider,source_facts(world,thought.get('world_event')),
                         '主动分享本次记录中的新变化或小结果。',previous_expressions,request.cancelled,
@@ -546,7 +555,7 @@ class AutonomousCompanion(ActiveCompanion):
                 from core.dialogue_context import world_notes, proactive_reason
                 from core.epistemic import records_for_history
                 evidence = json.dumps({'motivation':thought['basis'],'kind':thought['kind'],
-                    'reading_feedback':bool(reading_feedback),
+                    'reading_feedback':bool(reading_complete),
                     'character_state':role_state,
                     'history':[{'role':r['role'],'content':r['content']} for r in history if not r.get('image_path')],
                     'epistemic_records':records_for_history(history),

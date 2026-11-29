@@ -59,8 +59,15 @@ def run(scenario, out, minutes, keep_open=False):
     def capture(window,name):
         window.update_idletasks()
         ImageGrab.grab(window=int(window.frame(),0)).save(out/(name+".png"))
+    settings = json.loads((ROOT/"docs/room_p3/acceptance.json").read_text(encoding="utf8"))
+    samples = settings["inputs"]
+    p3 = scenario in ("continuous","chat","pause-chat","expression")
+    if p3:
+        minutes = settings["scenarios"]["chat" if scenario=="pause-chat" else scenario]["limit_seconds"]/60
     def begin():
-        if scenario=="ordinary":
+        if p3:
+            send(samples["chat" if scenario=="pause-chat" else scenario][0])
+        elif scenario=="ordinary":
             send("今天翻出几张浅蓝色的彩纸。我喜欢纸的小玩意，尤其是能浮起来的纸船。")
         elif scenario=="shared":
             send("小悠，有空的时候我想听你聊聊最近读的书。你可以自己挑一本。")
@@ -71,23 +78,28 @@ def run(scenario, out, minutes, keep_open=False):
     asked=False
     resumed=False
     photos=set()
+    next_input = 0
+    last_input_at = 0
     def monitor():
-        nonlocal last,asked,resumed
+        nonlocal last,asked,resumed,next_input,last_input_at
         age=time.monotonic()-origin
         with closing(sqlite3.connect(Path(os.environ["MYAI_DB_PATH"]).as_uri()+"?mode=ro",uri=True)) as c:
             c.row_factory=sqlite3.Row
             def rows(q):return list(map(dict,c.execute(q)))
-            activities=rows("SELECT id,origin_cid,title,source,stage,status,due FROM virtual_activity ORDER BY id")
-            events=rows("SELECT id,activity_id,kind,progress,thought,created,wants_share,shared_send_key FROM virtual_event ORDER BY id")
+            activities=rows("SELECT * FROM virtual_activity ORDER BY id")
+            events=rows("SELECT * FROM virtual_event ORDER BY id")
             ledger=rows("SELECT s.send_key,s.message_id,m.content FROM proactive_sent s JOIN messages m ON m.id=s.message_id ORDER BY s.message_id")
             thoughts=rows("SELECT id,kind,attempts,status,reason,world_event FROM autonomy_thought ORDER BY id")
+            links=rows("SELECT * FROM virtual_successor") if p3 else []
+            contracts=rows("SELECT * FROM virtual_feedback") if p3 else []
+            pages=rows("SELECT * FROM virtual_reading")
             world=rows("SELECT revision,last_error FROM virtual_world_state")
         room=app.room
         motion=room.motion
         pose=motion.active["action"] if motion.active else None
         feet=tuple(round(x,1) for x in motion.feet)
         visible=[(b.item.message_id,b.item.kind.value,b.item.content) for b in app.chat_page.bubbles if b.item.persisted]
-        state=dict(activities=activities,events=events,ledger=ledger,thoughts=thoughts,world=world,
+        state=dict(links=links,contracts=contracts,pages=pages,activities=activities,events=events,ledger=ledger,thoughts=thoughts,world=world,
             window_state=app.state(),mode=room.mode.get(),feet=feet,pose=pose,room_label=room.note.get(),visible=visible,
             runtime_status=ctl.proactive_runtime.status_info.code)
         if state!=last:
@@ -96,6 +108,24 @@ def run(scenario, out, minutes, keep_open=False):
         if pose and pose not in photos and room.winfo_viewable():
             capture(room,"room-"+pose)
             photos.add(pose)
+        if p3 and age<minutes*60 and not ctl.request_in_progress and age-last_input_at>4:
+            prompt = None
+            if scenario=="continuous" and not asked and links and any(
+                e["activity_id"]==links[-1]["activity_id"] and e["kind"] in ("start","continue") for e in events):
+                prompt = samples["continuous"][1]
+                asked = True
+            if scenario in ("chat","pause-chat") and pages:
+                prompts = samples["chat"][1:]
+                if scenario=="pause-chat":
+                    prompts = [*samples["pause"],*prompts]
+                if next_input<len(prompts) and age>8:
+                    pending = prompts[next_input]
+                    if pending!=samples["chat"][3] or pages[0]["pages_read"]>=1:
+                        prompt = pending
+                        next_input+=1
+            if prompt:
+                last_input_at=age
+                send(prompt)
         if scenario=="consistency" and pose=="read" and age>35 and not ctl.request_in_progress and not asked:
             asked=True
             send("你刚才在做什么？")
@@ -105,7 +135,7 @@ def run(scenario, out, minutes, keep_open=False):
             room.withdraw()
             app.iconify()
             record("minimized",state=app.state())
-        if scenario=="quiet" and asked and not resumed and age>245 and events[-1]["kind"]=="complete":
+        if scenario=="quiet" and asked and not resumed and age>245 and events and events[-1]["kind"]=="complete":
             app.deiconify()
             app.show_page("chat")
             send("恢复主动交流。")
@@ -150,7 +180,7 @@ def run(scenario, out, minutes, keep_open=False):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("scenario",choices=("reading","shared","ordinary","consistency","quiet"))
+    parser.add_argument("scenario",choices=("reading","shared","ordinary","consistency","quiet","continuous","chat","pause-chat","expression"))
     parser.add_argument("output",type=Path)
     parser.add_argument("--minutes",type=float,default=21)
     parser.add_argument("--keep-open",action="store_true")

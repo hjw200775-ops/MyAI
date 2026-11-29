@@ -84,6 +84,9 @@ def classify_all(text):
     text = str(text or '').strip()
     if re.fullmatch(r'(?:小悠[，, ]*)?(?:请)?(?:恢复主动交流|解除这次暂停|我忙完了[，,]可以继续聊了)[。！]?', text):
         return (Control('resume_pause'),)
+    from core.activity_arrangements import command
+    if command(text):
+        return ()
     if soft_topic(text):
         return ()
     # A narrowly explicit, positive switch is a new conversation request. It
@@ -503,6 +506,8 @@ class PresenceRepository:
             mid = save_message_in_transaction(c,cid,'assistant',text)
             if mid is None:
                 return None
+            from core.activity_arrangements import record
+            record(c,cid,mid)
             soft = c.execute('SELECT topic,episode_id FROM presence_soft_source WHERE source_id=?',(source_id,)).fetchone()
             if soft:
                 c.execute('INSERT INTO presence_soft_used VALUES(?,?,?)',(soft[0],soft[1],request_id))

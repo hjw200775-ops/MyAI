@@ -519,7 +519,7 @@ class SettingsPage(ctk.CTkFrame):
             runtime.reconcile_delivery()
             runtime.next_tick = runtime.delivery.monotonic()
             self.controller.proactive_status = '已重新检查；未解决的时间或账本问题会继续暂停'
-            self.controller.proactive_feedback = '已重新检查主动运行时和发送账本。'
+            self.controller.proactive_feedback = '已核对发送记录。'
         except Exception:
             self.controller.proactive_status = '时间或账本尚未确认，继续暂停主动发送'
         self.sync_proactive()

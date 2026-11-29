@@ -35,7 +35,7 @@ def relevance(query, value):
 
 
 def asks_world(text):
-    return any(cue in text for cue in ('你在做什么','你正在做什么','你现在在做什么','你在干嘛','你在忙什么','你最近在','你的活动','你的世界',
+    return any(cue in text for cue in ('你在做什么','你在干什么','你为什么选现在这件事','你正在做什么','你现在在做什么','你在干嘛','你在忙什么','你最近在','你的活动','你的世界',
         '你的进展','你最近有什么想法','你在想什么','你刚才在想','你想聊什么','说说你的近况','聊聊你的近况',
         '说说你的活动','聊聊你的活动','你的生活','你那边','你的近况')) or bool(
         re.search(r'你(?:最近|这几天|现在)?(?:的)?虚拟生活(?:最近|这几天|里)?(?:在做什么|在忙什么|怎么样|有什么进展)', text)) or asks_recent_action(text)
@@ -448,6 +448,7 @@ def world_notes(snapshot, query='', anchor_event=None, *, opening=False):
             if activity.get('phase')=='waiting':status='正在等待或暂歇、尚未完成的活动'
             notes.append(status+'：'+quote(activity['title'],80)+'；地点：'+quote(activity['place'],80))
             notes.append('当时想做它的原因：'+quote(activity['purpose'],160))
+            if activity.get('previous_result'):notes.append('选择这项活动之前的实际结果：'+quote(activity['previous_result'],180))
             if activity.get('next_step'):notes.append('尚未完成的下一步打算：'+quote(activity['next_step'],100))
             if activity.get('done_when'):notes.append('这件事的收尾目标：'+quote(activity['done_when'],100))
         shared = '已经跟用户分享过' if event.get('shared_send_key') else '还没跟用户分享过'

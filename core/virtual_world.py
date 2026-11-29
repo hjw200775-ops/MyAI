@@ -168,6 +168,8 @@ def plan_messages(snapshot, history, boundaries, now):
     elif active and active.get('stage',0)>=4:
         phase+=('已到本次收尾评估，不可再选 continue 或 blocked。若实际执行这一步后满足原收尾条件，可用 complete，'
                 '在 progress 记录该动作和可核对的结果；未满足可放下或休息。')
+    if not active and not pending and any(e.get('kind')=='complete' for e in snapshot.get('events',())):
+        phase+=' 用最近一次完成的事情、眼下的兴趣或疲劳决定接下来想做什么，在purpose写出具体联系。书中内容属于作品。'
     instructions='\n'.join((
         '你是小悠的虚拟世界规划器，只记录自己的虚拟生活，不写聊天回复。',phase,
         'step_taken=本次动作，progress=动作的具体结果，用平常口语写一条自己的随手记，不写状态报告；thought=此刻更看重什么或小麻烦，不回忆过去；每项一短句。'
@@ -335,6 +337,8 @@ class VirtualWorld:
             initialize_recovery(c)
             from core.short_reading import initialize as initialize_reading
             initialize_reading(c)
+            from core.activity_arrangements import initialize as initialize_arrangements
+            initialize_arrangements(c)
 
     def start_session(self, now):
         from core.life_recovery import start
@@ -368,6 +372,16 @@ class VirtualWorld:
             events.append({key:row[key] for key in ('id','activity_id','kind','progress','thought','question','created','shared_send_key')})
         events = events[:10][::-1]
         from core.life_continuity import exists
+        if exists(conn,'virtual_successor'):
+            for activity in activities:
+                previous = conn.execute('''SELECT e.*,a.title,a.source AS initial_source,a.source_digest AS initial_digest
+                    FROM virtual_successor link JOIN virtual_event e ON e.id=link.previous_event
+                    JOIN virtual_activity a ON a.id=e.activity_id WHERE link.activity_id=?
+                    AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)''',(activity['id'],)).fetchone()
+                if previous and all(VirtualWorld.source_valid(conn,previous[source],previous['origin_cid'],previous[digest])
+                                    for source,digest in [('source','source_digest'),('initial_source','initial_digest')]):
+                    activity['previous_event'] = previous['id']
+                    activity['previous_result'] = previous['title']+'：'+previous['progress']
         if exists(conn,'virtual_activity_step'):
             for event in events:
                 step=conn.execute('SELECT step_taken,outcome FROM virtual_activity_step WHERE event_id=?',(event['id'],)).fetchone()
@@ -486,6 +500,11 @@ class VirtualWorld:
                     (task.cid,task.source,task.source_digest,plan['title'],plan['topic'],plan['place'],plan['purpose'],
                      'planned' if is_goal else 'active',0 if is_goal else 1,now,now,now+plan['next_minutes']*60))
                 aid = cursor.lastrowid
+                from core.activity_arrangements import connect_previous
+                connect_previous(c,aid,task.cid,task.snapshot.get('events',()))
+                from core.activity_arrangements import record
+                if task.source:
+                    record(c,task.cid,task.source,activity=aid)
             elif aid is not None:
                 if (row is None or row['status'] not in ('active','planned') or
                         not self.source_valid(c,row['source'],row['origin_cid'],row['source_digest'])):
@@ -504,6 +523,12 @@ class VirtualWorld:
                         'next_step':plan['step_taken'],'step_taken':''}
             from core.event_novelty import already_shared
             share=plan['share'] and plan['action']!='rest' and not already_shared(c,plan['progress'],now)
+            from core.activity_arrangements import arrangement
+            contract = arrangement(c,aid) if aid else None
+            if contract == 'cancelled':
+                share = False
+            elif plan['action']=='complete' and contract in ('requested','promised'):
+                share = True
             event = c.execute('''INSERT INTO virtual_event
                 (activity_id,origin_cid,source,source_digest,kind,progress,thought,question,created,wants_share)
                 VALUES(?,?,?,?,?,?,?,?,?,?)''',(aid,task.cid,task.source,task.source_digest,plan['action'],
@@ -524,6 +549,9 @@ class VirtualWorld:
         if exists(c,'virtual_life_quarantine') and c.execute('SELECT 1 FROM virtual_life_quarantine WHERE activity_id=?',(event['activity_id'],)).fetchone():
             return False
         if not VirtualWorld.source_valid(c,event['source'],event['origin_cid'],event['source_digest']):
+            return False
+        from core.activity_arrangements import arrangement
+        if arrangement(c,event['activity_id']) == 'cancelled':
             return False
         if event['activity_id'] is not None:
             activity = c.execute('SELECT * FROM virtual_activity WHERE id=?',(event['activity_id'],)).fetchone()

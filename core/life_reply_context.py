@@ -103,6 +103,7 @@ def writer_notes(facts):
         '保存的当前状况':facts.get('progress',''),
         '这次尝试的动作':facts.get('step_taken',''),
         '尝试结果类型':facts.get('outcome',''),
+        '前一项虚拟活动的实际结果':facts.get('previous_result',''),
         '自己的动机':facts.get('purpose',''),
         '现在的想法（不作为发生记录）':private_thought_notes(facts),
         '尚未执行的打算':facts.get('next_step',''),

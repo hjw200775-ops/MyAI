@@ -67,7 +67,9 @@ class PixelRoom(tk.Toplevel):
         for binding in ("<Button-1>", "<KeyPress>", "<KeyRelease>"):
             self.canvas.unbind(binding)
         self.selector.configure(state="disabled")
-        self.note.set(f"房间资源加载失败：{exc}")
+        import logging
+        logging.getLogger(__name__).error("Room resource load failed: %s", exc)
+        self.note.set("房间素材暂时无法打开")
         self.canvas.delete("all")
         self.canvas.create_text(18, 24, anchor="nw", width=340, text="请检查房间素材，再关闭并重新进入。")
 

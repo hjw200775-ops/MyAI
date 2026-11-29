@@ -17,7 +17,7 @@ def source_facts(world,event_id,*,recent=False):
     event=next((e for e in world.get('events',()) if e['id']==event_id),None)
     if event is None:return None
     activity=next((a for a in world.get('activities',()) if a['id']==event.get('activity_id')),{})
-    facts={k:activity.get(k,'') for k in ('title','place','purpose','status','phase','next_step','done_when')}
+    facts={k:activity.get(k,'') for k in ('title','place','purpose','previous_result','status','phase','next_step','done_when')}
     facts.update(progress=event.get('progress',''),thought=event.get('thought',''))
     for key in ('step_taken','outcome'):
         if isinstance(event.get(key),str):facts[key]=event[key]

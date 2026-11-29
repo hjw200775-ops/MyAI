@@ -147,7 +147,9 @@ class ContextBuilder:
     def _world_context(c, conversation_id, frame, history=None):
         import sqlite3
         try:
-            if frame.mode in ('task','change','ack','share','story_offer','story_pause','song_offer') and not asks_world(frame.query):
+            from core.activity_arrangements import command
+            activity_query = command(frame.query) or asks_world(frame.query) or any(x in frame.query for x in ('第一段','第二段','搪瓷杯','那篇短文'))
+            if frame.mode in ('task','change','ack','share','story_offer','story_pause','song_offer') and not activity_query:
                 return ''
             if c.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('virtual_world_state','virtual_activity','virtual_event','virtual_interest')").fetchone()[0] != 4:
                 return ('\n【生活记录暂不可用】生活状态尚未初始化或结构不完整，不能确认活动进展；可以讨论打算，不据此补编已经做过的事。' if asks_world(frame.query) else '')
@@ -195,6 +197,11 @@ class ContextBuilder:
                                   (conversation_id,history[-1]['id'])).fetchone()
                     if row and any(event['id']==row['id'] for event in snapshot['events']):
                         anchor_event=row['id']
+            if activity_query:
+                owned = {r[0] for r in c.execute("SELECT id FROM virtual_event WHERE origin_cid=?",(conversation_id,))}
+                current = next((e for e in reversed(snapshot['events']) if e['id'] in owned),None)
+                if current:
+                    anchor_event = current['id']
             notes = world_notes(snapshot,frame.query_context,anchor_event)
             return '\n'+notes if notes else ''
         except (sqlite3.Error,ValueError,TypeError):

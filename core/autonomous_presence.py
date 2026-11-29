@@ -270,11 +270,12 @@ class AutonomousPresence:
             row.update(unanswered=unanswered,score=1.)
             return row,'ready',None
         # One promised result belongs to its original conversation, even at night.
-        promised = c.execute("""SELECT t.* FROM autonomy_thought t JOIN virtual_event e ON e.id=t.world_event
-            JOIN virtual_reading r ON r.activity_id=e.activity_id
-            WHERE t.cid=? AND e.origin_cid=t.cid AND e.kind='complete' AND r.expectation IN ('shared','requested')
+        possible = c.execute("""SELECT t.* FROM autonomy_thought t JOIN virtual_event e ON e.id=t.world_event
+            WHERE t.cid=? AND e.origin_cid=t.cid AND e.kind='complete'
             AND t.status IN ('held','ready','generating') AND t.due<=? AND t.expires>?
-            ORDER BY t.due,t.id LIMIT 1""",(cid,stamp,stamp)).fetchone()
+            ORDER BY t.due,t.id""",(cid,stamp,stamp))
+        from core.short_reading import expected_result
+        promised = next((t for t in possible if expected_result(c,t['world_event']) and self.world.event_valid(c,t['world_event'])),None)
         if promised and self.world.event_valid(c,promised['world_event']):
             return {**dict(promised), 'unanswered':unanswered, 'score':1.},'ready',None
         if unanswered>=2:
@@ -348,6 +349,9 @@ class AutonomousPresence:
             delay = (30 if row['attempts']<=1 else 120) if invited and reason!='silent' else 900
             if row and reason in ('empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression'):
                 delay = 30 if row['attempts']<=1 else 120
+            if row and row['world_event'] and reason=='role_choice':
+                c.execute("UPDATE autonomy_thought SET status='silent',reason=?,action_id=NULL WHERE id=? AND status<>'sent'",(reason,thought_id))
+                return
             if row and reason=='silent':
                 from core.interaction_decision import CONTEXTUAL
                 if row['kind'] in CONTEXTUAL:
@@ -358,7 +362,7 @@ class AutonomousPresence:
                 c.execute('UPDATE autonomy_thought SET attempts=MAX(0,attempts-1) WHERE id=?',(thought_id,))
                 delay = 30
             # A cancelled/silent model body is never replayed. A later attempt regenerates.
-            c.execute("UPDATE autonomy_thought SET status=CASE WHEN attempts>=3 THEN 'silent' ELSE 'held' END, reason=?,due=MAX(due,?),action_id=NULL WHERE id=? AND status<>'sent'",
+            c.execute("UPDATE autonomy_thought SET status=CASE WHEN attempts>=3 AND world_event IS NOT NULL THEN 'failed' WHEN attempts>=3 THEN 'silent' ELSE 'held' END, reason=?,due=MAX(due,?),action_id=NULL WHERE id=? AND status<>'sent'",
                       (reason,now+delay,thought_id))
 
     def schedule_summary(self, cid):
