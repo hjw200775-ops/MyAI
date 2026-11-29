@@ -92,9 +92,21 @@ def start(c,now):
             # touch its ledger or completed actions here.
             from core.autonomy_waiting import initialize as initialize_origins
             initialize_origins(c)
+            # A user's undelivered activity result differs from a timed opening.
+            # Reconsider only never-attempted contracts. Sending still requires the
+            # regular receipt, boundary, validity and deduplication transaction.
+            from core.life_continuity import exists
+            if exists(c,'virtual_feedback'):
+                from core.virtual_world import VirtualWorld
+                from core.short_reading import expected_result
+                for thought in c.execute("""SELECT id,world_event FROM autonomy_thought
+                        WHERE kind='virtual_world_share' AND attempts=0 AND action_id IS NULL
+                        AND expires>? AND (status IN ('held','ready') OR (status='expired' AND reason='restart_expired'))""",(now,)).fetchall():
+                    if expected_result(c,thought['world_event']) and VirtualWorld.event_valid(c,thought['world_event']):
+                        c.execute("UPDATE autonomy_thought SET status='held',reason='awaiting_contract_review' WHERE id=?",(thought['id'],))
             pending=c.execute('''SELECT t.*,o.requested_due,o.exact FROM autonomy_thought t
                 LEFT JOIN autonomy_schedule_origin o ON o.thought_id=t.id
-                WHERE t.status IN ('held','ready','generating')''').fetchall()
+                WHERE t.status IN ('held','ready','generating') AND t.reason<>'awaiting_contract_review'''').fetchall()
             for row in pending:
                 # due is mutable retry backoff, not the original appointment.
                 # An attempted legacy row without an exact origin cannot prove
