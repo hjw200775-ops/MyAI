@@ -26,13 +26,15 @@ def material_issue(title, *fields):
             continue
         for sentence in re.split(r'[。！？；\n]',field):
             work=title
-            for ref in re.finditer(r'《([^》]+)》|第([零〇一二两三四五六七八九十百千0-9]+)(?:个)?(?:自然)?段',sentence):
+            for ref in re.finditer(r'《([^》]+)》|第([零〇一二两三四五六七八九十百千0-9]+)(?:个)?(自然段|段|章|页)',sentence):
                 if ref[1]:
                     work=ref[1]
                     continue
                 if TITLE not in work or re.search(r'(?:没有|并无|不存在|如果有|假如有)(?:所谓的)?$',sentence[:ref.start()]):
                     continue
                 number=ref[2]
+                if ref[3] in ('章','页'):
+                    return '书架上的《'+TITLE+'》只按自然段定位，没有记录章节或页码'
                 if number not in ('一','二','两') and not (number.isdecimal() and 1<=int(number)<=len(PASSAGES)):
                     return '《'+TITLE+'》全文只有两个自然段，不能引用第'+number+'段'
     return ''

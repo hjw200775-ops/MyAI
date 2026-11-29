@@ -28,6 +28,8 @@ class RoomLifeTests(unittest.TestCase):
         self.assertTrue(material_issue('整理书架','从《雨后的窗台》第三段抽出一张纸'))
         self.assertFalse(material_issue(TITLE,'这篇文章没有第三段。'))
         self.assertFalse(material_issue(TITLE,'想到《另一篇》第三段。'))
+        self.assertTrue(material_issue(TITLE,'我刚翻到《雨后的窗台》第一章。'))
+        self.assertFalse(material_issue(TITLE,'在想《另一本》第一章。'))
         self.assertFalse(material_issue('写诗','完成第三段'))
         record=dict(place='书桌旁',progress='摊开了画纸。')
         self.assertTrue(activity_conflict('我正坐在沙发上。',record))
