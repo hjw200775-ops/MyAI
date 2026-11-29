@@ -17,7 +17,7 @@ def source_facts(world,event_id,*,recent=False):
     event=next((e for e in world.get('events',()) if e['id']==event_id),None)
     if event is None:return None
     activity=next((a for a in world.get('activities',()) if a['id']==event.get('activity_id')),{})
-    facts={k:activity.get(k,'') for k in ('title','place','purpose','previous_result','status','phase','next_step','done_when')}
+    facts={k:activity.get(k,'') for k in ('title','place','purpose','previous_result','change_request','status','phase','next_step','done_when')}
     facts['event_kind'] = event.get('kind','')
     if 'pages_read' in event:facts['pages_read']=event['pages_read']
     facts.update(progress=event.get('progress',''),thought=event.get('thought',''))
@@ -387,7 +387,7 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
         # of a motive is evidence for wanting something, never for achieving it.
         evidence=activity_evidence(facts,room_intent,query)
         task={'status':'朋友问到此刻的活动或刚刚给的安排。检查所说的当前地点和动作。没有读完一段也可以说正在读。','reason':'只要解释了登记用意的一项就切题。愿望、个人偏好、预期的益处和现在的感想可以新说，不要求逐字或逐项复述。不能把别的历史事件说成起因。',
-              'passage':'核对对已读文字的评论。引述应来自原文。允许新的感受和明确的想象。','free_share':'有一个刚发生的活动细节，还说了自己的想法、疑问或偏好。'}[room_intent]
+              'passage':'核对对已读文字的评论。引述应来自原文。允许新的感受和明确的想象。','free_share':'提到一项真实步骤，加上当下感受、疑问或偏好。活动笔记里的打算仍未做。感受可以新说，不能据此反推过去事件或物品。'}[room_intent]
         prompt=('核对候选答话。'+task+' 分别看候选陈述的动作、动作后的物品位置和主观理解。结束一个动作不代表物品已移动到某处。只判断候选里实际说出的事实。换说法和省略不影响正确性。'
                 '地点、对象、动作及已经取得的结果必须和记录一致。自己的用意、联想和打算不能冒充已发生。逐项比较后选择核对结果。')
         packet={'活动记录':evidence,'朋友的话':query,'候选答话':text}
@@ -671,17 +671,20 @@ def activity_question(facts, query):
 def activity_evidence(facts,kind,query):
     """The writer and reviewer must see the same event at the same granularity."""
     packet={k:facts[k] for k in ('title','place','status','phase','progress','step_taken','purpose','thought','next_step','material') if facts.get(k)}
+    if kind=='free_share':
+        packet={'角色自己已提交的步骤':facts['progress'],'当前活动':facts['title'],
+                '当下的想法（仅供表达，不证明物品或过去经历）':facts.get('thought','')}
     if kind=='reason':
         packet={'当前选择':facts['title'],'当时保存的用意':facts['purpose']}
-        if facts.get('previous_result'):
-            packet['前一活动（仅提供先后关系）']=facts['previous_result'].partition('：')[0]
+        if facts.get('change_request'):
+            packet['实际收到的改约']=facts['change_request']
+        elif facts.get('previous_result'):
+            packet['选择来源']='小悠自主选择，活动先后关系不构成用户指令。'
     if kind=='status':
         packet={k:facts[k] for k in ('title','place','phase','status','progress') if facts.get(k)}
-    if kind in ('status','reason') and facts.get('previous_result'):
-        from core.activity_arrangements import command
-        if command(query) or kind=='reason':
-            packet['前项实际结束记录']=facts['previous_result'].partition('：“')[0]
-            packet['物品位置证据']='仅以事件中明确发生的移动为准，放下时未登记归还地点。' if command(query)=='draw' else '每件物品只有记录中的动作和去向。'
+        if facts.get('change_request'):
+            packet['已结束的动作']=facts.get('previous_result','').partition('：')[2]
+            packet['已发生的位置变化']='小悠来到新活动地点。原物品的去向以已结束的动作记录为限。'
     return packet
 
 

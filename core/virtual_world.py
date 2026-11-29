@@ -444,6 +444,11 @@ class VirtualWorld:
                     AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)''',(activity['id'],)).fetchone()
                 if previous and all(VirtualWorld.source_valid(conn,previous[source],previous['origin_cid'],previous[digest])
                                     for source,digest in [('source','source_digest'),('initial_source','initial_digest')]):
+                    if previous['kind']=='abandon' and previous['source']==activity['source'] and activity['source']:
+                        message=conn.execute('SELECT content FROM messages WHERE id=?',(activity['source'],)).fetchone()
+                        from core.activity_arrangements import command
+                        if message and command(message[0])=='draw':
+                            activity['change_request']=message[0]
                     activity['previous_event'] = previous['id']
                     activity['previous_result'] = previous['title']+'：'+previous['progress']
         if exists(conn,'virtual_activity_step'):
@@ -591,13 +596,7 @@ class VirtualWorld:
                 from core.room_activities import executed_event
                 plan=executed_event(plan,row)
             from core.event_novelty import already_shared
-            share=plan['share'] and plan['action']!='rest' and not already_shared(c,plan['progress'],now)
-            if share and plan['action']=='complete' and plan.get('done_when'):
-                from core.event_novelty import subsumed
-                receipts=c.execute('''SELECT m.content FROM virtual_event e
-                    JOIN proactive_sent s ON s.send_key=e.shared_send_key JOIN messages m ON s.message_id=m.id
-                    WHERE e.activity_id=? AND m.conversation_id=?''',(aid,task.cid))
-                share=not subsumed(plan['done_when'],[r[0] for r in receipts])
+            share=plan['share'] and plan['action']!='rest' and not already_shared(c,plan['progress'],now,activity=aid,goal=plan.get('done_when') if plan['action']=='complete' else None)
             from core.activity_arrangements import arrangement
             contract = arrangement(c,aid) if aid else None
             if contract == 'cancelled':
@@ -642,7 +641,8 @@ class VirtualWorld:
                 if VirtualWorld.source_valid(c,newer['source'],newer['origin_cid'],newer['source_digest']):
                     return False
         from core.event_novelty import already_shared
-        if event['wants_share'] and already_shared(c,event['progress'],event['created']):return False
+        step=c.execute('SELECT done_when FROM virtual_activity_step WHERE event_id=?',(event_id,)).fetchone() if event['kind']=='complete' and exists(c,'virtual_activity_step') else None
+        if event['wants_share'] and already_shared(c,event['progress'],event['created'],activity=event['activity_id'],goal=step[0] if step else None):return False
         return True
 
     @staticmethod

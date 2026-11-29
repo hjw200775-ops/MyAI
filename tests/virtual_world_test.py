@@ -21,7 +21,7 @@ class WorldModel(fixtures.Model):
         if '【这次主动表达的缘由】' in messages[0]['content'] and '自己的活动有了想分享的进展' in messages[0]['content']:
             self.calls.append(messages)
             self.outputs += 1
-            return json.dumps({'send':True,'text':'我在虚拟笔记里试了雨滴一样的节奏，发现疏密不均反而更有趣。你更喜欢整齐还是自由的节奏？'},ensure_ascii=False)
+            return json.dumps({'send':True,'text':'我在活动笔记里记下了要试一个新的节奏组合。雨滴那种疏密不均的感觉挺有趣，你更喜欢整齐还是自由的节奏？'},ensure_ascii=False)
         return super().chat(messages,**kwargs)
 
 

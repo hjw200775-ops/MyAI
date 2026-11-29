@@ -42,11 +42,11 @@ def subsumed(progress,previous):
     return False
 
 
-def already_shared(c,progress,now):
+def already_shared(c,progress,now,*,activity=None,goal=None):
     if not c.execute("SELECT 1 FROM sqlite_master WHERE name='proactive_sent'").fetchone():return False
     from core.virtual_world import VirtualWorld
     previous=[]
-    for row in c.execute('''SELECT e.* FROM virtual_event e
+    for row in c.execute('''SELECT e.*,m.content AS delivered FROM virtual_event e
         JOIN proactive_sent s ON s.send_key=e.shared_send_key
         JOIN messages m ON m.id=s.message_id
         WHERE e.created>=? ORDER BY e.id DESC LIMIT 24''',(now-86400,)):
@@ -54,5 +54,6 @@ def already_shared(c,progress,now):
         if row['activity_id'] is not None:
             a=c.execute('SELECT * FROM virtual_activity WHERE id=?',(row['activity_id'],)).fetchone()
             if not a or not VirtualWorld.source_valid(c,a['source'],a['origin_cid'],a['source_digest']):continue
+        if goal and row['activity_id']==activity and subsumed(goal,[row['delivered']]):return True
         previous.append(row['progress'])
     return subsumed(progress,previous)

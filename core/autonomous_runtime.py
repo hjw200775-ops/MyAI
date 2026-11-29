@@ -553,7 +553,10 @@ class AutonomousCompanion(ActiveCompanion):
                     elif error=='empty_assent':error='empty_expression'
                     if not error and thought['kind']=='virtual_world_share':
                         event=next((e for e in world.get('events',()) if e['id']==thought.get('world_event')),None)
-                        error=progress_issue(text,event,() if grounded_share else previous_expressions) or everyday_issue(text)
+                        # activity_answer already reviewed the full free share against this
+                        # event. A second literal-overlap test can veto a valid paraphrase.
+                        reviewed_share=grounded_share and not reading_complete and not reading_feedback
+                        error=('' if reviewed_share else progress_issue(text,event,() if grounded_share else previous_expressions)) or everyday_issue(text)
                     if error:
                         text = ''
                 from core.dialogue_context import world_notes, proactive_reason

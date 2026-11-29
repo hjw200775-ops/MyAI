@@ -34,8 +34,11 @@ def executed_event(plan, previous):
         # Activation registers this location as the active room destination.
         if furniture(plan['title'],plan['place']):
             step='转到'+plan['place'] if plan['place'] else '开始'+plan['title']
-            return {**plan,'step_taken':step,'progress':step+'，开始'+plan['title']+'。','next_step':plan['step_taken']}
-        return {**plan,'progress':plan['step_taken']+'。'}
+            return {**plan,'step_taken':step,'progress':step+'，开始'+plan['title']+'。'}
+        # No furniture executor for this choice. Opening a work entry is real;
+        # its proposed physical effects are not. Keep the first intention
+        # separately from the record of opening the entry.
+        return {**plan,'progress':'在活动笔记里为“'+plan['title']+'”记下打算：'+plan['step_taken'],'step_taken':'写下活动打算'}
     if action in ('continue','complete') and previous is not None:
         step=plan['step_taken']
         # transition_issue has already checked the action against the stored
