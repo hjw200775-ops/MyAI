@@ -110,7 +110,7 @@ class RoomLifeTests(unittest.TestCase):
         self.assertEqual([r[0] for r in recipients], [original])
 
     def test_current_question_uses_phase_and_rejects_old_or_foreign_progress(self):
-        from core.grounded_dialogue import activity_question,activity_conflict,status_wordings
+        from core.grounded_dialogue import activity_question,activity_conflict
         from core.grounded_dialogue import source_facts
         self.invite('小悠，去看会儿书吧。')
         def facts():
@@ -124,7 +124,7 @@ class RoomLifeTests(unittest.TestCase):
         self.invite('先暂停阅读。')
         paused=facts()
         self.assertTrue(activity_conflict('我正在看书。',paused))
-        self.assertNotIn('正在看《雨后的窗台》。',status_wordings(paused))
+        self.assertEqual(paused['phase'],'waiting')
         self.invite('继续刚才的阅读吧。')
         self.assertTrue(activity_conflict('刚停下。',facts()))
         self.assertEqual(facts()['event_kind'],'continue')

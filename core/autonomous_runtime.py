@@ -241,7 +241,7 @@ class AutonomousCompanion(ActiveCompanion):
                     else:
                         self.status = '这次虚拟活动构思未完成，已有记录保留，稍后再想'
                     continue
-                event = self.world.apply(task,result.plan,now.timestamp(),stage_start=task.snapshot.get('_stage_new_activity',False))
+                event = self.world.apply(task,result.plan,now.timestamp(),stage_start=task.snapshot.get('_stage_new_activity',False),share_error=result.share_error)
                 if event is not None:
                     self.autonomy.tick(self.controller.conversation_id,now)
                     self.next_tick = min(self.next_tick,self.delivery.monotonic()+30)
@@ -530,6 +530,10 @@ class AutonomousCompanion(ActiveCompanion):
                 if reading_complete:
                     from core.short_reading import reading_share
                     text,error = reading_share(provider,request.cancelled,optional=not reading_feedback)
+                elif grounded_share and not reading_feedback:
+                    from core.grounded_dialogue import activity_answer
+                    text,error=activity_answer(provider,source_facts(world,thought['world_event']),'自由分享','free_share',previous_expressions,request.cancelled,
+                        '用户明确边界：'+json.dumps(boundaries,ensure_ascii=False)+render(role_state),None)
                 elif grounded_share:
                     text,error=grounded_generate(provider,source_facts(world,thought.get('world_event')),
                         '主动分享本次记录中的新变化或小结果。',previous_expressions,request.cancelled,

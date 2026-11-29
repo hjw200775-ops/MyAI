@@ -43,7 +43,7 @@ def run(scenario, out, minutes, keep_open=False):
             record("model",messages=messages,output=result,seconds=round(time.monotonic()-start,2),
                    config={k:getattr(self.config,k,None) for k in
                            ("model","think","num_ctx","keep_alive","temperature","presence_penalty")},
-                   temperature_override=kw.get("temperature"))
+                   temperature_override=kw.get("temperature"),response_format=kw.get("response_format"))
         return result
     OllamaProvider.chat=logged
     app=create_app()
@@ -122,7 +122,7 @@ def run(scenario, out, minutes, keep_open=False):
                 prompt = samples["continuous"][1]
                 asked = True
             if scenario in ("chat","pause-chat") and pages:
-                prompts = samples["chat"][1:]
+                prompts = [*samples["chat"][1:],"你现在在做什么？"]
                 if scenario=="pause-chat":
                     prompts = [*samples["pause"],*prompts]
                 if next_input<len(prompts) and age>8:

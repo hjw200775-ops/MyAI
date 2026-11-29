@@ -43,6 +43,9 @@ def quarantine(c, now):
             hold(aid,'invalid_activity_source');continue
         events=[r for r in c.execute('SELECT * FROM virtual_event WHERE activity_id=?',(aid,))
                 if VirtualWorld.source_valid(c,r['source'],r['origin_cid'],r['source_digest'])]
+        from core.short_reading import material_issue
+        if any(material_issue(raw['title'],e['progress'],e['thought']) for e in events):
+            hold(aid,'invalid_material_reference');continue
         if not events:
             hold(aid,'missing_activity_evidence');continue
         p=c.execute('SELECT * FROM virtual_activity_plan WHERE activity_id=?',(aid,)).fetchone()

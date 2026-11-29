@@ -349,10 +349,12 @@ def _text_reply_scoped(messages,conversation_id=None):
         boundaries=system[min(starts):] if starts else ''
         from core.character_state import read,render
         boundaries+='\n'+render(read(system))
-        from core.grounded_dialogue import activity_question,status_wordings
-        status_options=status_wordings(facts) if activity_question(facts,frame.query)=='status' else ()
+        from core.grounded_dialogue import activity_question
+        direct=activity_question(facts,frame.query)
         def check_grounded(text):
-            comparison=() if text in status_options else previous
+            if direct:
+                return fact_check(text) or exchange_check(text) or life_reply_issue(text,system,frame.query)
+            comparison=previous
             return (fact_check(text) or exchange_check(text) or followup_issue(text,frame,comparison,users)
                     or life_reply_issue(text,system,frame.query) or _followup_quality(messages,frame,text))
         result,error=grounded_generate(provider,facts,frame.query,previous,_request_cancel.get() or threading.Event(),

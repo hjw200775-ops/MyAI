@@ -19,6 +19,26 @@ REQUEST = re.compile(
 QUIET_RESULT = re.compile(r"(?:不用|不必|别|不要)(?:再|主动)?(?:跟我说|告诉我|分享|回复|汇报|打扰)")
 
 
+def material_issue(title, *fields):
+    """Check paragraph addresses only for the edition actually on this shelf."""
+    for field in fields:
+        if not isinstance(field,str) or (TITLE not in title and TITLE not in field):
+            continue
+        for number in re.findall(r'第([零〇一二两三四五六七八九十百千0-9]+)(?:个)?(?:自然)?段',field):
+            if number not in ('一','二','两') and not (number.isdecimal() and 1<=int(number)<=len(PASSAGES)):
+                return '《'+TITLE+'》全文只有两个自然段，不能引用第'+number+'段'
+    return ''
+
+
+def reading_evidence(facts):
+    if TITLE not in facts.get('title','') and TITLE not in facts.get('progress',''):
+        return None
+    count=facts.get('pages_read',0)
+    if facts.get('title','')=='阅读《'+TITLE+'》':
+        count=max(count,max((i for i,p in enumerate(PASSAGES,1) if p in facts.get('progress','')),default=0))
+    return {'作品':TITLE,'总段数':len(PASSAGES),'已读段数':count,'已读原文':''.join(PASSAGES[:count])}
+
+
 def invitation(text):
     if not text or fiction_requested(text) or state_of(text) in ("hypothesis", "quotation"):
         return None

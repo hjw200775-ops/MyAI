@@ -55,6 +55,7 @@ class WorldResult:
     task: WorldTask
     plan: dict | None
     error: str = ''
+    share_error: str = ''
 
 
 def parse_plan(raw):
@@ -110,7 +111,9 @@ def planning_facts(snapshot):
     # final checks. The model needs activity facts, not bookkeeping payloads.
     def pick(rows,keys):
         return [{k:r[k] for k in keys if k in r} for r in rows]
-    return {'activities':pick(snapshot.get('activities',[])[:3],('id','title','place','purpose','status','phase','stage','next_step','done_when')),
+    from core.short_reading import TITLE,PASSAGES
+    shelf={'标题':TITLE,'总段数':len(PASSAGES),'作品原文':list(PASSAGES),'说明':'这是作品材料；能否说读过以实际活动事件为准。活动步骤编号不是段落号。'}
+    return {'shelf':shelf,'activities':pick(snapshot.get('activities',[])[:3],('id','title','place','purpose','status','phase','stage','next_step','done_when')),
             'events':pick(snapshot.get('events',[])[-3:],('activity_id','progress','thought','step_taken','outcome')),
             'interests':pick(snapshot.get('interests',[])[:4],('label','preference','reason','stability','updated_at','experiences')),
             'dialogue_intent':({'proposal':snapshot['dialogue_intent']['proposal']} if snapshot.get('dialogue_intent') else None)}
@@ -198,6 +201,11 @@ def generate_plan(task, history, now):
     try:
         from core.life_continuity import transition_issue
         fields=plan_fields(task.snapshot)
+        from llm.ollama import OllamaProvider
+        from core.grounded_dialogue import supported_model
+        separate_choice=isinstance(task.provider,OllamaProvider) and supported_model(task.provider)
+        if separate_choice:
+            fields.pop('share')
         config=getattr(task.provider,'config',None)
         active=next((a for a in task.snapshot.get('activities',()) if a['status']=='active'),None)
         local_phase=(active and getattr(config,'provider',None)=='ollama'
@@ -232,7 +240,21 @@ def generate_plan(task, history, now):
             if action in ('rest','reflect','abandon'):fields['step_taken']={'enum':['']}
             elif active.get('next_step'):
                 fields['step_taken']={**fields['step_taken'],'enum':[active['next_step']]}
+        repair=None
+        issue=''
         for attempt in range(2):
+            if repair is not None:
+                # Preserve the already proposed action, result and intent. Only
+                # repair the contradictory field, within the original retry budget.
+                patch=task.provider.chat([{'role':'system','content':'只修正未做的下一步。不能把刚完成的动作再当成下一步。给出具体的新动作和物品，至少四个字。'},
+                    {'role':'user','content':json.dumps({'刚做':repair['step_taken'],'实际结果':repair['progress'],'作废的下一步':repair['next_step'],'原目标':repair['done_when']},ensure_ascii=False)}],
+                    response_format=structured_format(task.provider,{'next_step':{'type':'string','minLength':4,'maxLength':60}}),timeout=20)
+                body=json_object(patch)
+                if not isinstance(body,dict) or not isinstance(body.get('next_step'),str):return WorldResult(task,None,issue)
+                plan=parse_plan(json.dumps({**repair,'next_step':body['next_step']},ensure_ascii=False))
+                issue=transition_issue(task.snapshot,plan,now.timestamp())
+                if issue:return WorldResult(task,None,issue)
+                break
             messages=plan_messages(task.snapshot,history,task.boundaries,now)
             if len(fields['action']['enum'])==1:
                 messages[0]['content']+='\n本次阶段已选为 '+fields['action']['enum'][0]+'，正文与该阶段一致，不改写原目标。'
@@ -256,6 +278,10 @@ def generate_plan(task, history, now):
             raw=task.provider.chat(messages,response_format=response_format,timeout=30)
             if task.cancelled.is_set():return WorldResult(task,None,'cancelled')
             try:
+                if separate_choice:
+                    obj=json_object(raw)
+                    if not isinstance(obj,dict):raise ValueError('invalid_world_plan')
+                    raw=json.dumps({**obj,'share':False},ensure_ascii=False)
                 plan=parse_plan(raw)
                 issue=('missing_activity_plan' if not {'next_step','done_when','step_taken'}<=set(plan)
                        else transition_issue(task.snapshot,plan,now.timestamp()))
@@ -263,6 +289,8 @@ def generate_plan(task, history, now):
                 issue='invalid_world_plan'
             if not issue:break
             if attempt:return WorldResult(task,None,issue)
+            if separate_choice and issue in ('repeated_activity_step','vague_activity_step') and plan.get('action') in ('start','continue') and plan.get('step_taken') and plan.get('next_step'):
+                repair=plan
             if (local_phase and fields['action']['enum']==['continue']
                     and issue in ('missing_activity_plan','vague_activity_step')
                     and plan.get('next_step') in ('','继续','继续做事','下次再说')
@@ -296,8 +324,20 @@ def generate_plan(task, history, now):
         proof = json_object(raw_proof)
         if not isinstance(proof,dict) or set(proof) != {'decision'} or proof['decision'] != 'ALLOW':
             return WorldResult(task,None,'policy_blocked')
+        share_error=''
+        if separate_choice and plan['action'] not in ('rest','abandon') and not (task.snapshot.get('_stage_new_activity') and plan['action']=='start'):
+            try:
+                choice=task.provider.chat([{'role':'system','content':'你是小悠。刚才的活动记录已核实。决定此刻自己想不想把其中的细节拿去和朋友聊。可以想聊，也可以留在心里。朋友的话只是兴趣线索，不曾约定汇报。只决定这一次。'},
+                    {'role':'user','content':json.dumps({'活动':plan['title'],'刚刚发生':plan['progress'],'自己的想法':plan['thought'],'想问的事':plan['question'],'对方提过':user_clues(history),'边界':task.boundaries},ensure_ascii=False)}],
+                    response_format=structured_format(task.provider,{'想聊':{'type':'boolean'}}),timeout=15)
+                decision=json_object(choice)
+                if not isinstance(decision,dict) or type(decision.get('想聊')) is not bool:raise ValueError('invalid_share_decision')
+                plan['share']=decision['想聊']
+            except Exception as exc:
+                from core.proactive_generation import provider_failure_reason
+                share_error='share_decision_'+provider_failure_reason(task.provider,exc)
         return WorldResult(task,plan if not task.cancelled.is_set() else None,
-                           'cancelled' if task.cancelled.is_set() else '')
+                           'cancelled' if task.cancelled.is_set() else '', share_error)
     except Exception as exc:
         from core.proactive_generation import provider_failure_reason
         reason=provider_failure_reason(task.provider,exc)
@@ -375,6 +415,15 @@ class VirtualWorld:
                     continue
             events.append({key:row[key] for key in ('id','activity_id','kind','progress','thought','question','created','shared_send_key')})
         events = events[:10][::-1]
+        from core.short_reading import PASSAGES,TITLE
+        for event in events:
+            if not any(a['id']==event['activity_id'] and a['title']=='阅读《'+TITLE+'》' for a in activities):
+                continue
+            count=0
+            for page in conn.execute("SELECT * FROM virtual_event WHERE activity_id=? AND id<=? AND kind IN ('continue','complete')",(event['activity_id'],event['id'])):
+                if VirtualWorld.source_valid(conn,page['source'],page['origin_cid'],page['source_digest']):
+                    count=max(count,max((i for i,p in enumerate(PASSAGES,1) if p in page['progress']),default=0))
+            event['pages_read']=count
         from core.life_continuity import exists
         if exists(conn,'virtual_successor'):
             for activity in activities:
@@ -461,7 +510,7 @@ class VirtualWorld:
         from core.epistemic import source_current
         return bool(row and fingerprint(row) == digest and source_current(c,source,digest,cid))
 
-    def apply(self, task, plan, now, *, stage_start=False):
+    def apply(self, task, plan, now, *, stage_start=False, share_error=''):
         if task.cancelled.is_set():return None
         # Parse once more before durable storage; no model may choose DB identifiers.
         plan = parse_plan(json.dumps(plan,ensure_ascii=False))
@@ -537,6 +586,9 @@ class VirtualWorld:
                 (activity_id,origin_cid,source,source_digest,kind,progress,thought,question,created,wants_share)
                 VALUES(?,?,?,?,?,?,?,?,?,?)''',(aid,task.cid,task.source,task.source_digest,plan['action'],
                     plan['progress'],plan['thought'],plan['question'],now,int(share))).lastrowid
+            if share_error:
+                from core.life_recovery import note
+                note(c,now,share_error,aid)
             save_plan(c,aid,event,plan)
             save_preference(c,plan['interest'],aid,event,plan,now)
             c.execute("UPDATE virtual_world_state SET revision=revision+1,updated=?,next_due=?,last_error='' WHERE id=1",

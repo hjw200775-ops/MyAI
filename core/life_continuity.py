@@ -49,6 +49,11 @@ def transition_issue(snapshot, plan, now):
     Legacy records have no invented next step. A new planner fills it when it
     next continues the activity. Elapsed time never completes an activity.
     """
+    from core.short_reading import material_issue
+    parent=next((a for a in snapshot.get('activities',()) if a['id']==plan.get('activity_id')), {})
+    material_error=material_issue(parent.get('title','')+' '+plan.get('title',''),*(plan.get(k,'') for k in ('progress','thought','purpose','step_taken','next_step','done_when','question')))
+    if material_error:
+        return material_error
     if 'done_when' not in plan:
         return ''  # Legacy extension/import format; generation requires v1.7.3 fields.
     action=plan['action'];aid=plan['activity_id']
