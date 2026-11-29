@@ -698,7 +698,20 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
             ' 上一次没有通过核对（'+reason+'）。只根据本次记录回答，用短句，不补理由以外的细节。'),messages[1]]
         choices=status_wordings(facts) if kind=='status' else []
         from core.proactive_generation import structured_format,json_object
-        if kind=='passage' and '：“' in facts['progress']:
+        if kind=='reason' and attempt and facts.get('purpose'):
+            motive=facts['purpose'].rstrip('。')
+            options=[motive+'。','主要是'+motive+'。']
+            fields={'回复':{'enum':options}}
+            raw=provider.chat(prompt,response_format=structured_format(provider,fields),timeout=30)
+            try:
+                body=json_object(raw)
+                text=body.get('回复','') if isinstance(body,dict) else ''
+            except ValueError:
+                text=''
+            if text not in options:
+                reason='invalid_output'
+                continue
+        elif kind=='passage' and '：“' in facts['progress']:
             quoted=facts['progress'].split('：“',1)[1].split('”',1)[0]
             excerpts=[s for s in re.split(r'[，。！？；]',quoted) if len(s)>=3]
             if not excerpts:return '', 'unread_passage'
