@@ -186,6 +186,15 @@ class ContextBuilder:
                             snapshot['events'].append(dict(event))
                         if activity and not any(r['id']==activity['id'] for r in snapshot['activities']):
                             snapshot['activities'].append(dict(activity))
+            # The actual saved invitation identifies this activity even if the message
+            # shares no words with the short text selected from the room's bookshelf.
+            if history and history[-1]['role']=='user' and anchor_event is None:
+                from core.short_reading import invitation
+                if invitation(frame.query):
+                    row=c.execute("SELECT id FROM virtual_event WHERE origin_cid=? AND source=? AND kind='start' ORDER BY id DESC LIMIT 1",
+                                  (conversation_id,history[-1]['id'])).fetchone()
+                    if row and any(event['id']==row['id'] for event in snapshot['events']):
+                        anchor_event=row['id']
             notes = world_notes(snapshot,frame.query_context,anchor_event)
             return '\n'+notes if notes else ''
         except (sqlite3.Error,ValueError,TypeError):

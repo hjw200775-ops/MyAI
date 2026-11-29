@@ -29,10 +29,6 @@ class TitleBar(ctk.CTkFrame):
         brand.grid(row=0, column=1, sticky="w")
         ctk.CTkLabel(brand, text=theme.CHARACTER_NAME, font=theme.font(FONT.lg, "bold"),
                      text_color=ctk_color("titlebar_text")).pack(side="left")
-        ctk.CTkLabel(brand, text=theme.APP_VERSION_LABEL, font=theme.font(FONT.xs),
-                     text_color=ctk_color("text_muted")).pack(side="left", padx=(SPACING.sm, 0),
-                                                             pady=(3, 0))
-
         # 右侧插槽：后续放模型选择器等低权重控件
         self.right_slot = ctk.CTkFrame(self, fg_color="transparent", width=SPACING.sm,
                                        height=SIZE.titlebar_height - 2 * SPACING.sm)

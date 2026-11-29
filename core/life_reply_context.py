@@ -27,6 +27,11 @@ def reply_task(facts,query,anchor=''):
     common=('回应当前这句话，不要求每句话增加新的事实。正常承接可以保留同一想法；'
             '只把旧选择或旧理由换词再播、没有回答本次问点，仍是重复。'
             '愿望和未来计划不证明动作已执行或道具已存在；不编过去经历、身体感受或现有物品。')
+    from core.short_reading import invitation
+    if facts.get('status')=='active' and facts.get('title','').startswith('阅读《') and invitation(query):
+        return dict(kind='plan',choice=False,finished_without_plan=False,guidance=(
+            '对方刚邀请你读一小段，目前才翻开。只用一句自然的口语回应接下来的阅读打算。'
+            '说清会先读哪一段就够了；此时还没有读后感，不讨论任何书中细节或故事情节。'))
     if vague:
         aim=('对方尚未说明具体不同点，可以保留自己的想法并问清不同点，也可以坦率说明没有更多理由。'
              '不要替对方编立场。只把上一句原话再说一遍不算回应。问的是对方哪里不同意，不要改问另一件要做的事。')

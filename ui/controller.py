@@ -337,7 +337,24 @@ class ChatController:
         world = getattr(runtime,'world',None)
         if world is None:
             return '小悠的虚拟世界会在自主运行时启动后继续。'
-        return world.describe()
+        snap = world.snapshot()
+        activity = next((row for row in snap['activities'] if row['status']=='active'), None)
+        if activity:
+            title = ('暂歇 · ' if activity.get('phase')=='waiting' else '正在 · ') + activity['title']
+            event = next((e for e in reversed(snap['events']) if e['activity_id']==activity['id']), None)
+            return '\n'.join(filter(None,(title,event['progress'],event['thought']))) if event else title
+        latest = snap['events'][-1] if snap['events'] else None
+        if latest and latest['kind']=='complete':
+            with world.connection() as c:
+                issue = c.execute("""SELECT t.status FROM autonomy_thought t
+                    JOIN virtual_reading r ON r.activity_id=?
+                    WHERE t.world_event=? AND t.attempts>0 AND t.status IN ('held','silent')
+                    ORDER BY t.id DESC LIMIT 1""",(latest['activity_id'],latest['id'])).fetchone()
+            if issue:
+                return ('短文读完了，读后感尚未送达。' +
+                        ('可以在聊天里问小悠。' if issue[0]=='silent' else '稍后会再试一次。'))
+            return latest['progress']
+        return '此刻休息中。'
 
     def new_conversation(self, title: str = "新对话") -> int:
         self.switch_conversation(create_conversation(title))
@@ -453,7 +470,9 @@ class ChatController:
         if control or not self.presence.can_generate(source_id):
             self._current_reply = None
             self._result_queue.put(ReplyEvent(self.conversation_id,
-                '好，已停止本次回复。' if control else '这个话题的边界仍然有效，本次先不展开。',reply_epoch=self.reply_epoch))
+                ('已解除这次暂停。' if control.kind=='resume_pause' else
+                 '好，我先安静一会儿。' if control.kind in ('mute','mute_today','busy') else
+                 '好，已停止本次回复。') if control else '这个话题的边界仍然有效，本次先不展开。',reply_epoch=self.reply_epoch))
             return True
         if was_pending:
             return False

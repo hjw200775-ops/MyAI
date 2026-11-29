@@ -32,7 +32,7 @@ class PixelRoom(tk.Toplevel):
         self.photos = {}
         self.handles = {}
         self.last_frame = self.viewport = None
-        self.mode = tk.StringVar(self, FREE)
+        self.mode = tk.StringVar(self, FOLLOW)
         self.note = tk.StringVar(self, HINT)
         self.bar = ctk.CTkFrame(self, corner_radius=0)
         self.bar.pack(fill="x")
@@ -49,6 +49,7 @@ class PixelRoom(tk.Toplevel):
             self.scene = Scene(asset_root)
             self.motion = RoomMotion(self.scene)
             self.control = ActivityControl(self.motion)
+            self.control.switch(True)
         except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
             self.show_error(exc)
             return

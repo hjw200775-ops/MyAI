@@ -80,6 +80,10 @@ def validate(provider, text, revision, boundaries, source, cancelled, *, autonom
         if isinstance(info,dict) and info.get('kind')=='virtual_world_share':
             share_rule = ('本次是分享小悠自己的虚拟生活进展，不是转述用户经历。'
                 '正文须分享本次记录里的具体进展或新看法；只说好呀、复述用户、泛泛问候而未分享记录内容，应为 DENY。')
+            if info.get('reading_feedback'):
+                share_rule += ('此次是读一段短文后的感受。current_event.progress 内的原文是唯一文本依据。'
+                               '核对引文措辞及动作主体。换掉动作主体或新增书中没有发生的情节，应 DENY。'
+                               '允许基于原文的当下个人感受。')
     from core.epistemic import reply_issue, records_for_history
     source_records=(info.get('epistemic_records',[]) if autonomous and isinstance(info,dict) else
         records_for_history([{'role':'user','content':source}]) if isinstance(source,str) and not autonomous else [])

@@ -61,6 +61,8 @@ def _quality_failure(reason, *, grounded=False):
         return ReplyQualityError('已停止本次回复。', reason=reason)
     elif reason in ('character_preference', 'unsupported_character_flip'):
         detail = '回复与有依据的角色偏好不一致'
+    elif reason == 'recall_subject_mismatch':
+        detail = '回复中的记忆归属未通过核对'
     elif grounded:
         detail = '生活接话未通过记录核对或质量检查'
     else:
@@ -254,7 +256,9 @@ def _text_reply(messages,conversation_id=None):
 
 def _fact_reply_issue(text, messages, query):
     from core.epistemic import reply_issue, read_records
-    return reply_issue(text, read_records(messages), query)
+    from core.research_recall import attribution_issue
+    records=read_records(messages)
+    return reply_issue(text,records,query) or attribution_issue(text,query,records)
 
 
 def _check_fact_reply(text,messages):
@@ -300,6 +304,7 @@ def _text_reply_scoped(messages,conversation_id=None):
                        and any(marker in messages[0]['content'] for marker in ('还没有具体的活动进展可以分享','【生活记录暂不可用】')))
     casual_unanchored=(not imagined and facts is None and not frame.follows and frame.mode!='task'
         and len(frame.query)<80 and not any(w in frame.query for w in ('写故事','编故事','写小说','角色扮演','演一段','写诗','诗歌','散文','详细','展开','假设','假如')))
+    recall_users=[]
     def unanchored_issue(text):
         from core.unanchored_dialogue import issue, own_experience_issue
         if not imagined and facts is None and frame.mode!='task':
@@ -307,9 +312,11 @@ def _text_reply_scoped(messages,conversation_id=None):
             if problem:
                 return problem
         if casual_unanchored or empty_world_query:
-            return issue(text,users,no_life_records=empty_world_query)
+            return issue(text,[*users,*recall_users],no_life_records=empty_world_query)
         return ''
     if casual_unanchored:
+        messages=[{**messages[0],'content':messages[0]['content']+
+            '\n围绕对方刚提到的事表达当下看法。没有自己的生活记录时，不借用对方的物品、经历或习惯来找共同点。'},*messages[1:]]
         from core.unanchored_dialogue import completed_user_work
         if completed_user_work(users):
             messages=[{**messages[0],'content':messages[0]['content']+
@@ -341,7 +348,17 @@ def _text_reply_scoped(messages,conversation_id=None):
                 and getattr(provider.config,'model','').rsplit('/',1)[-1].lower()=='qwen3.5:2b'
                 and len(frame.query)<80
                 and not any(w in frame.query for w in ('详细','展开','举例','多说','长一点','解释','写诗','诗歌','散文','比喻','哲学','人生','孤独','存在','意义','抽象','深聊')))
-    if short_life:
+    from core import research_recall
+    recall_domain=(research_recall.lookup_domains(frame.query)
+                   if research_recall.active() and facts is None and not short_life else None)
+    if recall_domain:
+        from core.epistemic import read_records
+        cancelled = _request_cancel.get()
+        if cancelled is not None and cancelled.is_set():
+            raise _quality_failure('cancelled')
+        result=research_recall.answer(_llm_chat,provider,frame.query,recall_domain,
+                                      read_records(messages),recall_users.append)
+    elif short_life:
         from core.proactive_generation import structured_format,json_object
         focused=[{**messages[0],'content':messages[0]['content']+
             '\n这次只接用户最新这一句，说自己的一个新偏好、具体理由或下一步打算；不重讲刚才发生的事。'
@@ -383,6 +400,8 @@ def _text_reply_scoped(messages,conversation_id=None):
     result = result.strip() if isinstance(result, str) else ''
     problem = (local_issue(result) or review_issue(result)) if result else (
         'invalid_output' if short_life else 'empty_response')
+    if problem and recall_domain:
+        raise _quality_failure(problem)
     if problem:
         cancelled = _request_cancel.get()
         if cancelled is not None and cancelled.is_set():
@@ -683,11 +702,26 @@ def auto_save_memory(user_input):
     source = _automatic_memory_source(user_input)
     if source is None:
         return None
+    from memory_retention import MemoryRetentionService
+    service=MemoryRetentionService()
+    bundle=service.recover_bundle_from_source(source)
+    if bundle is not None:
+        if bundle:
+            refresh_system_prompt()
+            return '；'.join(bundle)
+        return None
     changed = False
     if result["action"] == "add":
         changed = _retain_automatic_memory(result["content"], result["category"],source_row=source)
     elif result["action"] == "update":
         changed = _retain_automatic_memory(result["content"], result["category"], result["memory_id"],source_row=source)
+    if not changed:
+        recovered=service.recover_from_source(source)
+        if recovered is not None:
+            refresh_system_prompt()
+            return recovered
+        if service.apply_explicit_invalidation(source):
+            refresh_system_prompt()
     if changed:
         refresh_system_prompt()
         return result["content"]
@@ -783,7 +817,16 @@ def apply_post_reply_proposal(result, user_input, conversation_id):
     saved_memory = None
     memory = result.get("memory")
     source = _automatic_memory_source(user_input,conversation_id)
-    if isinstance(memory, dict) and set(memory) == {"action", "memory_id", "content", "category"}:
+    bundle=None
+    if source is not None:
+        try:
+            from memory_retention import MemoryRetentionService
+            bundle=MemoryRetentionService().recover_bundle_from_source(source)
+            if bundle:
+                saved_memory='；'.join(bundle)
+        except Exception:
+            bundle=()
+    if bundle is None and isinstance(memory, dict) and set(memory) == {"action", "memory_id", "content", "category"}:
         action = memory.get("action")
         category = memory.get("category")
         content = memory.get("content")
@@ -803,6 +846,17 @@ def apply_post_reply_proposal(result, user_input, conversation_id):
         except Exception:
             # A memory write is helpful, but not required for a successful reply.
             saved_memory = None
+
+    if bundle is None and source is not None and saved_memory is None:
+        try:
+            from memory_retention import MemoryRetentionService
+            service=MemoryRetentionService()
+            saved_memory=service.recover_from_source(source)
+            if saved_memory is None:
+                service.apply_explicit_invalidation(source)
+        except Exception:
+            # A memory write is helpful, but not required for a successful reply.
+            pass
 
     generated_title = None
     if needs_title:

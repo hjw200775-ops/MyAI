@@ -85,7 +85,14 @@ class AutonomousCompanion(ActiveCompanion):
             self._pause('generation_timeout')
 
     def user_message_saved(self):
-        # Registration is local and independent of the ordinary model reply.
+        # The latest saved user row, not the assistant's acknowledgement, starts reading.
+        from core import short_reading
+        cid = self.controller.conversation_id
+        with self.world.connection() as c:
+            message = c.execute("SELECT * FROM messages WHERE role='user' AND conversation_id=? ORDER BY id DESC LIMIT 1", (cid,)).fetchone()
+        expectation = short_reading.invitation(message['content']) if message and not message['image_path'] else None
+        if expectation and self._life_enabled() and self._boundary_bridge() and self.controller.presence.can_generate(message['id']):
+            short_reading.start(self.world,cid,message,expectation,self.delivery.now().timestamp())
         self.autonomy.tick(self.controller.conversation_id,self.delivery.now().astimezone())
         self.next_tick = self.delivery.monotonic()
         summary = self.autonomy.schedule_summary(self.controller.conversation_id)
@@ -122,11 +129,31 @@ class AutonomousCompanion(ActiveCompanion):
         self.autonomy.open_empty(cid,self.delivery.now().astimezone())
         self.next_tick = min(self.next_tick,self.delivery.monotonic()+8)
 
-    def _maybe_start_world(self, now):
+    def _life_enabled(self):
+        settings = self.controller.user_settings
+        return (self.controller.proactive_enabled and self.controller.companion.proactive_enabled and not self.cleanup_required
+                and settings.proactive_notice_seen and settings.presence_enabled
+                and not settings.presence_shadow_mode and not self.dry_run and not self.closed)
+
+    def _life_visible(self):
+        try:
+            ui = self.read_ui()
+        except Exception:
+            return False
+        settings = self.controller.user_settings
+        return ((settings.background_enabled and settings.background_proactive_enabled)
+                if ui.background else ui.visible)
+
+    def _maybe_start_world(self, now, *, ongoing_only=False):
         if self.world_job is not None or self.inflight is not None or not self.world.due(now.timestamp()):
             return False
         repo = self.controller.presence
         with repo.connection() as c:
+            from core.short_reading import active
+            if active(c):
+                return False
+            if ongoing_only and not c.execute("SELECT 1 FROM virtual_activity WHERE status='active'").fetchone():
+                return False
             recent = c.execute("SELECT created_at FROM messages WHERE role='user' ORDER BY id DESC LIMIT 1").fetchone()
             when = parse_timestamp(recent[0]) if recent else None
             # Continuous ordinary dialogue takes priority over background planning.
@@ -150,6 +177,7 @@ class AutonomousCompanion(ActiveCompanion):
         from core.interaction_decision import wants_activity_goal
         stable_interest = any(i.get('stability')=='stable' and i.get('preference',0)>.2
                               for i in snapshot.get('interests',()))
+        snapshot['_ongoing_only'] = ongoing_only
         snapshot['_stage_new_activity'] = stable_interest or bool(source and wants_activity_goal(source['content']))
         provider,version = self.provider_snapshot()
         task = WorldTask(self.controller.conversation_id,source['id'] if source else None,
@@ -185,12 +213,13 @@ class AutonomousCompanion(ActiveCompanion):
                     self.dry_run or task.epoch != self.controller.proactive_epoch or
                     now.timestamp()-task.snapshot['state']['updated'] > 300 or
                     task.provider is not self.provider_getter() or task.provider_version != self.provider_version_getter() or
-                    task.provider_config != getattr(task.provider,'config',None) or not self._boundary_bridge()):
+                    task.provider_config != getattr(task.provider,'config',None)):
                     continue
-                _,_,safe = self._snapshot()
-                if not safe and self.snapshot_reason != 'away':
+                if not self._boundary_bridge() and not (task.snapshot.get('_ongoing_only')
+                    and self.controller.presence.last_block_reason in ('busy','mute')):
                     continue
-                self.delivery.preflight()
+                if not self._life_visible():
+                    continue
                 with self.controller.presence.connection() as c:
                     if (self.autonomy.latest_user(c) != task.latest_user or
                         self.controller.presence.state(c)['revision'] != task.boundary_revision):
@@ -345,6 +374,8 @@ class AutonomousCompanion(ActiveCompanion):
             state = self.autonomy.tick(self.controller.conversation_id,now)
             with self.controller.presence.connection() as c:
                 pending_cids = {r[0] for r in c.execute("SELECT DISTINCT cid FROM autonomy_thought WHERE status IN ('held','generating') AND expires>?",(now.timestamp(),))}
+                pending_cids.update(r[0] for r in c.execute("""SELECT DISTINCT origin_cid FROM virtual_event
+                    WHERE wants_share=1 AND shared_send_key IS NULL AND created>?""",(now.timestamp()-86400,)))
                 unread_cids = {r[0] for r in c.execute('''SELECT DISTINCT conversation_id FROM messages m
                     WHERE role='user' AND id>COALESCE((SELECT last_input FROM autonomy_state s WHERE s.cid=m.conversation_id),0)
                     ORDER BY id DESC LIMIT 20''')}
@@ -359,11 +390,21 @@ class AutonomousCompanion(ActiveCompanion):
             if not self.controller.user_settings.presence_enabled:
                 self._pause('disabled')
                 return
+            if self._life_enabled() and self._life_visible():
+                from core.short_reading import advance
+                if advance(self.world, now.timestamp()):
+                    self.autonomy.tick(self.controller.conversation_id, now)
+                    self.next_tick = min(self.next_tick, self.delivery.monotonic()+5)
             if not self._boundary_bridge():
+                if (self.controller.presence.last_block_reason in ('busy','mute') and self._life_enabled()
+                        and self._life_visible() and not self.provider_fault and not self.controller.request_in_progress):
+                    self._maybe_start_world(now, ongoing_only=True)
                 self._presence_pause()
                 return
             now,_,safe = self._snapshot()
             if not safe and self.snapshot_reason != 'away':
+                if self.snapshot_reason == 'draft' and self._life_enabled() and self._life_visible() and not self.provider_fault:
+                    self._maybe_start_world(now, ongoing_only=True)
                 self._pause(self.snapshot_reason or 'window_hidden')
                 return
             if self.inflight:
@@ -371,7 +412,6 @@ class AutonomousCompanion(ActiveCompanion):
             if self.provider_fault is not None:
                 self._pause('provider_fault')
                 return
-            self.delivery.preflight()
             if self.controller.user_settings.presence_shadow_mode or self.dry_run:
                 self._pause('preview')
                 return
@@ -386,8 +426,11 @@ class AutonomousCompanion(ActiveCompanion):
                     if cid==self.controller.conversation_id:
                         continue
                     candidate = self._candidate(c,now,cid).candidate
-                    if (candidate and candidate['kind'] in ('reminder','event_followup','welcome_back','topic_continue','interaction_continue','interaction_opinion')
-                            and (not thought or candidate['strength']>thought['strength'])):
+                    from core.short_reading import expected_result
+                    promised = candidate and candidate['world_event'] and expected_result(c,candidate['world_event'])
+                    if (candidate and (promised or candidate['kind'] in ('reminder','event_followup','welcome_back','topic_continue','interaction_continue','interaction_opinion'))
+                            and (not thought or candidate['strength']>thought['strength']
+                                 or promised and thought['kind'] not in ('reminder','virtual_world_share'))):
                         thought,reason = candidate,'ready'
                 if thought:
                     denied = {r['topic'] for r in self.controller.presence.blocked_topics(c)}
@@ -399,6 +442,15 @@ class AutonomousCompanion(ActiveCompanion):
                 if self.world_job is None and not self._maybe_start_world(now):
                     self._pause(reason)
                 return
+            # Leave a private worker intact until the sender can actually start.
+            try:
+                self.delivery.preflight()
+            except DeliveryBlocked:
+                with self.world.connection() as c:
+                    underway = c.execute("SELECT 1 FROM virtual_activity WHERE status='active'").fetchone()
+                if underway:
+                    self._maybe_start_world(now)
+                raise
             if self.world_job is not None:
                 # A due public invitation takes priority over private planning.
                 # A late plan can never be applied after losing this identity.
@@ -448,6 +500,8 @@ class AutonomousCompanion(ActiveCompanion):
             global_id = self.autonomy.latest_user(c)
             topics = repo.topic_snapshot(c,thought['cid'])
             world = self.world.snapshot(c)
+            from core.short_reading import expected_result
+            reading_feedback = expected_result(c,thought['world_event'])
             previous_expressions = recent_assistant(c,thought['cid'])
             from core.character_state import packet,render
             from emotion import get_emotion
@@ -464,7 +518,10 @@ class AutonomousCompanion(ActiveCompanion):
                     time_text=now.isoformat(timespec='seconds'),state=state,topic_state=topics,world=world)
                 from core.grounded_dialogue import supported_model,source_facts,generate as grounded_generate
                 grounded_share=thought['kind']=='virtual_world_share' and supported_model(provider)
-                if grounded_share:
+                if reading_feedback:
+                    from core.short_reading import reading_share
+                    text,error = reading_share(provider,request.cancelled)
+                elif grounded_share:
                     text,error=grounded_generate(provider,source_facts(world,thought.get('world_event')),
                         '主动分享本次记录中的新变化或小结果。',previous_expressions,request.cancelled,
                         share=True,boundary_prompt='用户明确边界（持续有效）：'+json.dumps(boundaries,ensure_ascii=False)+'\n'+render(role_state))
@@ -489,6 +546,7 @@ class AutonomousCompanion(ActiveCompanion):
                 from core.dialogue_context import world_notes, proactive_reason
                 from core.epistemic import records_for_history
                 evidence = json.dumps({'motivation':thought['basis'],'kind':thought['kind'],
+                    'reading_feedback':bool(reading_feedback),
                     'character_state':role_state,
                     'history':[{'role':r['role'],'content':r['content']} for r in history if not r.get('image_path')],
                     'epistemic_records':records_for_history(history),

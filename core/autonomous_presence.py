@@ -216,9 +216,11 @@ class AutonomousPresence:
                 WHERE cid=? AND kind IN ('FIRST_MEETING','EMPTY_CHAT_OPENING') AND status IN ('held','ready')
                 AND EXISTS(SELECT 1 FROM messages WHERE conversation_id=?)""",(cid,cid))
             latest = c.execute("SELECT * FROM messages WHERE conversation_id=? AND role='user' ORDER BY id DESC LIMIT 1",(cid,)).fetchone()
-            if create_self:
+            # Scheduled world results belong to their source conversation even
+            # when the user has opened another chat in the meantime.
+            if latest or create_self:
                 for event in c.execute('''SELECT e.*,a.title,a.place FROM virtual_event e LEFT JOIN virtual_activity a ON a.id=e.activity_id
-                    WHERE e.wants_share=1 AND e.shared_send_key IS NULL AND e.created>? ORDER BY e.id DESC LIMIT 4''',(stamp-86400,)).fetchall():
+                    WHERE e.origin_cid=? AND e.wants_share=1 AND e.shared_send_key IS NULL AND e.created>? ORDER BY e.id DESC LIMIT 4''',(cid,stamp-86400)).fetchall():
                     if not self.world.event_valid(c,event['id']):
                         continue
                     basis = json.dumps({'virtual_event_id':event['id'],'activity':event['title'],'place':event['place'],
@@ -267,6 +269,14 @@ class AutonomousPresence:
             row = dict(reminder)
             row.update(unanswered=unanswered,score=1.)
             return row,'ready',None
+        # One promised result belongs to its original conversation, even at night.
+        promised = c.execute("""SELECT t.* FROM autonomy_thought t JOIN virtual_event e ON e.id=t.world_event
+            JOIN virtual_reading r ON r.activity_id=e.activity_id
+            WHERE t.cid=? AND e.origin_cid=t.cid AND e.kind='complete' AND r.expectation IN ('shared','requested')
+            AND t.status IN ('held','ready','generating') AND t.due<=? AND t.expires>?
+            ORDER BY t.due,t.id LIMIT 1""",(cid,stamp,stamp)).fetchone()
+        if promised and self.world.event_valid(c,promised['world_event']):
+            return {**dict(promised), 'unanswered':unanswered, 'score':1.},'ready',None
         if unanswered>=2:
             return None,'unanswered',None
         latest = c.execute('SELECT checked_utc FROM proactive_sent ORDER BY rowid DESC LIMIT 1').fetchone()
@@ -329,10 +339,12 @@ class AutonomousPresence:
 
     def finish_attempt(self, thought_id, reason, now):
         with self.connection() as c:
-            row = c.execute('SELECT kind,attempts FROM autonomy_thought WHERE id=?',(thought_id,)).fetchone()
+            row = c.execute('SELECT kind,attempts,world_event FROM autonomy_thought WHERE id=?',(thought_id,)).fetchone()
             # Bounded retries regenerate and revalidate. Never replay an old body.
             # Invited messages should not disappear for a quarter hour on one error.
             invited = row and row['kind'] in ('FIRST_MEETING','EMPTY_CHAT_OPENING','reminder')
+            from core.short_reading import expected_result
+            invited = invited or (row and row['world_event'] and expected_result(c,row['world_event']))
             delay = (30 if row['attempts']<=1 else 120) if invited and reason!='silent' else 900
             if row and reason in ('empty_expression','repeated_expression','malformed_expression','ungrounded_expression','selected_no_expression','abstract_expression'):
                 delay = 30 if row['attempts']<=1 else 120

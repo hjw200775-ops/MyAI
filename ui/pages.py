@@ -286,7 +286,7 @@ class SettingsPage(ctk.CTkFrame):
         scroll.pack(fill="both", expand=True)
         self.scroll = scroll
         column = scroll.column
-        PageHeader(column, "设置", "外观、模型和角色状态。").pack(
+        PageHeader(column, "设置", "陪伴、外观与模型").pack(
             fill="x", padx=SPACING.sm, pady=(SPACING.xs, SPACING.md))
 
         proactive_card = Card(column)
@@ -295,27 +295,23 @@ class SettingsPage(ctk.CTkFrame):
         self._proactive_value = ctk.BooleanVar(value=controller.proactive_enabled)
         ctk.CTkSwitch(proactive_card, text="允许小悠主动发文字消息", variable=self._proactive_value,
                       command=self._toggle_proactive).pack(anchor="w", padx=SPACING.lg, pady=SPACING.sm)
-        _body_label(proactive_card, "按事件和交流动机安排时机，不再统一等待60分钟或每天限8条；夜间降低闲聊频率。")
-        _body_label(proactive_card, "新空聊天约8秒后评估开场；支持“两分钟之后主动找我”。定时安排和失败原因会显示在下方，实际发送仍需模型生成并通过审核。")
-        _body_label(proactive_card, "小悠可以自己找话题；未回复时降低主动程度，连续两条未回应后等待你回来。游戏和全屏时可留下消息，减少弹窗。")
+        _body_label(proactive_card, "小悠有想分享的事时，会在聊天里给你留言。")
         self._presence_value = ctk.BooleanVar(value=controller.user_settings.presence_enabled)
         self._presence_shadow = ctk.BooleanVar(value=controller.user_settings.presence_shadow_mode)
-        ctk.CTkSwitch(proactive_card, text="启用自主交流", variable=self._presence_value,
+        ctk.CTkSwitch(proactive_card, text="让小悠自己安排活动和话题", variable=self._presence_value,
                       command=self._toggle_presence).pack(anchor="w", padx=SPACING.lg, pady=SPACING.sm)
-        ctk.CTkSwitch(proactive_card, text="仅预览，不发送", variable=self._presence_shadow,
+        ctk.CTkSwitch(proactive_card, text="暂停新活动和留言，仅查看记录", variable=self._presence_shadow,
                       command=self._toggle_presence).pack(anchor="w", padx=SPACING.lg, pady=SPACING.sm)
         _quiet_button(proactive_card, "解除我设置的话题限制和暂停", self._clear_presence_boundaries, width=220).pack(
             anchor="w", padx=SPACING.lg, pady=SPACING.sm)
         self._proactive_status = ctk.CTkLabel(proactive_card, text="", justify="left", anchor="w",
             wraplength=SIZE.content_max-64, font=theme.font(FONT.sm), text_color=ctk_color("text_secondary"))
         self._proactive_status.pack(fill="x", padx=SPACING.lg, pady=(0,SPACING.sm))
-        _quiet_button(proactive_card, "重试启动 / 核对发送状态", self._review_proactive, width=200).pack(
-            anchor="w", padx=SPACING.lg, pady=(0,SPACING.sm))
+        self._retry_button = _quiet_button(proactive_card, "重试主动陪伴", self._review_proactive, width=180)
 
         world_card = Card(column)
         world_card.pack(fill='x',padx=SPACING.sm,pady=(0,SPACING.md))
         _section_label(world_card,'小悠的世界')
-        _body_label(world_card,'小悠会延续自己的虚拟活动、积累兴趣和想法，选择想与你分享的话题。构思会使用当前文字模型；仅预览时不调用。')
         self._world_status = ctk.CTkLabel(world_card,text='',justify='left',anchor='w',
             wraplength=SIZE.content_max-64,font=theme.font(FONT.sm),text_color=ctk_color('text_secondary'))
         self._world_status.pack(fill='x',padx=SPACING.lg,pady=(0,SPACING.md))
@@ -333,7 +329,7 @@ class SettingsPage(ctk.CTkFrame):
             self._background_values[key] = value
             ctk.CTkSwitch(background_card,text=label,variable=value,
                 command=self._toggle_background).pack(anchor='w',padx=SPACING.lg,pady=SPACING.sm)
-        _body_label(background_card,'虚拟世界构思和主动交流遵守总开关、预览、暂停与后台权限；夜间降低闲聊和弹窗。托盘不可用时，× 正常退出；托盘可用且关闭后台运行时，× 最小化到任务栏，可用托盘“退出 MyAI”彻底退出。')
+        _body_label(background_card,'关闭到托盘后，可以从托盘菜单退出 MyAI。')
         self._desktop_status = ctk.CTkLabel(background_card,text='',justify='left',anchor='w',
             wraplength=SIZE.content_max-64,font=theme.font(FONT.sm))
         self._desktop_status.pack(fill='x',padx=SPACING.lg,pady=(0,SPACING.sm))
@@ -359,7 +355,6 @@ class SettingsPage(ctk.CTkFrame):
         model_card = Card(column)
         model_card.pack(fill="x", padx=SPACING.sm, pady=(0, SPACING.md))
         _section_label(model_card, "AI 模型")
-        _body_label(model_card, "当前 Provider。完整配置在这里，聊天页只做快速切换。")
         self._provider_picker = ctk.CTkSegmentedButton(
             model_card, values=list(PROVIDER_LABELS.values()), height=32,
             font=theme.font(FONT.sm), command=self._change_provider_form,
@@ -401,12 +396,7 @@ class SettingsPage(ctk.CTkFrame):
 
         self._character = Card(column)
         self._character.pack(fill="x", padx=SPACING.sm, pady=(0, SPACING.md))
-        _section_label(self._character, "角色")
-        ctk.CTkLabel(self._character, text="角色状态 · 调试", anchor="w",
-                     font=theme.font(FONT.sm, "bold"),
-                     text_color=ctk_color("text_secondary")).pack(
-            fill="x", padx=SPACING.lg, pady=(0, SPACING.xs))
-        _body_label(self._character, "这些数值只供观察，不能在这里修改，也不会写进聊天记录。")
+        _section_label(self._character, "小悠的状态")
         self._meters = ctk.CTkFrame(self._character, fg_color="transparent")
         self._meters.pack(fill="x", padx=SPACING.sm, pady=(0, SPACING.lg))
 
@@ -416,8 +406,16 @@ class SettingsPage(ctk.CTkFrame):
         ctk.CTkLabel(about, text=theme.CHARACTER_NAME, anchor="w",
                      font=theme.font(FONT.lg, "bold"),
                      text_color=ctk_color("text_primary")).pack(fill="x", padx=SPACING.lg)
-        _body_label(about, theme.APP_VERSION_LABEL)
-        _body_label(about, "一个正在成长的桌面 AI 伙伴。")
+        from app_version import APP_VERSION
+        _body_label(about, 'MyAI V' + APP_VERSION)
+        self._diagnostic_text = ctk.CTkLabel(about, text='', justify='left', wraplength=560)
+        def diagnostics():
+            if self._diagnostic_text.winfo_manager():
+                self._diagnostic_text.pack_forget()
+            else:
+                self._diagnostic_text.configure(text=self.controller.proactive_status)
+                self._diagnostic_text.pack(fill='x',padx=SPACING.lg,pady=SPACING.sm)
+        _quiet_button(about,'查看运行详情',diagnostics,width=120).pack(anchor='w',padx=SPACING.lg,pady=SPACING.sm)
 
         add_listener(self._on_connection)
         self.bind("<Destroy>", self._unregister, add="+")
@@ -471,10 +469,22 @@ class SettingsPage(ctk.CTkFrame):
         self._proactive_value.set(self.controller.proactive_enabled)
         self._presence_value.set(self.controller.user_settings.presence_enabled)
         self._presence_shadow.set(self.controller.user_settings.presence_shadow_mode)
-        zone = getattr(self.controller, 'proactive_zone', '尚未初始化')
+        runtime = getattr(self.controller, 'proactive_runtime', None)
         error = getattr(self.controller,'proactive_runtime_error','')
         feedback = getattr(self.controller,'proactive_feedback','')
-        text = (error or self.controller.proactive_status)+'\n发送记录时区：'+zone
+        info = getattr(runtime, 'status_info', None)
+        text = ('主动陪伴尚未初始化。'+error if error and runtime is None
+                else error or (info.text if info and info.paused else ''))
+        if info and info.code in ('motivation_wait','night_mode','cooldown','waiting','away'):
+            text = error or '等到合适的时候再聊。'
+        retry = getattr(self, '_retry_button', None)
+        if retry is not None:
+            actionable = bool(error or info and info.code in ('unknown_commit','storage_error','unexpected_error',
+                              'provider_fault','waiting_local_model','provider_unavailable'))
+            if actionable and not retry.winfo_manager():
+                retry.pack(anchor="w",padx=SPACING.lg,pady=(0,SPACING.sm))
+            elif not actionable and retry.winfo_manager():
+                retry.pack_forget()
         if feedback:
             text += '\n'+feedback
         if getattr(self, '_last_proactive_text', None) != text:

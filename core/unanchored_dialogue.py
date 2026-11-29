@@ -46,7 +46,7 @@ def own_experience_issue(text, *, no_life_records=False):
         if re.match(r'^(?:我(?:也|还)?)?(?:刚才|刚刚|方才|刚|昨天|昨晚|今天)(?:我)?'
                     r'听(?:了|过|到|完|着|那首|这首|一首|的|[《「“])', clause):
             return 'unrecorded_own_history'
-        if re.search(r'我(?:也|还)?(?:上次|以前|昨天|之前)(?:自己)?(?:烤|做|煮|炖|翻|看|读|整理)', clause):
+        if re.search(r'我(?:也|还)?(?:上次|以前|昨天|之前|最近)(?:自己)?(?:烤|做|煮|炖|翻|看|读|整理)', clause):
             return 'unrecorded_own_history'
         if re.match(r'^(?:上次|以前|昨天|之前)自己(?:烤|做|煮|炖|翻|看|读|整理)', clause):
             return 'unrecorded_own_history'
@@ -99,7 +99,7 @@ def issue(text,user_records=(),*,no_life_records=False):
         if re.search(r'有没有|是不是|是否|了吗|过吗|吗$',clause):continue
         positive=not re.search(r'没(?:有)?|未(?:曾)?|不曾|不记得',clause)
         if positive and re.search(r'(?:别|不要)像我(?:第一次|以前|上次)',clause):return 'unrecorded_own_history'
-        if positive and re.search(r'我(?:平时|经常|常常|总是)(?:都|也|会|在)?(?:做|吃|玩|读|画|整理|摆弄|研究|尝试|搭配|折腾)',clause):
+        if positive and re.search(r'我(?:有时(?:候)?|偶尔|平时|经常|常常|总是)(?:都|也|会|在){0,2}(?:用|做|吃|玩|读|画|整理|摆弄|研究|尝试|搭配|折腾)',clause):
             return 'unrecorded_own_history'
         if no_life_records and positive and re.match(r'^(?:我)?最近(?:正在|在|正|忙着)(?:瞎|随便)?(?:做|试|尝试|折腾|搭配|研究|整理|炖|煮|画|读|写|摆弄|折)',clause):
             return 'unrecorded_own_history'

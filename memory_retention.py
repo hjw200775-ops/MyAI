@@ -3,7 +3,7 @@ import json
 from datetime import timedelta
 from foundation_time import foundation_clock, timestamp, number
 from time_context import parse_timestamp
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 @contextmanager
 def database_connection():
@@ -35,7 +35,7 @@ class MemoryRetentionService:
     def __init__(self, clock=None):
         self.clock = clock or foundation_clock
 
-    def save_from_source(self,content,category,source,*,memory_id=None):
+    def save_from_source(self,content,category,source,*,memory_id=None,_connection=None):
         """Automatic proposals are data, never their own factual authority.
 
         Bind the write to an extant user span in the same transaction. Existing
@@ -51,28 +51,82 @@ class MemoryRetentionService:
         temporary=state!='fact'
         retention='temporary_state_or_plan' if temporary else 'preference' if category=='preference' else 'explicit_fact'
         now=self.clock.now();digest=source_digest(source)
-        meta=json.dumps({'origin':'automatic_user_span','source_message_id':source['id'],
+        meta={'origin':'automatic_user_span','source_message_id':source['id'],
             'source_conversation_id':source['conversation_id'],'source_digest':digest,
-            'source_span':span,'epistemic_state':state,'world':'user','trust':'user_stated_not_observed'},ensure_ascii=False)
-        with database_connection() as conn:
-            conn.execute('BEGIN IMMEDIATE')
+            'source_span':span,'epistemic_state':state,'world':'user','trust':'user_stated_not_observed'}
+        from core import research_memory_governance as governance
+        with (database_connection() if _connection is None else nullcontext(_connection)) as conn:
+            if _connection is None:
+                conn.execute('BEGIN IMMEDIATE')
             if not source_current(conn,source['id'],digest,source['conversation_id'],claim=span):
                 return False
+            if governance.enabled():
+                accepted,memory_id=governance.review(conn,source,content,memory_id)
+                if not accepted:
+                    return False
+                if content.startswith('我'):
+                    content='用户'+content[1:]
             if memory_id is not None:
                 old=conn.execute('SELECT * FROM memories WHERE id=?',(memory_id,)).fetchone()
                 if old is None or old['retention_status']!='active' or (temporary and old['retention_category'] in ('explicit_fact','preference')):
                     return False
+                if governance.enabled():
+                    previous=json.loads(old['metadata'])
+                    meta['previous_source_message_id']=previous['source_message_id']
+                    meta['previous_source_digest']=previous['source_digest']
                 cursor=conn.execute('''UPDATE memories SET content=?,category=?,updated_at=?,retention_category=?,
                     expires_at=?,metadata=? WHERE id=?''',
                     (content,_normalize_category(category),now.isoformat(),retention,
-                     (now+timedelta(days=1)).isoformat() if temporary else None,meta,memory_id))
+                     (now+timedelta(days=1)).isoformat() if temporary else None,
+                     json.dumps(meta,ensure_ascii=False),memory_id))
             else:
                 cursor=conn.execute('''INSERT OR IGNORE INTO memories
                     (content,category,created_at,updated_at,retention_category,expires_at,retention_status,metadata)
                     VALUES(?,?,?,?,?,?,'active',?)''',
                     (content,_normalize_category(category),now.isoformat(),now.isoformat(),retention,
-                     (now+timedelta(days=1)).isoformat() if temporary else None,meta))
+                     (now+timedelta(days=1)).isoformat() if temporary else None,
+                     json.dumps(meta,ensure_ascii=False)))
             return cursor.rowcount>0
+
+    def apply_explicit_invalidation(self, source):
+        from core import research_memory_governance as governance
+        if (not governance.enabled()
+            or classify_automatic_memory(source['content'],'other')=='sensitive_inference'):
+            return False
+        with database_connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            return governance.invalidate_explicit(conn,source,self.clock.now().isoformat())
+
+    def recover_from_source(self, source):
+        from core import research_memory_governance as governance
+        if (not governance.enabled()
+            or classify_automatic_memory(source['content'],'other')=='sensitive_inference'):
+            return None
+        with database_connection() as conn:
+            candidate=governance.recovery_candidate(conn,source)
+        if candidate is not None and self.save_from_source(*candidate,source):
+            return candidate[0]
+        return None
+
+    def recover_bundle_from_source(self,source):
+        """Save a sentence-partitioned self-report or disjoint stable fields atomically."""
+        from core import research_memory_governance as governance
+        if (not governance.enabled()
+            or classify_automatic_memory(source['content'],'other')=='sensitive_inference'):
+            return None
+        with database_connection() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            candidates=governance.bundle_candidates(conn,source)
+            if not candidates:
+                return None
+            for content,category in candidates:
+                exists=conn.execute("SELECT 1 FROM memories WHERE content=? AND category=? AND retention_status='active' "
+                    "AND json_valid(metadata) AND json_extract(metadata,'$.source_message_id')=?",
+                    (content,category,source['id'])).fetchone()
+                if not exists and not self.save_from_source(content,category,source,_connection=conn):
+                    conn.rollback()
+                    return ()
+            return tuple(content for content,_ in candidates)
 
     def save(self, content, retention_category, *, category='other', confidence=None,
              ttl_seconds=None, expires_at=None, metadata=None):

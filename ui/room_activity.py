@@ -10,16 +10,7 @@ class Activity:
     light: bool | None = None
 
 
-# Only map recognizable activity titles. An intended next step is not underway.
-TARGETS = (
-    (("读书", "阅读", "看书"), "bookshelf"),
-    (("抱玩偶", "抱猫玩偶", "抱着玩偶"), "cat_plush"),
-    (("休息", "小憩", "午睡"), "bed"),
-    (("工作", "写作", "写代码"), "desk"),
-    (("浇水", "浇花"), "plant"),
-    (("喝茶", "品茶"), "mug"),
-    (("开灯", "关灯"), "lamp_off"),
-)
+from core.room_activities import furniture
 
 
 def read_activity(world):
@@ -38,8 +29,7 @@ def read_activity(world):
     title = row["title"]
     if row.get("phase", "active") != "active":
         return Activity(row["id"], f"活动暂歇 · {title}")
-    targets = {item for words, item in TARGETS if any(word in title for word in words)}
-    target = targets.pop() if len(targets) == 1 else None
+    target = furniture(title, row.get("place", ""))
     return Activity(row["id"], title, target, "开灯" in title if target == "lamp_off" else None)
 
 

@@ -102,6 +102,7 @@ def memory_records(conn,query='',*,now=None):
     from core.dialogue_context import relevance
     from foundation_time import foundation_clock
     from time_context import parse_timestamp
+    from core import research_recall
     now=foundation_clock.now() if now is None else now
     result=[]
     for row in conn.execute("SELECT * FROM memories WHERE retention_status='active' AND retention_category NOT IN ('inferred_trait_or_value','sensitive_inference')"):
@@ -113,7 +114,11 @@ def memory_records(conn,query='',*,now=None):
         origin=meta.get('origin') if isinstance(meta,dict) else None
         if origin=='automatic_user_span' and not source_current(conn,meta.get('source_message_id'),meta.get('source_digest'),meta.get('source_conversation_id'),claim=meta.get('source_span')):continue
         state=meta.get('epistemic_state',state_of(row['content'])) if origin in ('automatic_user_span','manual_user_entry') else 'unknown'
-        result.append({'text':row['content'],'state':state,'world':'user','valid':True,'origin':'memory','current':False})
+        record={'text':row['content'],'state':state,'world':'user','valid':True,'origin':'memory','current':False}
+        if (research_recall.active() and origin=='automatic_user_span' and row['expires_at'] is None
+            and meta.get('trust')=='user_stated_not_observed'):
+            record['recall_source']={'event':meta.get('source_message_id'),'span':meta.get('source_span')}
+        result.append(record)
     return sorted(result,key=lambda r:relevance(r['text'],query),reverse=True)[:6]
 
 

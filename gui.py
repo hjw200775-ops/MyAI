@@ -8,4 +8,5 @@
 from ui.app import run
 
 if __name__ == "__main__":
-    run()
+    import sys
+    run(open_room="--room" in sys.argv[1:])

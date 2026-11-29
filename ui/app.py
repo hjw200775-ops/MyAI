@@ -58,8 +58,10 @@ def create_app() -> MainWindow:
     return app
 
 
-def run() -> None:
+def run(*, open_room=False) -> None:
     app = create_app()
+    if open_room:
+        app.after_idle(app.open_room)
     try:
         app.mainloop()
     finally:

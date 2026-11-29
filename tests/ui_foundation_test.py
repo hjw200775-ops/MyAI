@@ -352,7 +352,8 @@ class PageHelperTests(unittest.TestCase):
         self.assertIn("ModelSelector", chat)
         self.assertNotIn("AI 设置", chat)
         self.assertNotIn("show_memories", chat)
-        self.assertIn("角色状态 · 调试", pages)
+        self.assertNotIn("角色状态 · 调试", pages)
+        self.assertIn("小悠的状态", pages)
         self.assertNotIn("摄像头", pages)
         self.assertIn("ui_prefs", (root / "main_window.py").read_text(encoding="utf-8"))
 

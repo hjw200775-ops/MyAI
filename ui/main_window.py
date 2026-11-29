@@ -2,7 +2,7 @@
 
 布局（grid）：
     row 0  TitleBar（跨两列）
-    row 1  Sidebar | 页面容器（ChatPage / MemoryPage / VisionPage / SettingsPage 叠放，tkraise 切换）
+    row 1  Sidebar | 页面容器（ChatPage / MemoryPage / VisionPage / SettingsPage 按当前导航显示）
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from .theme import SIZE, SPACING, ctk_color
 from .titlebar import TitleBar
 from .ui_prefs import UIPrefs, UIPrefsService
 
-WINDOW_TITLE = theme.APP_VERSION_LABEL
+WINDOW_TITLE = "MyAI · 小悠"
 
 
 def resolve_appearance(mode: str) -> str:
@@ -87,8 +87,6 @@ class MainWindow(ctk.CTk):
             "chat": self.chat_page, "memory": self.memory_page,
             "vision": self.vision_page, "settings": self.settings_page,
         }
-        for page in self.pages.values():
-            page.grid(row=0, column=0, sticky="nsew")
 
         self._proactive_notice = None
         if not controller.user_settings.proactive_notice_seen:
@@ -125,10 +123,11 @@ class MainWindow(ctk.CTk):
         self.room.canvas.focus_set()
 
     def show_page(self, key: str) -> None:
+        page = self.pages[key]
         if self._current_page is not None and key != self._current_page:
             self.controller.invalidate_proactive()
-        page = self.pages[key]
-        page.tkraise()
+            self.pages[self._current_page].grid_remove()
+        page.grid(row=0, column=0, sticky="nsew")
         self.sidebar.set_active(key)
         self._current_page = key
         if hasattr(page, "on_show"):

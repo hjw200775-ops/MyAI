@@ -82,6 +82,8 @@ def soft_topic(text):
 
 def classify_all(text):
     text = str(text or '').strip()
+    if re.fullmatch(r'(?:小悠[，, ]*)?(?:请)?(?:恢复主动交流|解除这次暂停|我忙完了[，,]可以继续聊了)[。！]?', text):
+        return (Control('resume_pause'),)
     if soft_topic(text):
         return ()
     # A narrowly explicit, positive switch is a new conversation request. It
@@ -101,6 +103,8 @@ def classify_all(text):
                                         '别主动找我','不要主动找我','别主动联系我','不要主动联系我'))
         busy = (any(x in clause for x in ('我忙','我要忙','我很忙'))
                 or re.search(r'我.{0,6}(?:很忙|忙着|要忙|得忙|需要忙|在忙|正忙)',clause))
+        if re.fullmatch(r'(?:小悠)?(?:你|请|先|给我)*(?:安静|让我静静)(?:一会儿?|一下|点)?(?:吧|。|！)?',clause.strip()):
+            mute = True
         if busy:
             controls.append(Control('busy',seconds=duration_seconds(clause)))
         if mute:
@@ -308,7 +312,9 @@ class PresenceRepository:
                 c.execute("UPDATE presence_outreach SET state='reengaged',response_ref=? WHERE state IN ('awaiting_response','unanswered')",(event_id,))
                 c.execute("UPDATE presence_onboarding SET state='cancelled' WHERE state='pending'")
                 for index, control in enumerate(controls):
-                    if control.kind == 'disable':
+                    if control.kind == 'resume_pause':
+                        c.execute('UPDATE presence_control SET busy_until=0,mute_until=0 WHERE id=1')
+                    elif control.kind == 'disable':
                         c.execute('UPDATE presence_control SET disabled=1 WHERE id=1')
                     elif control.kind in ('busy','mute','mute_today'):
                         until = now+control.seconds if control.seconds else 1e30

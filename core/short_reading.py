@@ -1,0 +1,171 @@
+"""A bounded reading session on the existing virtual activity/event timeline."""
+import re
+
+from core.epistemic import fiction_requested, state_of
+from core.virtual_world import VirtualWorld, fingerprint
+
+# Original miniature for the room's bookshelf. Each step consumes one passage.
+TITLE = "雨后的窗台"
+PASSAGES = (
+    "雨停了，窗台上的搪瓷杯还在接屋檐滴下来的水。",
+    "最后一滴水落进杯底，麻雀才跳上窗沿，把自己的影子踩散了。",
+)
+STEP = 70  # seconds between passages
+GOAL = "读完《雨后的窗台》的两个自然段"
+REQUEST = re.compile(
+    r"^(?:(?:小悠|要不|那就|请|你|可以|能不能|想请你|麻烦你|去|先|自己|帮我|挑一本)[，,、 ]*)*"
+    r"(?:看|读|阅读)(?:一小会儿?|一会儿?|会儿?|一小段|一段|几页|一篇|点|下|一下|一本|一小本)?"
+    r"(?:书|短文|散文|故事|文章|文字|小短文)(?:[吧呀哦啊呢吗，,。！？!？；;～~\s]|$)")
+QUIET_RESULT = re.compile(r"(?:不用|不必|别|不要)(?:再|主动)?(?:跟我说|告诉我|分享|回复|汇报|打扰)")
+
+
+def invitation(text):
+    if not text or fiction_requested(text) or state_of(text) in ("hypothesis", "quotation"):
+        return None
+    # A shared reading invitation can be expressed as two sentences. Asking
+    # about past reading alone does not start a new activity.
+    shared = re.fullmatch(
+        r"(?:小悠[，, ]*)?(?:有空(?:的时候|时)?[，, ]*)?我想听你(?:聊聊|说说)(?:最近)?(?:读|看)(?:过|的|过的)*书"
+        r"[。！!，, ]+你(?:也)?可以(?:自己)?挑一本(?:看看|读读)?[。！! ]*", text.strip())
+    if shared:
+        return "shared"
+    text = text.strip()
+    if not REQUEST.match(text):
+        return None
+    intent = re.search(r"请|要不|那就|帮我|麻烦|能不能|可以|去|先|吧|读完|看完|一会|会儿|几页", text)
+    if not intent:
+        return None
+    if QUIET_RESULT.search(text):
+        return "private"
+    return "requested" if re.search(r"告诉我|跟我(?:说|聊)|分享|说给我|聊聊|读后感", text) else "shared"
+
+
+def initialize(c):
+    c.execute("""CREATE TABLE IF NOT EXISTS virtual_reading (
+        activity_id INTEGER PRIMARY KEY REFERENCES virtual_activity(id) ON DELETE CASCADE,
+        source INTEGER UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+        expectation TEXT NOT NULL, pages_read INTEGER NOT NULL DEFAULT 0 CHECK(pages_read>=0))""")
+
+
+def _event(c, row, action, progress, now, next_step, due, share=False):
+    from core.life_continuity import save_plan
+    aid = row["id"]
+    eid = c.execute("""INSERT INTO virtual_event(activity_id,origin_cid,source,source_digest,
+        kind,progress,thought,question,created,wants_share) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        (aid,row["origin_cid"],row["source"],row["source_digest"],action,progress,"","",now,int(share))).lastrowid
+    prior = c.execute("SELECT next_step,done_when FROM virtual_activity_plan WHERE activity_id=?", (aid,)).fetchone()
+    taken = "" if action == "abandon" else prior["next_step"] if prior else "翻开短文"
+    outcome = {"complete":"finished","abandon":"blocked"}.get(action, "progressed")
+    save_plan(c, aid, eid, dict(action=action, step_taken=taken, outcome=outcome,
+        next_step=next_step, done_when=prior["done_when"] if prior else GOAL, next_minutes=(due-now)/60))
+    status = {"complete":"completed","abandon":"abandoned"}.get(action, "active")
+    c.execute("UPDATE virtual_activity SET status=?,stage=stage+1,updated=?,due=? WHERE id=?",
+              (status,now,due,aid))
+    c.execute("UPDATE virtual_world_state SET revision=revision+1,updated=?,next_due=?,last_error='' WHERE id=1",
+              (now,due))
+    return eid
+
+
+def start(world, cid, message, expectation, now):
+    """Register the actual chat invitation once. Replacing a task is a recorded abandonment."""
+    from core.life_projection import reconcile
+    from core.life_recovery import clear_claim
+    source = message["id"]
+    digest = fingerprint(message)
+    with world.connection() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if not world.source_valid(c, source, cid, digest):
+            return False
+        if c.execute("SELECT 1 FROM virtual_reading WHERE source=?", (source,)).fetchone():
+            return False
+        reconcile(c)
+        current = c.execute("""SELECT * FROM virtual_activity a WHERE status IN ('active','planned')
+            AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)""").fetchall()
+        for row in current:
+            if not world.source_valid(c, row["source"], row["origin_cid"], row["source_digest"]):
+                continue
+            _event(c,row,"abandon","暂时放下手上的活动，先回应新的阅读邀请。",now,"",now)
+        aid = c.execute("""INSERT INTO virtual_activity(origin_cid,source,source_digest,title,topic,place,
+            purpose,status,stage,created,updated,due) VALUES(?,?,?,?,?,?,?,'active',0,?,?,?)""",
+            (cid,source,digest,"阅读《"+TITLE+"》","阅读","书架旁",GOAL,now,now,now+STEP)).lastrowid
+        c.execute("INSERT INTO virtual_reading(activity_id,source,expectation) VALUES(?,?,?)",
+                  (aid,source,expectation))
+        row = c.execute("SELECT * FROM virtual_activity WHERE id=?", (aid,)).fetchone()
+        _event(c,row,"start","翻开了短文《"+TITLE+"》，正从第一段看起。",now,"读第一段",now+STEP)
+        clear_claim(c)
+        return True
+
+
+def advance(world, now):
+    """Execute one source-checked page transition per due wake, including after sleep."""
+    with world.connection() as c:
+        query = """SELECT a.*,r.pages_read,r.expectation FROM virtual_activity a
+            JOIN virtual_reading r ON r.activity_id=a.id WHERE a.status='active' AND a.due<=?
+            AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)"""
+        if not c.execute(query,(now,)).fetchone():
+            return False
+        c.execute("BEGIN IMMEDIATE")
+        row = c.execute(query,(now,)).fetchone()
+        if row and not VirtualWorld.source_valid(c,row["source"],row["origin_cid"],row["source_digest"]):
+            from core.life_recovery import quarantine
+            quarantine(c, now)
+            return False
+        if not row:
+            return False
+        idx = row["pages_read"]
+        if not 0 <= idx < len(PASSAGES):
+            return False
+        page = PASSAGES[idx]
+        done = idx + 1 == len(PASSAGES)
+        # The cursor and evidence live in the same transaction as completion.
+        c.execute("UPDATE virtual_reading SET pages_read=? WHERE activity_id=?", (idx+1,row["id"]))
+        progress = ("读完了短文《"+TITLE+"》：“"+"".join(PASSAGES)+"”" if done
+                    else "读到短文的第一段：“"+page+"”")
+        _event(c,row,"complete" if done else "continue",progress,now,
+               "" if done else "读第二段",now+(180 if done else STEP),
+               share=done and row["expectation"]!="private")
+        return True
+
+
+def active(c):
+    return c.execute("""SELECT 1 FROM virtual_reading r JOIN virtual_activity a ON a.id=r.activity_id
+        WHERE a.status='active' AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)""").fetchone()
+
+
+def reading_share(provider, cancelled):
+    from core.proactive_generation import acceptable, json_object, provider_failure_reason, structured_format
+    # Both fields are selected/written by the model. Quoting a source clause
+    # verbatim prevents a paraphrase from silently changing the subject.
+    excerpts = [clause for page in PASSAGES for clause in re.split(r"[，。]", page) if len(clause) >= 4]
+    fields = {"引文": {"type": "string", "enum": excerpts},
+              "感想": {"type": "string", "minLength": 4, "maxLength": 54}}
+    messages = [{"role": "system", "content":
+        "你是小悠，朋友想听你的读后感。挑一句最喜欢的原文，在感想里只聊这几个字给你什么印象、为什么喜欢。"
+        "像和朋友聊天，一句就好。不要再讲一遍情节，不补画面细节，不谈人生，不写比喻。两个字段会一起发给朋友。"},
+        {"role": "user", "content": "《"+TITLE+"》\n"+"".join(PASSAGES)}]
+    if cancelled.is_set():
+        return "", "cancelled"
+    try:
+        raw = provider.chat(messages, response_format=structured_format(provider, fields), timeout=35)
+    except Exception as exc:
+        return "", provider_failure_reason(provider, exc)
+    if cancelled.is_set():
+        return "", "cancelled"
+    try:
+        body = json_object(raw)
+        if not isinstance(body, dict) or set(body) != set(fields) or body["引文"] not in excerpts:
+            return "", "ungrounded_expression"
+        reaction = body["感想"]
+        if not isinstance(reaction, str) or not 4 <= len(reaction.strip()) <= 54:
+            return "", "invalid_output"
+        if re.search(r"我(?:也|还)?(?:曾经|以前|昨天|上次|当年|刚才|刚刚|刚)(?:把|泼|倒|跑|踩|拿|捡|放|养|走|碰)", reaction):
+            return "", "ungrounded_expression"
+        text = "“"+body["引文"]+"”——"+reaction.strip()
+        return (text, "") if acceptable(text) else ("", "invalid_output")
+    except (TypeError, ValueError):
+        return "", "invalid_output"
+
+
+def expected_result(c, event):
+    return c.execute("""SELECT r.expectation FROM virtual_event e JOIN virtual_reading r ON r.activity_id=e.activity_id
+        WHERE e.id=? AND e.kind='complete' AND r.expectation IN ('shared','requested')""",(event,)).fetchone()

@@ -163,7 +163,7 @@ class WorldTests(unittest.TestCase):
         self.assertIn('构思一段雨声旋律',text)
         self.assertIn('节奏组合',text)
         self.assertIn('疏密不均',text)
-        self.assertIn('角色生活模拟',text)
+        self.assertNotIn('角色生活模拟',text)
 
     def test_new_empty_chat_opens_without_a_fake_user_message(self):
         old_user = self.user('之前聊过音乐')
