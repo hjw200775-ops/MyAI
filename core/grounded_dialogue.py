@@ -775,7 +775,14 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
             # free wording keep the usual cross-message repetition check.
             comparison=() if kind=='status' and text in choices else previous
             reason=activity_conflict(text,facts) or detail_issue(text,facts) or expression_issue(text,comparison) or (check(text) if check else '')
-        if not reason and not review(provider,text,facts,cancelled,query=query):
+        review_facts=facts
+        if kind=='status':
+            phase={'active':'正在进行','waiting':'暂时停下','completed':'已经结束','planned':'尚未开始','cancelled':'已经放下'}.get(facts.get('phase'))
+            if phase:
+                # A page transition may not repeat the book's title. Bind that
+                # event to its source-checked parent for both whole and clause reviews.
+                review_facts={**facts,'progress':'小悠'+phase+'的活动为'+facts['title']+'。本次实际进展：'+facts['progress']}
+        if not reason and not review(provider,text,review_facts,cancelled,query=query):
             reason='ungrounded_expression'
         if not reason:return text,''
         logger.info('activity_answer kind=%s attempt=%s reason=%s',kind,attempt+1,reason)
