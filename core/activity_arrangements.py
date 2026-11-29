@@ -7,6 +7,7 @@ CANCEL = re.compile(r"(?:不用|不必|别|不要)(?:再|主动)?(?:跟我说|�
 REQUEST = re.compile(r"(?:看完|读完|做完|完成|结束|好了|折完|画完).{0,16}(?:告诉我|和我聊|跟我聊|跟我说|分享|让我看看)|我想听你(?:聊聊|说说).{0,12}书")
 PROMISE = re.compile(r"(?:等我|我)?(?:看完|读完|完成后|做好后|画完|折完|做完).{0,12}(?:再来找你聊|告诉你|跟你聊|和你聊|跟你说|分享给你|给你看看)")
 CONTROL = {
+    "cancel": r"(?:先)?(?:取消阅读|别读了|不用再读了|不读这本了)",
     "pause": r"(?:先)?(?:暂停|停一下)(?:刚才的)?(?:阅读|读书|看书)",
     "resume": r"(?:继续|恢复)(?:刚才的)?(?:阅读|读书|看书)",
     "draw": r"(?:先)?(?:放下书|暂停阅读)[，,]\s*(?:去)?(?:桌边|书桌旁)?(?:画一会儿?|画画|画张画)",
@@ -39,7 +40,7 @@ def record(c, cid, mid, *, activity=None):
     if fiction_requested(text) or state_of(text) in ("quotation","hypothesis") or any(mark in text for mark in ("如果","假如","“","「")):
         return
     if row["role"] == "user":
-        kind = "cancelled" if CANCEL.search(text) else "requested" if REQUEST.search(text) else ""
+        kind = "cancelled" if CANCEL.search(text) or command(text) in ("cancel","draw") else "requested" if REQUEST.search(text) else ""
     else:
         kind = "promised" if PROMISE.search(text) and not re.search(r"不用|不必|不会|不要|不想",text) else ""
     if not kind or not c.execute("SELECT 1 FROM sqlite_master WHERE name='virtual_feedback'").fetchone():

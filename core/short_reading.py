@@ -123,6 +123,8 @@ def control(world, cid, message, action, now):
             _event(c,evidence,"rest","暂时合上了书，保留原来的阅读位置。",now,next_step,now+STEP)
         elif action == "resume" and paused:
             _event(c,evidence,"continue","重新翻到刚才停下的地方。",now,next_step,now+STEP)
+        elif action == "cancel":
+            _event(c,evidence,"abandon","按新安排结束了这次阅读，书留在原来的位置。",now,"",now)
         elif action == "draw":
             previous = _event(c,evidence,"abandon","按新安排放下了书。",now,"",now)
             aid = c.execute("""INSERT INTO virtual_activity(origin_cid,source,source_digest,title,topic,place,

@@ -646,6 +646,32 @@ def activity_question(facts, query):
     return None
 
 
+def status_wordings(facts):
+    # Bound choices are derived from the selected event, including its phase.
+    # Reading text belongs to the work, so do not turn the whole passage into a status.
+    title=facts.get('title','')
+    progress=facts.get('progress','')
+    options=record_options(facts)
+    if facts.get('status')=='planned':
+        return ['还在准备'+title+'。','我打算先'+facts['next_step']+'。'] if facts.get('next_step') else ['准备做'+title+'。']
+    book=re.fullmatch(r'阅读(《[^》]+》)',title)
+    if book:
+        book=book.group(1)
+        if facts.get('phase')=='waiting':
+            return ['我先把'+book+'合上了，读到的地方留着。','暂时没往下读。',progress]
+        if facts.get('status')=='completed':
+            return ['刚看完'+book+'。','这篇短文我已经读完了。']
+        if facts.get('event_kind')=='abandon':
+            return ['我把'+book+'放下了。',progress]
+        if facts.get('status')=='active':
+            options=['我在读'+book+'。','正在看'+book+'。']
+            if '第一段' in progress and '翻开' in progress:
+                options.append('刚翻开'+book+'，正从第一段看起。')
+            if '重新翻到' in progress:
+                options.append('我又翻回'+book+'刚才停下的地方了。')
+    return options
+
+
 def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt,check):
     """Answer an explicit question about one already selected application event."""
     from core.proactive_generation import acceptable
@@ -658,15 +684,62 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         'reason':'用自己的口吻直接说选择当前活动的具体原因。上一项的记录只说明先后；原因以当前活动保存的purpose为准，不额外编因果。'}
     messages=[{'role':'system','content':'你是小悠。'+instructions[kind]+' 不补动作、旁观者、场景或用户经历。不反问，直接给朋友一两句聊天正文。'+boundary_prompt},
               {'role':'user','content':json.dumps({'自己的虚拟活动':packet,'朋友问':query},ensure_ascii=False)}]
+    if kind=='status':
+        packet.pop('purpose',None)
+        packet.pop('previous_result',None)
+        if facts.get('status')!='planned':
+            packet.pop('next_step',None)
+        messages[1]['content']=json.dumps({'当前有效记录':packet,'朋友问':query},ensure_ascii=False)
     # A rejected detail changes the instruction on the next existing attempt.
     reason=''
     for attempt in range(4):
         if cancelled.is_set():return '', 'cancelled'
         prompt = messages if not reason else [dict(messages[0],content=messages[0]['content']+
             ' 上一次没有通过核对（'+reason+'）。只根据本次记录回答，用短句，不补理由以外的细节。'),messages[1]]
-        text=provider.chat(prompt,timeout=30).strip()
+        choices=status_wordings(facts) if kind=='status' else []
+        from core.proactive_generation import structured_format,json_object
+        if kind=='passage' and '：“' in facts['progress']:
+            quoted=facts['progress'].split('：“',1)[1].split('”',1)[0]
+            excerpts=[s for s in re.split(r'[，。！？；]',quoted) if len(s)>=3]
+            if not excerpts:return '', 'unread_passage'
+            fields={'原文':{'type':'string','enum':excerpts},'感受':{'type':'string','minLength':4,'maxLength':38}}
+            raw=provider.chat([*prompt,{'role':'user','content':'选一处已读原文，说你喜欢或在意哪个字。感受只写主观看法，不加物品外观或情节。'}],
+                              response_format=structured_format(provider,fields),timeout=30)
+            try:
+                response=json_object(raw)
+                quote=response['原文']
+                reaction=response['感受']
+            except (TypeError,ValueError,KeyError):
+                reason='invalid_output'
+                continue
+            if quote not in excerpts or not isinstance(reaction,str) or not re.match(r'我(?:更|特别|很|挺)?(?:觉得|喜欢|在意|想|偏爱)',reaction):
+                reason='ungrounded_expression'
+                continue
+            reason=expression_part_issue(reaction,'view',facts,query=query)
+            if reason:continue
+            text='“'+quote+'”——'+reaction
+        elif attempt and choices:
+            fields={'回复':{'type':'string','enum':choices}}
+            raw=provider.chat([*prompt,{'role':'user','content':'选择一句能回答我、符合当前状态的自然说法。'}],
+                              response_format=structured_format(provider,fields),timeout=30)
+            try:
+                body=json_object(raw)
+                text=body.get('回复','') if isinstance(body,dict) else ''
+            except ValueError:
+                text=''
+            if text not in choices:
+                reason='invalid_output'
+                continue
+        else:
+            text=provider.chat(prompt,timeout=30).strip()
         if cancelled.is_set():return '', 'cancelled'
         reason = '' if acceptable(text) and len(text)<=140 else 'invalid_output'
+        if kind=='status' and choices and text not in choices and facts.get('title','').startswith('阅读《'):
+            # Free paraphrases may report the action and the evidenced location in
+            # the text. Additional clauses go through the bounded writer instead.
+            words=text.replace(facts['title'][2:],'书').strip('。！？! ')
+            if not re.fullmatch(r'(?:我)?(?:现在|这会儿)?(?:正|刚)?(?:在|开始)?(?:看|读|翻)(?:着)?(?:这本|这篇)?书(?:呢)?',words):
+                reason='status_detail_requires_record'
         if not reason:
             reason=activity_conflict(text,facts) or detail_issue(text,facts) or expression_issue(text,previous) or (check(text) if check else '')
         if not reason and not review(provider,text,facts,cancelled,query=query):
@@ -683,6 +756,8 @@ def activity_conflict(text,facts):
         return 'premature_completion'
     if facts.get('phase')=='waiting' and re.search(r'我?(?:正在|还在|继续在)(?:看书|读|翻书|画)',text):
         return 'activity_paused'
+    if facts.get('phase')=='active' and re.search(r'(?:刚刚?|暂时|已经)?(?:停下|暂停|合上书)(?:了|来)?[。！!，, ]*$',text):
+        return 'activity_resumed'
     if facts.get('status')=='planned' and re.search(r'正在|已经|刚刚|刚(?:翻|读|看|画)',text):
         return 'activity_not_started'
     return ''

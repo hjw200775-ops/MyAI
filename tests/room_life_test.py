@@ -109,6 +109,47 @@ class RoomLifeTests(unittest.TestCase):
             recipients = list(c.execute('SELECT conversation_id FROM proactive_sent'))
         self.assertEqual([r[0] for r in recipients], [original])
 
+    def test_current_question_uses_phase_and_rejects_old_or_foreign_progress(self):
+        from core.grounded_dialogue import activity_question,activity_conflict,status_wordings
+        from core.grounded_dialogue import source_facts
+        self.invite('小悠，去看会儿书吧。')
+        def facts():
+            world=self.runtime.world.snapshot()
+            return source_facts(world,world['events'][-1]['id'])
+        active=facts()
+        self.assertEqual(activity_question(active,'你在干什么？'),'status')
+        self.assertFalse(activity_conflict('正在看《雨后的窗台》。',active))
+        self.assertTrue(activity_conflict('已经读完了。',active))
+        self.assertTrue(activity_conflict('你在读这篇短文。',active))
+        self.invite('先暂停阅读。')
+        paused=facts()
+        self.assertTrue(activity_conflict('我正在看书。',paused))
+        self.assertNotIn('正在看《雨后的窗台》。',status_wordings(paused))
+        self.invite('继续刚才的阅读吧。')
+        self.assertTrue(activity_conflict('刚停下。',facts()))
+        self.assertEqual(facts()['event_kind'],'continue')
+
+    def test_optional_result_promise_and_later_cancellation(self):
+        from core.activity_arrangements import arrangement,record
+        from core.short_reading import expected_result
+        self.invite('小悠，去看会儿书吧。')
+        aid=self.events()[-1]['activity_id']
+        with memory.database_connection() as c:
+            self.assertIsNone(arrangement(c,aid))
+        mid=memory.save_message(self.cid,'assistant','等我看完再来找你聊。')
+        with memory.database_connection() as c:
+            record(c,self.cid,mid)
+            self.assertEqual(arrangement(c,aid),'promised')
+        self.passage()
+        self.passage()
+        event=self.events()[-1]['id']
+        with memory.database_connection() as c:
+            self.assertTrue(expected_result(c,event))
+        self.invite('不用再告诉我。')
+        with memory.database_connection() as c:
+            self.assertFalse(expected_result(c,event))
+            self.assertFalse(self.runtime.world.event_valid(c,event))
+
     def test_private_reading_and_non_requests(self):
         for text in ('我一直喜欢读书。','你最近读过什么书？','如果你去看书呢？',
                      '故事里，你去看一会儿书吧。','他说：“去读书吧。”','你别去读书了。','你看书吗？','看书，是一种爱好。'):

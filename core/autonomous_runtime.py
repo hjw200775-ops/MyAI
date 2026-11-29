@@ -587,7 +587,7 @@ class AutonomousCompanion(ActiveCompanion):
                 thought = c.execute('SELECT status FROM autonomy_thought WHERE id=?',(request.thought_id,)).fetchone()
             if thought and thought['status'] in ('silent','failed'):
                 self.world.reconsider(self.delivery.now().timestamp(),reason)
-        elif reason not in ('context_changed','delivery_deferred','role_choice'):
+        elif reason not in ('context_changed','delivery_deferred','delivery_failed','role_choice'):
             self.world.defer(self.delivery.now().timestamp(),reason)
 
     def notification_allowed(self):
@@ -651,7 +651,7 @@ class AutonomousCompanion(ActiveCompanion):
                 self._pause('unknown_commit')
             except Exception as exc:
                 try:
-                    self._discard(request,'delivery_deferred')
+                    self._discard(request,'delivery_deferred' if isinstance(exc,DeliveryBlocked) else 'delivery_failed')
                 except sqlite3.Error:
                     pass
                 self._failure_status(exc)
