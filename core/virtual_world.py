@@ -126,7 +126,7 @@ def user_clues(history):
     # interests and conversation wishes as inspiration, with boundaries supplied
     # separately in the immutable task.
     return [clause[:400] for row in history if row.get('role')=='user'
-            for clause in re.split(r'[。！？；\n]',str(row.get('content','')))
+            for clause in re.findall(r'[^。！？；\n]+[。！？；]?',str(row.get('content','')))
             if any(word in clause for word in ('喜欢','感兴趣','讨厌','想听','想聊'))][-4:]
 
 
