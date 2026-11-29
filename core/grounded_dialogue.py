@@ -741,6 +741,14 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
 
 def activity_conflict(text,facts):
     recorded=facts.get('progress','')+' '+facts.get('step_taken','')
+    # A friend's possession can inspire a drawing. Using the actual object
+    # requires a step that establishes access to it, not just a chat mention.
+    for clause in re.split(r'[，。；！？,\n]',text):
+        use=re.search(r'(?:我(?:自己)?(?:刚刚?|已经|正(?:在)?|顺手|还)?|刚刚?|已经)(?:拿(?:了|着|起)?|用(?:了|着)?|把|接过|拆开|收下)(?:了)?(?:那|这)?(?:个|些|几张|张)?你(?:刚(?:刚)?|今天|昨天|之前)?(?:买(?:来|回)?|带来|做|折|画|寄来|挑|准备)?的([^，。；！？]{1,16})',clause)
+        if use and not re.search(r'如果|假如|要是|还没|没有|想象|打算|能不能',clause[:use.start()]):
+            item=re.split(r'垫|放|贴|塞|铺|画在|折成|做成|来|当作|给|在|了',use[1],maxsplit=1)[0]
+            if item and not ('你' in recorded and item in recorded):
+                return '用户拥有的物品没有交给小悠使用；现在实际记录的是'+facts.get('progress','')
     place=facts.get('place','')
     if place:
         for location in re.findall(r'(?:我(?:现在|这会儿)?(?:正)?(?:坐|站)?在|我正坐在)(沙发|床|书店|书架|书桌|桌边|窗边|图书馆)',text):

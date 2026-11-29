@@ -33,6 +33,10 @@ class RoomLifeTests(unittest.TestCase):
         self.assertTrue(activity_conflict('我正坐在沙发上。',record))
         self.assertTrue(activity_conflict('我刚画了两笔。',record))
         self.assertFalse(activity_conflict('我想试试能画出什么来。',record))
+        self.assertTrue(activity_conflict('我拿你买的蓝色信封垫在画纸底下。',record))
+        self.assertFalse(activity_conflict('你买的蓝色信封让我想到海边。',record))
+        self.assertFalse(activity_conflict('如果我拿你买的信封来装画呢？',record))
+        self.assertFalse(activity_conflict('我拿你寄来的信封垫着纸。',dict(progress='接过你寄来的信封，垫着纸。')))
         self.assertEqual(user_clues([dict(role='user',content='今天翻出几张浅蓝色的彩纸。我喜欢能浮起来的纸船。')]),['我喜欢能浮起来的纸船。'])
 
     def passage(self):
