@@ -27,6 +27,39 @@ def short_step(title, place):
         ("整理桌面", "整理书桌", "折纸", "叠纸", "纸", "手工", "素描", "调色", "草稿", "画画"))
 
 
+def intent_for_display(purpose, events):
+    """Strip unverified historical modifiers from an intention, retaining its object.
+
+    Only character execution records can establish prior acquisition. Book text,
+    private notes and another speaker's actions cannot supply that provenance.
+    """
+    import re
+    evidence = [event['progress'].partition('：“')[0] for event in events
+                if event.get('kind') in ('start', 'continue', 'complete')
+                and event.get('step_taken') != '写下活动打算'
+                and not event['progress'].startswith('在活动笔记里')]
+    modifier = re.compile(r'(?:刚刚?|新近|新|之前|上次|先前|已经|曾经)?'
+                          r'(?:买(?:来|回|到)?|购买|领(?:到|来)|获(?:得|赠)|收到|取回|捡到|借来|拿到)(?:了|过)?的')
+    def grounded(match):
+        # Check the object as well as the acquisition; a different purchase is
+        # not evidence for this one. A later question/conditional is not proof.
+        prefix=purpose[:match.start()]
+        if re.search(r'(?:你|用户|朋友|对方|想|要|准备|打算)(?:刚刚?|新近|新|之前|已经)?$',prefix):
+            return match.group()
+        obj = re.split(r'[，。；、！？\s]|装饰|整理|折成|做成|用来|放在|来做', purpose[match.end():], 1)[0]
+        if not obj:
+            return match.group()
+        verb = re.sub(r'^(?:刚刚?|新近|新|之前|上次|先前|已经|曾经)', '',match.group()[:-1])
+        for line in evidence:
+            for clause in re.split(r'[，。；！？]',line):
+                if re.search(r'想|如果|打算|准备|没有|没能|用户|朋友|对方|你',clause):
+                    continue
+                if re.search(re.escape(verb)+r'(?:了|过)?(?:一[个本盒包张卷]|几张)?'+re.escape(obj),clause):
+                    return match.group()
+        return ''
+    return modifier.sub(grounded, purpose)
+
+
 def activity_place(title, proposed):
     # The room follows this same furniture ID. Record its location at activation
     # so dialogue and motion cannot pick different destinations for one event.
@@ -46,7 +79,8 @@ def executed_event(plan, previous):
         # No furniture executor for this choice. Opening a work entry is real;
         # its proposed physical effects are not. Keep the first intention
         # separately from the record of opening the entry.
-        return {**plan,'progress':'在活动笔记里为“'+plan['title']+'”记下打算：'+plan['step_taken'],'step_taken':'写下活动打算'}
+        return {**plan,'progress':'在活动笔记里为“'+plan['title']+'”记下打算：'+plan['step_taken']+'；随后打算：'+plan['next_step'],
+                'step_taken':'写下活动打算','next_step':plan['step_taken']}
     if action in ('continue','complete') and previous is not None:
         step=plan['step_taken']
         # transition_issue has already checked the action against the stored

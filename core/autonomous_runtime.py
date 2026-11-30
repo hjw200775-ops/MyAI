@@ -152,7 +152,7 @@ class AutonomousCompanion(ActiveCompanion):
                 if ui.background else ui.visible)
 
     def _maybe_start_world(self, now, *, ongoing_only=False):
-        if self.world_job is not None or self.inflight is not None or not self.world.due(now.timestamp()):
+        if self.world_job is not None or self.inflight is not None or not self.world.due(now.timestamp(),self.controller.conversation_id):
             return False
         repo = self.controller.presence
         with repo.connection() as c:
@@ -165,7 +165,8 @@ class AutonomousCompanion(ActiveCompanion):
             when = parse_timestamp(recent[0]) if recent else None
             # Continuous ordinary dialogue takes priority over background planning.
             if when is not None and now.timestamp()-when.timestamp() < 120:
-                return False
+                if not self.world.note_due(c,now.timestamp(),0,self.controller.conversation_id):
+                    return False
             history = [dict(r) for r in c.execute('''SELECT role,content FROM messages
                 WHERE conversation_id=? AND role='user' AND image_path IS NULL ORDER BY id DESC LIMIT 4''',(self.controller.conversation_id,))][::-1]
             for row in history:
@@ -175,7 +176,7 @@ class AutonomousCompanion(ActiveCompanion):
             boundaries = tuple((r['id'],r['topic'],r['level'],r['scope']) for r in repo.blocked_topics(c))
             revision = repo.state(c)['revision']
             latest = self.autonomy.latest_user(c)
-        snapshot = self.world.claim(now.timestamp())
+        snapshot = self.world.claim(now.timestamp(),self.controller.conversation_id)
         if snapshot is None:
             return False
         from core.life_continuity import dialogue_intent

@@ -17,7 +17,7 @@ def source_facts(world,event_id,*,recent=False):
     event=next((e for e in world.get('events',()) if e['id']==event_id),None)
     if event is None:return None
     activity=next((a for a in world.get('activities',()) if a['id']==event.get('activity_id')),{})
-    facts={k:activity.get(k,'') for k in ('title','place','purpose','previous_result','change_request','status','phase','next_step','done_when')}
+    facts={k:activity.get(k,'') for k in ('title','place','purpose','previous_result','change_request','source_user_text','purpose_sources','status','phase','next_step','done_when')}
     facts['event_kind'] = event.get('kind','')
     if 'pages_read' in event:facts['pages_read']=event['pages_read']
     facts.update(progress=event.get('progress',''),thought=event.get('thought',''))
@@ -388,27 +388,35 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
         evidence=activity_evidence(facts,room_intent,query)
         task={'status':'朋友问到此刻的活动或刚刚给的安排。检查所说的当前地点和动作。没有读完一段也可以说正在读。','reason':'只要解释了登记用意的一项就切题。愿望、个人偏好、预期的益处和现在的感想可以新说，不要求逐字或逐项复述。不能把别的历史事件说成起因。',
               'passage':'核对对已读文字的评论。引述应来自原文。允许新的感受和明确的想象。','free_share':'提到一项真实步骤，加上当下感受、疑问或偏好。活动笔记里的打算仍未做。感受可以新说，不能据此反推过去事件或物品。'}[room_intent]
-        prompt=('核对候选答话。'+task+' 分别看候选陈述的动作、动作后的物品位置和主观理解。结束一个动作不代表物品已移动到某处。只判断候选里实际说出的事实。换说法和省略不影响正确性。'
-                '地点、对象、动作及已经取得的结果必须和记录一致。自己的用意、联想和打算不能冒充已发生。逐项比较后选择核对结果。')
+        prompt=('核对候选答话。'+task+' 从候选里挑出一个最需要验证的过去事实，和执行记录比较。'
+                '事实比对只写一句：说话人声称什么，证据实际支持什么。不要列表。'
+                '只核对候选自己说的内容；可以省略地点等细节。书中的动作属于作品，读书者只经历了阅读。'
+                '想要某件物品不证明已经取得，提到用户的东西不证明自己使用。'
+                '只要既成事实均有来源、回答切题，选符合记录。存在额外的事实前提就选对应错误。')
         packet={'活动记录':evidence,'朋友的话':query,'候选答话':text}
+        source_issue=missing_action_source(text,facts)
+        if source_issue:
+            packet['执行来源核查']=source_issue
+            prompt+=' 执行来源核查指出未得到支持的既成前提时，选择证据不足。'
     else:
         packet={'records':evidence,'question':query,
                 'previous_utterance_not_experience_evidence':dialogue_anchor[:180],
                 'candidate':_whole or text,**({'target_clause':text} if _atomic else {})}
     sampling={'temperature':0} if isinstance(provider,OllamaProvider) else {}
-    raw=provider.chat([{'role':'system','content':prompt},
-        {'role':'user','content':json.dumps(packet,ensure_ascii=False)}],
-        response_format=structured_format(provider,({'核对结果':{'type':'string','enum':[
+    messages=[{'role':'system','content':prompt}]
+    messages.append({'role':'user','content':json.dumps(packet,ensure_ascii=False)})
+    raw=provider.chat(messages,
+        response_format=structured_format(provider,({'事实比对':{'type':'string','minLength':5,'maxLength':360},'核对结果':{'type':'string','enum':[
             '符合记录','地点或归属不符','新增了没有发生的动作或细节','把用意或打算说成已达到','答非所问或理由不符','证据不足']}}
             if room_intent else {'是否支持':{'type':'boolean'}})),timeout=15,**sampling)
     if cancelled.is_set():return False
     proof=json_object(raw)
     if room_intent:
-        if not isinstance(proof,dict) or set(proof)!={'核对结果'}:return False
+        if not isinstance(proof,dict) or set(proof)!={'事实比对','核对结果'} or not isinstance(proof['事实比对'],str) or not proof['事实比对'].strip():return False
         verdict=proof['核对结果']
-        if verdict=='符合记录':return True
+        if verdict=='符合记录' and not source_issue:return True
         if issues is not None and isinstance(verdict,str):
-            issues.append(verdict+'。待改原话「'+text[:80]+'」。有效记录为'+json.dumps(evidence,ensure_ascii=False))
+            issues.append((source_issue or verdict)+'：'+proof['事实比对']+'。待改原话「'+text[:80]+'」。有效记录为'+json.dumps(evidence,ensure_ascii=False))
         return False
     if not isinstance(proof,dict) or set(proof)!={'是否支持'} or proof['是否支持'] is not True:return False
     if _atomic:return True
@@ -668,14 +676,47 @@ def activity_question(facts, query):
     return None
 
 
+def missing_action_source(text, facts):
+    """Require a character execution source for an asserted acquisition or perception."""
+    from core.room_activities import intent_for_display
+    event={'kind':facts.get('event_kind','continue'),'progress':facts.get('progress',''),
+           'step_taken':facts.get('step_taken','')}
+    sources=[{'kind':'continue','progress':p} for p in facts.get('purpose_sources',())]
+    if intent_for_display(text,[event,*sources]) != text:
+        return '候选提到了既有物品的取得经过，当前执行来源没有相应取得动作'
+    executed=event['progress'].split('：“')[0]
+    if event['step_taken']=='写下活动打算' or executed.startswith('在活动笔记里'):
+        executed='写下活动打算'
+    for clause in re.split(r'[。；！？，]',text):
+        if re.search(r'如果|假如|要是|想象|希望|打算|等到|能否|想看看|还没|没有|书[中里]|文[中里]|原文',clause):
+            continue
+        for relation, assertion, supported in (
+            ('目击',r'(?:亲眼|当时|我刚刚?|刚才我|我在.{0,8})(?:看见|看到|见到)',r'看见|看到|见到|观察到|目睹'),
+            ('取得',r'(?:我|自己)(?:刚刚?|已经|才)?(?:收到|接过|领到|拿到|购买|取得|买到|借到)(?:了|过)',r'收到|接过|领到|拿到|购买|取得|买到|借到|交给小悠'),
+            ('使用朋友物品',r'(?:已经|刚才|刚刚|我正)(?:用|拿|把)(?:了)?你',r'交给|递给|接过|收到|使用|用你|拿你')):
+            if re.search(assertion,clause) and not re.search(supported,executed):
+                return '待核对原话「'+clause+'」声称'+relation+'；小悠的执行事件只支持「'+executed+'」'
+    return ''
+
+
 def activity_evidence(facts,kind,query):
     """The writer and reviewer must see the same event at the same granularity."""
     packet={k:facts[k] for k in ('title','place','status','phase','progress','step_taken','purpose','thought','next_step','material') if facts.get(k)}
     if kind=='free_share':
         packet={'角色自己已提交的步骤':facts['progress'],'当前活动':facts['title'],
                 '当下的想法（仅供表达，不证明物品或过去经历）':facts.get('thought','')}
+        if facts.get('source_user_text'):
+            packet['朋友的原话（不证明小悠的经历）']=facts['source_user_text']
     if kind=='reason':
-        packet={'当前选择':facts['title'],'当时保存的用意':facts['purpose']}
+        from core.room_activities import intent_for_display
+        actions=[{'kind':facts.get('event_kind','continue'),'progress':facts.get('progress','')}]
+        actions.extend({'kind':'continue','progress':p} for p in facts.get('purpose_sources',()))
+        packet={'当前选择':facts['title'],'当时的意图（不证明过去经历）':intent_for_display(facts['purpose'],actions),
+                '小悠已执行':facts.get('progress','')}
+        if facts.get('purpose_sources'):
+            packet['选择之前的取得记录']=facts['purpose_sources']
+        if facts.get('previous_result'):
+            packet['前项执行结果']=facts['previous_result']
         if facts.get('change_request'):
             packet['实际收到的改约']=facts['change_request']
         elif facts.get('previous_result'):
@@ -701,7 +742,7 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
     packet=activity_evidence(facts,kind,query)
     instructions={
         'status':'只用一句简短口语，把当前 progress 换成第一人称回应朋友。只讲已经到的这一步，无须添加环境、天气、用具或成果。当前暂停就说明暂停。',
-        'reason':'朋友在问你为什么选现在这项活动。说出当时保存的用意，用自己的话说出其中一项即可。你现在的看法或期待也可以说，别把它当作另一件已经发生的事。',
+        'reason':'朋友在问为什么选现在这件事。结合选择者和当时的用意，随口说一句缘由。有改约就回应该邀请。可以说现在的想法。执行记录是已发生的步骤。',
         'passage':'围绕对方提到的已读文字说自己的看法。引文必须逐字来自已读内容。可自由联想，不能把想象的细节说成原文。',
         'free_share':'你想找朋友聊刚才这件事。用一两句聊一个刚发生的具体细节，再说你自己的感受、想法或者想问朋友的事。'}
     prompt=[{'role':'system','content':'你是小悠，在和朋友聊天。'+instructions[kind]+' 写一句完整简短的口语，约二三十字。用户物品属于用户；作品中的事属于作品。只填写答话。'+boundary_prompt},

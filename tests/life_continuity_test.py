@@ -35,6 +35,26 @@ class DurableLife(unittest.TestCase):
         return plan(action='continue',activity_id=aid,step_taken='把纸船两边折起',
                     progress='把纸船两边折起，船身撑住了',next_step='把纸船底部撑开',**kw)
 
+    def test_note_first_step_due_independently_of_planning_clock(self):
+        aid=self.started(title='整理窗台角落',place='窗台旁',share=False)
+        now=self.wall.timestamp()
+        snapshot=self.runtime.world.snapshot()
+        row=snapshot['activities'][0]
+        self.assertEqual(row['next_step'],'把纸对折并压平折线')
+        self.assertGreater(snapshot['state']['next_due'],now+60)
+        self.assertFalse(self.runtime.world.due(now+14,self.cid))
+        self.assertTrue(self.runtime.world.due(now+15,self.cid))
+        self.assertFalse(self.runtime.world.due(now+15,self.cid+1))
+        task=self.task()
+        result=self.runtime.world.apply(task,plan(action='continue',activity_id=aid,
+            share=False,step_taken=row['next_step'],next_step='把纸船两边折起'),now+16)
+        self.assertIsNotNone(result)
+        self.assertEqual(self.runtime.world.snapshot()['events'][-1]['progress'],row['next_step']+'。')
+
+    def test_purchase_modifier_cannot_be_committed_as_an_unsupported_purpose(self):
+        self.assertIsNone(self.apply(plan(purpose='用刚买的布料做个小口袋')))
+        self.assertIsNotNone(self.apply(plan(purpose='想用布料做个小口袋')))
+
     def test_placeholder_text_is_not_a_concrete_future_step(self):
         before=self.runtime.world.snapshot()
         for text in ('None','null','N/A','待定','暂无','continue'):
