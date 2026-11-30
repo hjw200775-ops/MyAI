@@ -396,6 +396,10 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
         packet={'活动记录':evidence,'朋友的话':query,'候选答话':text}
         if room_intent=='reason' and facts.get('change_request'):
             prompt+=' 此次改约起因已经确定为朋友的邀请。事实比对要说明答话把哪件事作为起因。答话若把其他过去事件当作起因，或只描述当前动作，用“答非所问或理由不符”。'
+        if room_intent=='free_share':
+            prompt+=' 对照执行步骤逐项核实候选里的物品、发生的变化和观察到的结果。即使第一项动作属实，只要后半句增加未见证的事也选新增细节。朋友的话和小悠的想法都不能证实这些结果。'
+        if room_intent=='reason':
+            prompt+=' 判断朋友能否从完整答话中听懂至少一个实际依据。注意谁向谁发出邀请。残句、重复字段名、颠倒邀请方向都不能通过。'
         source_issue=missing_action_source(text,facts)
         if source_issue:
             packet['执行来源核查']=source_issue
@@ -756,6 +760,16 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         instructions[kind]='朋友问刚才为什么换活动。用自己的话向朋友解释这次邀请如何改变了你的安排，随口说一句。'
     if kind=='status':
         instructions[kind]+=' progress 是已经实际发生的这一步；回答当前活动时，保留这一步的时态。'
+    if kind=='free_share':
+        # An opt-in already exists. The event alone grounds the new message;
+        # the reviewer still has both parties' sources for independent attribution.
+        packet={'刚刚亲自做的事':facts['progress']}
+        instructions[kind]='用自己的话和朋友聊聊刚刚做的这一步，以及你此刻的心情、想法或好奇的事。不要续写动作的结果。'
+    if kind=='reason':
+        if facts.get('change_request'):
+            instructions[kind]='朋友刚刚邀请你换活动，你接受了。现在你在对这位朋友说话。用自己的口吻告诉对方，你为什么换到眼下这件事。'
+        else:
+            instructions[kind]='你自己选了眼下的活动。朋友好奇为什么。告诉朋友你想借这件事做什么；用你自己的口吻说。'
     prompt=[{'role':'system','content':'你是小悠，在和朋友聊天。'+instructions[kind]+' 写一句完整简短的口语，约二三十字。用户物品属于用户；作品中的事属于作品。只填写答话。'+boundary_prompt},
             {'role':'user','content':json.dumps({'小悠自己的虚拟活动记录':packet,'当前话题':query},ensure_ascii=False)}]
     reason=''
@@ -765,12 +779,6 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         correction=[] if not reason else [{'role':'user','content':'核对提示（不要对朋友提及）：'+reason+'。舍弃有误的草稿，直接说自己的话。'}]
         from core.proactive_generation import json_object,structured_format
         fields={'答话':{'type':'string','minLength':2}}
-        if kind=='reason' and facts.get('purpose'):
-            # Bind the actual reason before wording the free reply.
-            if facts.get('change_request'):
-                fields={'触发这次改约的原话':{'enum':[facts['change_request']]},**fields}
-            else:
-                fields={'这次选择想达到的目的':{'enum':[packet['当时的意图（不证明过去经历）']]},**fields}
         raw=provider.chat(prompt+correction,response_format=structured_format(provider,fields),timeout=30)
         try:
             body=json_object(raw)
