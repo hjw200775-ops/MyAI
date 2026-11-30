@@ -396,11 +396,11 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
         packet={'活动记录':evidence,'朋友的话':query,'候选答话':text}
         if room_intent=='reason' and facts.get('change_request'):
             prompt+=' 此次改约起因已经确定为朋友的邀请。事实比对要说明答话把哪件事作为起因。答话若把其他过去事件当作起因，或只描述当前动作，用“答非所问或理由不符”。'
+        source_issue=missing_action_source(text,facts)
         if room_intent=='free_share':
             prompt+=' 对照执行步骤逐项核实候选里的物品、发生的变化和观察到的结果。即使第一项动作属实，只要后半句增加未见证的事也选新增细节。朋友的话和小悠的想法都不能证实这些结果。'
-        if room_intent=='reason':
+        if room_intent=='reason' and not source_issue:
             prompt+=' 判断朋友能否从完整答话中听懂至少一个实际依据。注意谁向谁发出邀请。残句、重复字段名、颠倒邀请方向都不能通过。'
-        source_issue=missing_action_source(text,facts)
         if source_issue:
             packet['执行来源核查']=source_issue
             prompt+=' 执行来源核查指出未得到支持的既成前提时，选择证据不足。'
