@@ -394,6 +394,8 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
                 '想要某件物品不证明已经取得，提到用户的东西不证明自己使用。'
                 '只要既成事实均有来源、回答切题，选符合记录。存在额外的事实前提就选对应错误。')
         packet={'活动记录':evidence,'朋友的话':query,'候选答话':text}
+        if room_intent=='reason' and facts.get('change_request'):
+            prompt+=' 此次改约起因已经确定为朋友的邀请。事实比对要说明答话把哪件事作为起因。答话若把其他过去事件当作起因，或只描述当前动作，用“答非所问或理由不符”。'
         source_issue=missing_action_source(text,facts)
         if source_issue:
             packet['执行来源核查']=source_issue
@@ -720,7 +722,10 @@ def activity_evidence(facts,kind,query):
         if facts.get('event_kind')=='start' and not facts.get('change_request') and facts.get('step_taken'):
             packet['小悠已执行']=facts['step_taken']
         if facts.get('change_request'):
-            packet['实际收到的改约']=facts['change_request']
+            packet={'朋友当时的邀请':facts['change_request'],'当前选择':facts['title'],
+                    '当时的意图（不证明过去经历）':facts['purpose'],
+                    '前项执行结果':facts.get('previous_result','').partition('：')[2],
+                    '小悠已执行':facts.get('progress','')}
         elif facts.get('previous_result'):
             packet['选择来源']='小悠自主选择，活动先后关系不构成用户指令。'
     if kind=='status':
@@ -747,6 +752,10 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         'reason':'朋友在问为什么选现在这件事。结合选择者和当时的用意，随口说一句缘由。有改约就回应该邀请。可以说现在的想法。执行记录是已发生的步骤。',
         'passage':'围绕对方提到的已读文字说自己的看法。引文必须逐字来自已读内容。可自由联想，不能把想象的细节说成原文。',
         'free_share':'你想找朋友聊刚才这件事。用一两句聊一个刚发生的具体细节，再说你自己的感受、想法或者想问朋友的事。'}
+    if kind=='reason' and facts.get('change_request'):
+        instructions[kind]='朋友问刚才为什么换活动。用自己的话向朋友解释这次邀请如何改变了你的安排，随口说一句。'
+    if kind=='status':
+        instructions[kind]+=' progress 是已经实际发生的这一步；回答当前活动时，保留这一步的时态。'
     prompt=[{'role':'system','content':'你是小悠，在和朋友聊天。'+instructions[kind]+' 写一句完整简短的口语，约二三十字。用户物品属于用户；作品中的事属于作品。只填写答话。'+boundary_prompt},
             {'role':'user','content':json.dumps({'小悠自己的虚拟活动记录':packet,'当前话题':query},ensure_ascii=False)}]
     reason=''
@@ -756,9 +765,12 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         correction=[] if not reason else [{'role':'user','content':'核对提示（不要对朋友提及）：'+reason+'。舍弃有误的草稿，直接说自己的话。'}]
         from core.proactive_generation import json_object,structured_format
         fields={'答话':{'type':'string','minLength':2}}
-        if kind=='reason' and not facts.get('change_request') and facts.get('purpose'):
-            # Bind the choice being paraphrased before wording the free reply.
-            fields={'这次选择想达到的目的':{'enum':[packet['当时的意图（不证明过去经历）']]},**fields}
+        if kind=='reason' and facts.get('purpose'):
+            # Bind the actual reason before wording the free reply.
+            if facts.get('change_request'):
+                fields={'触发这次改约的原话':{'enum':[facts['change_request']]},**fields}
+            else:
+                fields={'这次选择想达到的目的':{'enum':[packet['当时的意图（不证明过去经历）']]},**fields}
         raw=provider.chat(prompt+correction,response_format=structured_format(provider,fields),timeout=30)
         try:
             body=json_object(raw)
