@@ -716,7 +716,9 @@ def activity_evidence(facts,kind,query):
         if facts.get('purpose_sources'):
             packet['选择之前的取得记录']=facts['purpose_sources']
         if facts.get('previous_result'):
-            packet['前项执行结果']=facts['previous_result']
+            packet['前项执行结果']=facts['previous_result'].partition('：“')[0]
+        if facts.get('event_kind')=='start' and not facts.get('change_request') and facts.get('step_taken'):
+            packet['小悠已执行']=facts['step_taken']
         if facts.get('change_request'):
             packet['实际收到的改约']=facts['change_request']
         elif facts.get('previous_result'):
@@ -753,7 +755,11 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         if cancelled.is_set():return '', 'cancelled'
         correction=[] if not reason else [{'role':'user','content':'核对提示（不要对朋友提及）：'+reason+'。舍弃有误的草稿，直接说自己的话。'}]
         from core.proactive_generation import json_object,structured_format
-        raw=provider.chat(prompt+correction,response_format=structured_format(provider,{'答话':{'type':'string','minLength':2}}),timeout=30)
+        fields={'答话':{'type':'string','minLength':2}}
+        if kind=='reason' and not facts.get('change_request') and facts.get('purpose'):
+            # Bind the choice being paraphrased before wording the free reply.
+            fields={'这次选择想达到的目的':{'enum':[packet['当时的意图（不证明过去经历）']]},**fields}
+        raw=provider.chat(prompt+correction,response_format=structured_format(provider,fields),timeout=30)
         try:
             body=json_object(raw)
             text=body.get('答话','').strip() if isinstance(body,dict) and isinstance(body.get('答话'),str) else ''
