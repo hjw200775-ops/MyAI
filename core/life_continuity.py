@@ -116,7 +116,8 @@ def transition_issue(snapshot, plan, now):
         from core.life_reply_context import completed_step_issue
         if completed_step_issue(plan['next_step'],{'progress':plan['progress']}):
             return 'repeated_activity_step'
-        previous=[e['progress'] for e in snapshot.get('events',()) if e.get('activity_id')==aid and e.get('kind')!='plan']
+        previous=[e['progress'] for e in snapshot.get('events',()) if e.get('activity_id')==aid
+                  and e.get('kind')!='plan' and e.get('step_taken')!='写下活动打算']
         from core.event_novelty import subsumed
         if repeats(plan['progress'],previous) or subsumed(plan['progress'],previous):
             return 'repeated_world_step'

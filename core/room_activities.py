@@ -60,12 +60,46 @@ def intent_for_display(purpose, events):
     return modifier.sub(grounded, purpose)
 
 
+def sourced_motive(purpose,events):
+    """Project the usable intent without certifying a past act by repetition."""
+    import re
+    from core.grounded_dialogue import missing_action_source
+    intent=intent_for_display(purpose,events)
+    steps='。'.join(e['progress'].partition('：“')[0] for e in events
+                  if e.get('kind') in ('start','continue','complete') and e.get('step_taken')!='写下活动打算'
+                  and not e['progress'].startswith('在活动笔记里'))
+    if not missing_action_source(intent,{'progress':steps,'purpose_sources':[steps]}):
+        return intent
+    return '，'.join(part for part in re.split(r'[，。；]',intent) if part and
+                    not missing_action_source(part,{'progress':steps,'purpose_sources':[steps]}))
+
+
 def activity_place(title, proposed):
     # The room follows this same furniture ID. Record its location at activation
     # so dialogue and motion cannot pick different destinations for one event.
     places={'bookshelf':'书架旁','desk':'书桌旁','bed':'床边','plant':'盆栽旁',
             'cat_plush':'玩偶旁','mug':'茶杯旁','lamp_off':'床边小灯旁'}
     return places.get(furniture(title,proposed),proposed)
+
+
+def registered_note_step(snapshot, activity):
+    """Resume the two actions of a validated note after its first short wake."""
+    if not activity or activity.get('stage')!=1 or activity.get('phase')!='active':
+        return None
+    last=next((e for e in reversed(snapshot.get('events',())) if e.get('activity_id')==activity['id']),None)
+    if not last or last.get('kind')!='start' or last.get('step_taken')!='写下活动打算':
+        return None
+    first=activity.get('next_step','')
+    prefix='在活动笔记里为“'+activity['title']+'”记下打算：'+first+'；随后打算：'
+    if not first or not last['progress'].startswith(prefix):
+        return None  # Older notes keep the usual planner path.
+    following=last['progress'][len(prefix):]
+    if not following or len(following)>100:
+        return None
+    return dict(action='continue',activity_id=activity['id'],title=activity['title'],
+                topic=activity['topic'],place=activity['place'],purpose=activity['purpose'],
+                step_taken=first,progress=first+'。',next_step=following,done_when=activity['done_when'],
+                thought=activity['purpose'],question='',share=False,interest=None,next_minutes=15)
 
 
 def executed_event(plan, previous):

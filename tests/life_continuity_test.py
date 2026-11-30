@@ -45,14 +45,18 @@ class DurableLife(unittest.TestCase):
         self.assertFalse(self.runtime.world.due(now+14,self.cid))
         self.assertTrue(self.runtime.world.due(now+15,self.cid))
         self.assertFalse(self.runtime.world.due(now+15,self.cid+1))
+        from core.room_activities import registered_note_step
         task=self.task()
-        result=self.runtime.world.apply(task,plan(action='continue',activity_id=aid,
-            share=False,step_taken=row['next_step'],next_step='把纸船两边折起'),now+16)
+        registered=registered_note_step(task.snapshot,row)
+        self.assertEqual(registered['step_taken'],row['next_step'])
+        self.assertEqual(registered['next_step'],'把纸船两边折起')
+        result=self.runtime.world.apply(task,registered,now+16)
         self.assertIsNotNone(result)
         self.assertEqual(self.runtime.world.snapshot()['events'][-1]['progress'],row['next_step']+'。')
 
     def test_purchase_modifier_cannot_be_committed_as_an_unsupported_purpose(self):
         self.assertIsNone(self.apply(plan(purpose='用刚买的布料做个小口袋')))
+        self.assertIsNone(self.apply(plan(purpose='我已经收到了布料，想做个小口袋')))
         self.assertIsNotNone(self.apply(plan(purpose='想用布料做个小口袋')))
 
     def test_placeholder_text_is_not_a_concrete_future_step(self):

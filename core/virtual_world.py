@@ -217,7 +217,9 @@ def generate_plan(task, history, now):
             fields.pop('share')
         config=getattr(task.provider,'config',None)
         active=next((a for a in task.snapshot.get('activities',()) if a['status']=='active'),None)
-        local_phase=(active and getattr(config,'provider',None)=='ollama'
+        from core.room_activities import registered_note_step
+        registered=registered_note_step(task.snapshot,active)
+        local_phase=(active and registered is None and getattr(config,'provider',None)=='ollama'
                      and getattr(config,'model','').rsplit('/',1)[-1].lower()=='qwen3.5:2b')
         reconsider_closeout=False
         if local_phase:
@@ -252,6 +254,11 @@ def generate_plan(task, history, now):
         repair=None
         issue=''
         for attempt in range(2):
+            if registered is not None:
+                plan=parse_plan(json.dumps(registered,ensure_ascii=False))
+                issue=transition_issue(task.snapshot,plan,now.timestamp())
+                if issue:return WorldResult(task,None,issue)
+                break
             if repair is not None:
                 # Preserve the already proposed action, result and intent. Only
                 # repair the contradictory field, within the original retry budget.
@@ -299,14 +306,9 @@ def generate_plan(task, history, now):
                 issue=('missing_activity_plan' if not {'next_step','done_when','step_taken'}<=set(plan)
                        else transition_issue(task.snapshot,plan,now.timestamp()))
                 if not issue and plan['action']=='start':
-                    from core.room_activities import intent_for_display
+                    from core.room_activities import sourced_motive
                     prior=[e for e in task.snapshot.get('events',()) if e.get('origin_cid')==getattr(task,'cid',None)]
-                    safe_purpose=intent_for_display(plan['purpose'],prior)
-                    from core.grounded_dialogue import missing_action_source
-                    committed='。'.join(e['progress'].partition('：“')[0] for e in prior
-                                       if e.get('kind') in ('start','continue','complete') and e.get('step_taken')!='写下活动打算')
-                    if missing_action_source(safe_purpose,{'progress':committed}):
-                        safe_purpose='保留“'+plan['title']+'”的目标，只写此刻的意愿'
+                    safe_purpose=sourced_motive(plan['purpose'],prior)
                     if safe_purpose!=plan['purpose']:
                         issue='unverified_activity_motive'
             except (ValueError,TypeError):
@@ -330,7 +332,7 @@ def generate_plan(task, history, now):
         if everyday_issue(plan['progress']+plan['thought']):
             return WorldResult(task,None,'abstract_expression')
         previous=[e['progress']+'\n'+e['thought'] for e in task.snapshot.get('events',[])]
-        if repeats(plan['progress']+'\n'+plan['thought'],previous+user_clues(history)):
+        if registered is None and repeats(plan['progress']+'\n'+plan['thought'],previous+user_clues(history)):
             return WorldResult(task,None,'repeated_world_plan')
         encoded = json.dumps(plan,ensure_ascii=False)
         denied = {row[1] for row in task.boundaries}
@@ -474,20 +476,22 @@ class VirtualWorld:
             for event in events:
                 step=conn.execute('SELECT step_taken,outcome FROM virtual_activity_step WHERE event_id=?',(event['id'],)).fetchone()
                 if step:event.update(dict(step))
-        from core.room_activities import intent_for_display
+        from core.room_activities import sourced_motive
         for activity in activities:
-            if intent_for_display(activity['purpose'],[])!=activity['purpose']:
+            if sourced_motive(activity['purpose'],[])!=activity['purpose']:
                 # This historical modifier needs the sources that existed at choice time.
-                prior=conn.execute("""SELECT e.*,a.source AS activity_source,a.source_digest AS activity_digest
+                eligible="""SELECT e.*,a.source AS activity_source,a.source_digest AS activity_digest
                     FROM virtual_event e JOIN virtual_activity a ON a.id=e.activity_id
                     WHERE e.origin_cid=? AND a.origin_cid=e.origin_cid AND e.created<?
-                    AND e.kind IN ('start','continue','complete')
-                    AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)""",(activity['origin_cid'],activity['created']))
+                    AND e.kind IN ('start','continue','complete')"""
+                if exists(conn,'virtual_life_quarantine'):
+                    eligible+=' AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)'
+                prior=conn.execute(eligible,(activity['origin_cid'],activity['created']))
                 evidence=[dict(e) for e in prior if VirtualWorld.source_valid(conn,e['source'],e['origin_cid'],e['source_digest'])
                           and VirtualWorld.source_valid(conn,e['activity_source'],e['origin_cid'],e['activity_digest'])]
-                activity['purpose']=intent_for_display(activity['purpose'],evidence)
+                activity['purpose']=sourced_motive(activity['purpose'],evidence)
                 activity['purpose_sources']=[e['progress'] for e in evidence
-                    if intent_for_display(activity['purpose'],[e])!=intent_for_display(activity['purpose'],[])]
+                    if sourced_motive(activity['purpose'],[e])!=sourced_motive(activity['purpose'],[])]
         interests = []
         for row in conn.execute('SELECT * FROM virtual_interest ORDER BY updated DESC LIMIT 24'):
             activity = conn.execute('SELECT * FROM virtual_activity WHERE id=?',(row['activity_id'],)).fetchone()
@@ -589,9 +593,9 @@ class VirtualWorld:
                 return None
             from core.life_continuity import transition_issue,intent_valid,save_plan,save_preference
             current=self.read(c)
-            from core.room_activities import intent_for_display
+            from core.room_activities import sourced_motive
             prior=[e for e in current['events'] if e['origin_cid']==task.cid]
-            if plan['action']=='start' and intent_for_display(plan['purpose'],prior)!=plan['purpose']:
+            if plan['action']=='start' and sourced_motive(plan['purpose'],prior)!=plan['purpose']:
                 return None
             if not intent_valid(c,task.snapshot.get('dialogue_intent'),task.cid) or transition_issue(current,plan,now):
                 return None

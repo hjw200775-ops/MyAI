@@ -122,6 +122,10 @@ class WorldTests(unittest.TestCase):
 
     def test_model_can_complete_an_activity(self):
         self.plan(share=False)
+        self.advance(30)
+        self.runtime.evaluate()
+        self.finish()
+        self.assertIn('试一个新的节奏组合',self.runtime.world.snapshot()['events'][-1]['progress'])
         self.model.transform = lambda p:{**p,'action':'complete','progress':p['step_taken']+'，旋律草稿完成并收进笔记','next_step':'','outcome':'finished'}
         self.advance(1801)
         self.runtime.evaluate()
@@ -375,14 +379,18 @@ class WorldTests(unittest.TestCase):
 
     def test_existing_activity_cannot_be_overwritten_by_second_start(self):
         self.plan(share=False)
+        self.advance(30)
+        self.runtime.evaluate()
+        self.finish()
+        before=self.runtime.world.snapshot()
         self.advance(1801)
         self.model.transform = lambda p:{**p,'action':'start','activity_id':None}
         self.runtime.evaluate()
         self.finish()
         snapshot = self.runtime.world.snapshot()
         self.assertEqual(len(snapshot['activities']),1)
-        self.assertEqual(snapshot['activities'][0]['stage'],1)
-        self.assertEqual(len(snapshot['events']),1)
+        self.assertEqual(snapshot['activities'][0]['stage'],before['activities'][0]['stage'])
+        self.assertEqual(snapshot['events'],before['events'])
 
     def test_source_edit_hides_derived_activity_and_blocks_share(self):
         self.plan(source=True)
