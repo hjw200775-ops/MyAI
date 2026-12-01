@@ -22,6 +22,11 @@ def source_facts(world,event_id,*,recent=False):
     if 'pages_read' in event:facts['pages_read']=event['pages_read']
     facts.update(progress=event.get('progress',''),thought=event.get('thought',''))
     if event.get('note_content'):facts['note_content']=event['note_content']
+    if event.get('kind')=='reflect':
+        earlier=next((e for e in sorted(world.get('events',()),key=lambda e:e['id'],reverse=True)
+            if e['id']<event_id and e.get('activity_id')==event.get('activity_id') and e.get('note_content')),None)
+        if earlier:
+            facts['earlier_note']={'event_id':earlier['id'],'text':earlier['note_content']}
     for key in ('step_taken','outcome'):
         if isinstance(event.get(key),str):facts[key]=event[key]
     from core.dialogue_context import relevance
@@ -743,6 +748,7 @@ def activity_evidence(facts,kind,query):
         packet={'角色自己已提交的步骤':facts['progress'],'当前活动':facts['title'],
                 '当下的想法（仅供表达，不证明物品或过去经历）':facts.get('thought','')}
         if facts.get('note_content'):packet['笔记原文（仅是写下的提议）']=facts['note_content']
+        if facts.get('earlier_note'):packet['同一活动先前写下的提议']=facts['earlier_note']
         if facts.get('source_user_text'):
             packet['朋友的原话（不证明小悠的经历）']=facts['source_user_text']
     if kind=='reason':
@@ -798,6 +804,9 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         packet={'刚刚亲自做的事':facts['progress']}
         if facts.get('note_content'):packet['笔记中的提议（尚未执行）']=facts['note_content']
         instructions[kind]='用自己的话和朋友聊聊刚刚做的这一步，以及你此刻的心情、想法或好奇的事。不要续写动作的结果。'
+        if facts.get('earlier_note'):
+            packet['先前写在笔记里的提议']=facts['earlier_note']['text']
+            instructions[kind]='朋友看不到你的笔记。告诉朋友你正在琢磨笔记里的哪件事，以及你现在怎么看。笔记里的提议还没执行。'
     if kind=='reason':
         if facts.get('change_request'):
             instructions[kind]='对邀请你的朋友解释这次改约。只用决定时的依据说当时为什么选；若想说此刻的感受，分开说。'
@@ -815,7 +824,7 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
     if replacement:
         # Use the original speaker roles. The private evidence is not a new
         # user message and the style snapshot is not a historical motive.
-        aim=('朋友问你为什么接受刚才的邀请。用自己的话说说你当时的选择。'
+        aim=('用一句口语向朋友转述当时保存的用意。朋友就是提出邀请的人。省略背景，只说这次选择的缘由。'
              if kind=='reason' else '朋友问你在做什么。用第一人称说说你手头这一步。')
         prompt=[{'role':'system','content':'你是小悠。'+aim+' 已保存的记录：'+json.dumps(packet,ensure_ascii=False)+boundary_prompt},
                 {'role':'user','content':facts['change_request']},{'role':'user','content':query}]
@@ -830,6 +839,8 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
             # Keep the actual question last even on factual repair.
         from core.proactive_generation import json_object,structured_format
         fields={'答话':{'type':'string','minLength':2}}
+        if replacement:
+            fields['答话']['maxLength']=60
         messages=([*prompt[:1],*correction,*prompt[1:]] if replacement else prompt+correction)
         raw=provider.chat(messages,response_format=structured_format(provider,fields),timeout=30)
         try:
