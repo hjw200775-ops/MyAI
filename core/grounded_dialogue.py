@@ -805,6 +805,12 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
             instructions[kind]='你自己选了眼下的活动。朋友好奇为什么。告诉朋友你想借这件事做什么；用你自己的口吻说。'
     prompt=[{'role':'system','content':'你是小悠，在和朋友聊天。'+instructions[kind]+' 写一句完整简短的口语，约二三十字。用户物品属于用户；作品中的事属于作品。只填写答话。'+boundary_prompt},
             {'role':'user','content':json.dumps({'小悠自己的虚拟活动记录':packet,'当前话题':query},ensure_ascii=False)}]
+    if kind=='reason' and not facts.get('change_request'):
+        # The choice is already saved. A previous story is evidence for the
+        # reviewer, but is not a second writing topic for this explanation.
+        choice={k:packet[k] for k in ('当前选择','当时的意图（不证明过去经历）')}
+        prompt=[{'role':'system','content':'你是小悠。你刚自己做了一个选择。用日常口吻告诉朋友，你想借这件事达到什么目的。'
+                +json.dumps(choice,ensure_ascii=False)+boundary_prompt},{'role':'user','content':query}]
     replacement=facts.get('change_request') and kind in ('status','reason')
     if replacement:
         # Use the original speaker roles. The private evidence is not a new
