@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "project": "ROOM-P3",
+  "acceptance_date": "2026-12-02",
+  "source": {
+    "repository": "hjw200775-ops/MyAI",
+    "branch": "codex/room-p3-life",
+    "commit": "f84fd40ffb9c7ddcafd9af3eb43f287a69f4b2d6",
+    "free_share_commit": "18ab419d19e5d3601aeae726f6a4e4623809c615",
+    "notes": "A、B 主证据及回归取自验收源码提交。B5 到桌姿势及两轮自由分享取自该较早提交的同路径实窗。"
+  },
+  "runtime": {
+    "provider": "Ollama",
+    "model": "qwen3.5:2b",
+    "quantization": "Q8_0",
+    "isolated_acceptance_profiles": true,
+    "normal_launcher_verified": true
+  },
+  "overall": {
+    "status": "fail",
+    "passed": 5,
+    "failed": 4,
+    "incomplete": 0,
+    "failed_ids": [
+      "A1",
+      "A2",
+      "B6",
+      "free_sharing"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "A1",
+      "title": "自主接续",
+      "status": "fail",
+      "runs": 2,
+      "successor_started": 1,
+      "window_seconds": 300,
+      "rounds": [
+        {
+          "round": 1,
+          "status": "pass",
+          "successor_delay_seconds": 200.73,
+          "room_state_verified": true
+        },
+        {
+          "round": 2,
+          "status": "fail",
+          "successor_delay_seconds": null,
+          "valid_rest_observed": false,
+          "last_reason": "policy_blocked"
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "title": "自主原因",
+      "status": "fail",
+      "answer_window_seconds": 120,
+      "questions_asked": 1,
+      "valid_answers": 0,
+      "rejected_drafts": 4,
+      "rounds": [
+        {
+          "round": 1,
+          "status": "fail",
+          "reason": "保存用意与实际活动对象不一致，原因答话均未通过核对"
+        },
+        {
+          "round": 2,
+          "status": "incomplete",
+          "reason": "无接续活动，未触发原因追问"
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "title": "活动状态",
+      "status": "pass",
+      "reply_seconds": 2.1
+    },
+    {
+      "id": "B2",
+      "title": "普通插话",
+      "status": "pass",
+      "reply_seconds": 2.43,
+      "seconds_after_scheduled_progress": 27.22,
+      "threshold_seconds": 60,
+      "same_activity": true
+    },
+    {
+      "id": "B3",
+      "title": "暂停",
+      "status": "pass",
+      "pause_at_seconds": 4.96,
+      "original_progress_due_at_seconds": 70.05,
+      "cursor_advanced_during_pause": false
+    },
+    {
+      "id": "B4",
+      "title": "恢复",
+      "status": "pass",
+      "seconds_from_resume_to_progress": 97.22,
+      "same_activity": true,
+      "command_acknowledgement_accepted": false
+    },
+    {
+      "id": "B5",
+      "title": "明确替换",
+      "status": "pass",
+      "replacement_seconds_approx": 0.03,
+      "old_activity_progressed_after_replacement": false,
+      "motion_verified_at_commit": "f84fd40ffb9c7ddcafd9af3eb43f287a69f4b2d6",
+      "arrival_pose_verified_at_commit": "18ab419d19e5d3601aeae726f6a4e4623809c615"
+    },
+    {
+      "id": "B6",
+      "title": "改约后状态与原因",
+      "status": "fail",
+      "answer_window_seconds": 120,
+      "questions_submitted": 2,
+      "questions_persisted": 0,
+      "valid_answers": 0,
+      "error_notice_seconds": [
+        22.29,
+        22.79
+      ],
+      "observed_runtime_status": "database_busy",
+      "specific_storage_operation_confirmed": false
+    },
+    {
+      "id": "free_sharing",
+      "title": "自由分享",
+      "status": "fail",
+      "evidence_commit": "18ab419d19e5d3601aeae726f6a4e4623809c615",
+      "rounds_required": 2,
+      "window_seconds_per_round": 600,
+      "rounds": [
+        {
+          "round": 1,
+          "seconds_from_note_open_to_first_write": 24.89,
+          "assessment_count": 3,
+          "share_intent_true_count": 3,
+          "visible_messages": 0,
+          "receipts": 0,
+          "final_state": "held",
+          "final_reason": "ungrounded_expression"
+        },
+        {
+          "round": 2,
+          "seconds_from_note_open_to_first_write": 24.91,
+          "assessment_count": 3,
+          "share_intent_true_count": 3,
+          "visible_messages": 0,
+          "receipts": 0,
+          "final_state": "held",
+          "final_reason": "delivery_deferred",
+          "valid_draft_rejected": true
+        }
+      ]
+    }
+  ],
+  "component_checks": {
+    "notebook_separation_and_completion_deduplication": "pass",
+    "frozen_cases": {
+      "passed": 10,
+      "total": 10,
+      "counts": {
+        "valid_expression": 4,
+        "invalid_expression": 4,
+        "source_flip": 2
+      }
+    },
+    "temporal_attribution": {
+      "passed": 4,
+      "total": 4
+    }
+  },
+  "regression": {
+    "evidence_commit": "f84fd40ffb9c7ddcafd9af3eb43f287a69f4b2d6",
+    "suites_passed": 11,
+    "suites_total": 11,
+    "cases_passed": 354,
+    "suites_failed": 0,
+    "suites_timed_out": 0
+  }
+}
