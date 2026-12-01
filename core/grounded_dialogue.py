@@ -407,7 +407,7 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
             # Explicitly narrated past clauses compete with a correct invitation
             # in compound answers. Give the reviewer each clause as a target.
             extra=[c for c in re.split(r'[，。；！？]',text)
-                   if re.search(r'当时|那时|那会儿|一(?:看|听|摸|想)自己|彼时',c)
+                   if re.search(r'当时|那时|那会儿|一(?:看|听|摸|想)自己|彼时|(?:刚才|先前|之前)(?:的|那|看到|见到|发现)',c)
                    and not re.search(r'如果|假如|要是|倘若',c)]
             if extra:
                 packet['须在决定时有依据的附加陈述']=extra
@@ -805,14 +805,27 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
             instructions[kind]='你自己选了眼下的活动。朋友好奇为什么。告诉朋友你想借这件事做什么；用你自己的口吻说。'
     prompt=[{'role':'system','content':'你是小悠，在和朋友聊天。'+instructions[kind]+' 写一句完整简短的口语，约二三十字。用户物品属于用户；作品中的事属于作品。只填写答话。'+boundary_prompt},
             {'role':'user','content':json.dumps({'小悠自己的虚拟活动记录':packet,'当前话题':query},ensure_ascii=False)}]
+    replacement=facts.get('change_request') and kind in ('status','reason')
+    if replacement:
+        # Use the original speaker roles. The private evidence is not a new
+        # user message and the style snapshot is not a historical motive.
+        aim=('朋友问你为什么接受刚才的邀请。用自己的话说说你当时的选择。'
+             if kind=='reason' else '朋友问你在做什么。用第一人称说说你手头这一步。')
+        prompt=[{'role':'system','content':'你是小悠。'+aim+' 已保存的记录：'+json.dumps(packet,ensure_ascii=False)+boundary_prompt},
+                {'role':'user','content':facts['change_request']},{'role':'user','content':query}]
     reason=''
     text=''
     for attempt in range(4):
         if cancelled.is_set():return '', 'cancelled'
         correction=[] if not reason else [{'role':'user','content':'核对提示（不要对朋友提及）：'+reason+'。舍弃有误的草稿，直接说自己的话。'}]
+        if replacement and reason:
+            correction=[{'role':'system','content':'上稿未通过。'+
+                ('回到这次邀请和你答应时的用意，不另找过去发生的事作理由。' if kind=='reason' else '按已记录的动作说当前进度。')}]
+            # Keep the actual question last even on factual repair.
         from core.proactive_generation import json_object,structured_format
         fields={'答话':{'type':'string','minLength':2}}
-        raw=provider.chat(prompt+correction,response_format=structured_format(provider,fields),timeout=30)
+        messages=([*prompt[:1],*correction,*prompt[1:]] if replacement else prompt+correction)
+        raw=provider.chat(messages,response_format=structured_format(provider,fields),timeout=30)
         try:
             body=json_object(raw)
             text=body.get('答话','').strip() if isinstance(body,dict) and isinstance(body.get('答话'),str) else ''

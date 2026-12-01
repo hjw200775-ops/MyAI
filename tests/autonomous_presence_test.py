@@ -90,7 +90,7 @@ class Model:
             thought=('疏密不均的节奏也许更像雨滴' if not active else '没有声音的部分也会让下一拍更有期待')
             return json.dumps(dict(action='continue' if active else 'start',activity_id=active['id'] if active else None,
                 title='构思一段雨声旋律',topic='旋律',place='虚拟房间的书桌',purpose='想试试雨声和节奏的关系',
-                progress=progress,thought=thought,step_taken=active.get('next_step','给旋律插入一段留白') if active else '试一个新的节奏组合',outcome='progressed',next_step='给旋律插入一段留白' if not active else '把旋律草稿收进笔记',done_when='旋律草稿完成并收进笔记',
+                progress=progress,thought=thought,step_taken=active.get('next_step','给旋律插入一段留白') if active else '试一个新的节奏组合',outcome='progressed',next_step='给旋律插入一段留白' if not active else '把旋律草稿收进笔记',done_when=active['done_when'] if active else '旋律草稿完成并收进笔记',
                 question='你喜欢整齐的节奏还是自由的节奏？',interest=dict(label='节奏设计',preference=.6,reason='喜欢变化的节奏'),
                 next_minutes=30,share=not self.silent),ensure_ascii=False)
         if '验证器' in messages[0]['content']:
