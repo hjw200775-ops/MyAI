@@ -420,6 +420,10 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
         source_issue=missing_action_source(text,facts)
         if room_intent=='free_share':
             prompt+=' 对照执行步骤逐项核实候选里的物品、发生的变化和观察到的结果。即使第一项动作属实，只要后半句增加未见证的事也选新增细节。朋友的话和小悠的想法都不能证实这些结果。'
+        if room_intent=='reason' and not facts.get('change_request') and not source_issue:
+            prompt=('核对自主选择的解释。选择用意只证明想做。逐项核对候选声称已经做过、看到的事情，'
+                    '执行结果没有支持的经历选新增细节。用自己的话说实际目的、现在的感受或预期收益，可以通过。'
+                    '只说对目的却编了经过，也不能通过。')
         if room_intent=='reason' and not source_issue:
             prompt+=' 判断朋友能否从完整答话中听懂至少一个实际依据。注意谁向谁发出邀请。残句、重复字段名、颠倒邀请方向都不能通过。'
         if source_issue:
@@ -818,14 +822,14 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         # The choice is already saved. A previous story is evidence for the
         # reviewer, but is not a second writing topic for this explanation.
         choice={k:packet[k] for k in ('当前选择','当时的意图（不证明过去经历）')}
-        prompt=[{'role':'system','content':'你是小悠。你刚自己做了一个选择。用日常口吻告诉朋友，你想借这件事达到什么目的。'
+        prompt=[{'role':'system','content':'请把这次的选择用意转述成一句小悠对朋友说的话。二三十字即可；用意仍是打算，不补过去做过的事。'
                 +json.dumps(choice,ensure_ascii=False)+boundary_prompt},{'role':'user','content':query}]
     replacement=facts.get('change_request') and kind in ('status','reason')
     if replacement:
         # Use the original speaker roles. The private evidence is not a new
         # user message and the style snapshot is not a historical motive.
         aim=('用一句口语向朋友转述当时保存的用意。朋友就是提出邀请的人。省略背景，只说这次选择的缘由。'
-             if kind=='reason' else '朋友问你在做什么。用第一人称说说你手头这一步。')
+             if kind=='reason' else '用第一人称转述刚刚执行的这一步。写清手头的动作，不提前说下一步。')
         prompt=[{'role':'system','content':'你是小悠。'+aim+' 已保存的记录：'+json.dumps(packet,ensure_ascii=False)+boundary_prompt},
                 {'role':'user','content':facts['change_request']},{'role':'user','content':query}]
     reason=''
@@ -839,8 +843,10 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
             # Keep the actual question last even on factual repair.
         from core.proactive_generation import json_object,structured_format
         fields={'答话':{'type':'string','minLength':2}}
-        if replacement:
-            fields['答话']['maxLength']=60
+        if replacement or kind=='reason':
+            # End on a sentence boundary naturally. A character budget can
+            # terminate a perfectly valid JSON string in the middle of speech.
+            fields['答话']['pattern']=r'^[^。！？\r\n]+[。！？]$'
         messages=([*prompt[:1],*correction,*prompt[1:]] if replacement else prompt+correction)
         raw=provider.chat(messages,response_format=structured_format(provider,fields),timeout=30)
         try:
