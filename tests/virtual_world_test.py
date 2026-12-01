@@ -70,7 +70,7 @@ class WorldTests(unittest.TestCase):
     def test_world_plan_records_concrete_activity_thought_and_interest(self):
         self.plan()
         snapshot = self.runtime.world.snapshot()
-        self.assertEqual(snapshot['activities'][0]['title'],'构思一段雨声旋律')
+        self.assertEqual(snapshot['activities'][0]['title'],'构思一段雨声旋律的活动笔记')
         self.assertEqual(snapshot['activities'][0]['stage'],1)
         self.assertIn('疏密',snapshot['events'][0]['thought'])
         self.assertEqual(snapshot['interests'][0]['label'],'节奏设计')
@@ -125,15 +125,17 @@ class WorldTests(unittest.TestCase):
         self.advance(30)
         self.runtime.evaluate()
         self.finish()
-        self.assertIn('试一个新的节奏组合',self.runtime.world.snapshot()['events'][-1]['progress'])
-        self.model.transform = lambda p:{**p,'action':'complete','progress':p['step_taken']+'，旋律草稿完成并收进笔记','next_step':'','outcome':'finished'}
+        self.assertEqual('试一个新的节奏组合',self.runtime.world.snapshot()['events'][-1]['note_content'])
+        goal=self.runtime.world.snapshot()['activities'][0]['done_when']
+        self.model.transform = lambda p:{**p,'action':'complete','done_when':goal,'progress':p['step_taken']+'，旋律草稿完成并收进笔记','next_step':'','outcome':'finished'}
         self.advance(1801)
         self.runtime.evaluate()
         self.finish()
         snapshot = self.runtime.world.snapshot()
         self.assertEqual(snapshot['activities'][0]['status'],'completed')
         # Completing the saved step does not also file the score in a notebook.
-        self.assertIn('给旋律插入一段留白',snapshot['events'][-1]['progress'])
+        self.assertEqual('给旋律插入一段留白',snapshot['events'][-1]['note_content'])
+        self.assertNotIn('给旋律插入一段留白',snapshot['events'][-1]['progress'])
         self.assertNotIn('收进',snapshot['events'][-1]['progress'])
 
     def test_interests_can_differ_from_user_and_persist(self):

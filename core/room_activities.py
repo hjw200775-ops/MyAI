@@ -90,10 +90,7 @@ def registered_note_step(snapshot, activity):
     if not last or last.get('kind')!='start' or last.get('step_taken')!='写下活动打算':
         return None
     first=activity.get('next_step','')
-    prefix='在活动笔记里为“'+activity['title']+'”记下打算：'+first+'；随后打算：'
-    if not first or not last['progress'].startswith(prefix):
-        return None  # Older notes keep the usual planner path.
-    following=last['progress'][len(prefix):]
+    following=last.get('following_proposal','')
     if not following or len(following)>100:
         return None
     return dict(action='continue',activity_id=activity['id'],title=activity['title'],
@@ -102,19 +99,22 @@ def registered_note_step(snapshot, activity):
                 thought=activity['purpose'],question='',share=False,interest=None,next_minutes=15)
 
 
-def executed_event(plan, previous):
+def executed_event(plan, previous, *, notebook=False):
     """Describe the room transition, using the saved step for existing tasks."""
     action=plan['action']
     if action=='start':
         # Activation registers this location as the active room destination.
-        if furniture(plan['title'],plan['place']):
+        if not notebook and furniture(plan['title'],plan['place']):
             step='转到'+activity_place(plan['title'],plan['place'])
             return {**plan,'step_taken':step,'progress':step+'，开始'+plan['title']+'。'}
         # No furniture executor for this choice. Opening a work entry is real;
         # its proposed physical effects are not. Keep the first intention
         # separately from the record of opening the entry.
-        return {**plan,'progress':'在活动笔记里为“'+plan['title']+'”记下打算：'+plan['step_taken']+'；随后打算：'+plan['next_step'],
-                'step_taken':'写下活动打算','next_step':plan['step_taken']}
+        return {**plan,'progress':'打开了活动笔记，登记了接下来想写的内容。',
+                'step_taken':'写下活动打算','next_step':plan['step_taken'],'done_when':'把两条提议记入活动笔记'}
+    if notebook and action in ('continue','complete'):
+        return {**plan,'step_taken':'在笔记里写下一条提议',
+                'progress':'写下了最后一条提议，完成了这份活动笔记。' if action=='complete' else '在活动笔记里写下了一条提议。'}
     if action in ('continue','complete') and previous is not None:
         step=plan['step_taken']
         # transition_issue has already checked the action against the stored

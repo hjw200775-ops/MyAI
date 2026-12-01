@@ -52,7 +52,33 @@ class DurableLife(unittest.TestCase):
         self.assertEqual(registered['next_step'],'把纸船两边折起')
         result=self.runtime.world.apply(task,registered,now+16)
         self.assertIsNotNone(result)
-        self.assertEqual(self.runtime.world.snapshot()['events'][-1]['progress'],row['next_step']+'。')
+        event=self.runtime.world.snapshot()['events'][-1]
+        self.assertEqual(event['note_content'],row['next_step'])
+        self.assertEqual(event['progress'],'在活动笔记里写下了一条提议。')
+
+    def test_note_claim_is_content_only_until_due_and_completion_is_idempotent(self):
+        claim='窗台空位已清理完毕'
+        aid=self.started(title='整理窗台角落',place='窗台旁',step_taken=claim,progress=claim,next_step='给窗台空位起名字')
+        now=self.wall.timestamp()
+        from core.room_activities import registered_note_step
+        task=self.task()
+        event=task.snapshot['events'][-1]
+        first=registered_note_step(task.snapshot,task.snapshot['activities'][0])
+        self.assertNotIn(claim,event['progress'])
+        self.assertIsNone(self.runtime.world.apply(task,first,now+1))
+        self.assertIsNotNone(self.runtime.world.apply(task,first,now+16))
+        self.assertIsNone(self.runtime.world.apply(task,first,now+17))
+        second=self.task()
+        finish=plan(action='complete',activity_id=aid,step_taken='给窗台空位起名字',progress='给窗台空位起名字',
+                    done_when='把两条提议记入活动笔记',next_step='',outcome='finished')
+        self.assertIsNone(self.runtime.world.apply(second,finish,now+18))
+        self.assertIsNotNone(self.runtime.world.apply(second,finish,now+150))
+        self.assertIsNone(self.runtime.world.apply(second,finish,now+151))
+        snap=self.runtime.world.snapshot()
+        self.assertEqual(snap['activities'][0]['status'],'completed')
+        self.assertEqual([e['note_content'] for e in snap['events'] if 'note_content' in e],[claim,'给窗台空位起名字'])
+        self.assertEqual([e['progress'] for e in snap['events'] if e['kind']=='complete'],['写下了最后一条提议，完成了这份活动笔记。'])
+        self.assertTrue(all(claim not in e['progress'] for e in snap['events']))
 
     def test_purchase_modifier_cannot_be_committed_as_an_unsupported_purpose(self):
         self.assertIsNone(self.apply(plan(purpose='用刚买的布料做个小口袋')))

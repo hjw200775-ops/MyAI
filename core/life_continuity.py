@@ -4,6 +4,9 @@ from core.expression_quality import clean, repeats
 
 def initialize(c):
     c.executescript('''
+        CREATE TABLE IF NOT EXISTS virtual_note_text (
+            event_id INTEGER PRIMARY KEY REFERENCES virtual_event(id) ON DELETE CASCADE,
+            content TEXT NOT NULL, following TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS virtual_activity_plan (
             activity_id INTEGER PRIMARY KEY REFERENCES virtual_activity(id) ON DELETE CASCADE,
             next_step TEXT NOT NULL, done_when TEXT NOT NULL,

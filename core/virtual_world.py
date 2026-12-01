@@ -354,7 +354,7 @@ def generate_plan(task, history, now):
         if separate_choice and plan['action'] not in ('rest','abandon') and not (task.snapshot.get('_stage_new_activity') and plan['action']=='start'):
             try:
                 from core.room_activities import executed_event
-                proposed_event=executed_event(plan,active or next((a for a in task.snapshot.get('activities',()) if a['id']==plan['activity_id']),None))
+                proposed_event=executed_event(plan,active or next((a for a in task.snapshot.get('activities',()) if a['id']==plan['activity_id']),None),notebook=bool(active and active.get('notebook')))
                 choice=task.provider.chat([{'role':'system','content':'你是小悠。刚才的活动记录已核实。决定此刻自己想不想把其中的细节拿去和朋友聊。可以想聊，也可以留在心里。这是一次自由分享意愿选择，已经约定的反馈由应用另行处理。只决定这一次。'},
                     {'role':'user','content':json.dumps({'活动':plan['title'],'刚刚发生':proposed_event['progress'],'自己的想法':plan['thought'],'想问的事':plan['question'],'对方提过':user_clues(history),'边界':task.boundaries},ensure_ascii=False)}],
                     response_format=structured_format(task.provider,{'想聊':{'type':'boolean'}}),timeout=15)
@@ -471,11 +471,38 @@ class VirtualWorld:
                         if message and command(message[0])=='draw':
                             activity['change_request']=message[0]
                     activity['previous_event'] = previous['id']
-                    activity['previous_result'] = previous['title']+'：'+previous['progress']
+                    prior_result=previous['progress']
+                    if previous['kind']=='complete' and exists(conn,'virtual_activity_step') and conn.execute(
+                            """SELECT 1 FROM virtual_activity_step s JOIN virtual_event e ON e.id=s.event_id
+                               WHERE e.activity_id=? AND s.step_taken='写下活动打算'""",(previous['activity_id'],)).fetchone():
+                        prior_result='上项活动笔记结束。'
+                    activity['previous_result'] = previous['title']+'：'+prior_result
         if exists(conn,'virtual_activity_step'):
             for event in events:
                 step=conn.execute('SELECT step_taken,outcome FROM virtual_activity_step WHERE event_id=?',(event['id'],)).fetchone()
                 if step:event.update(dict(step))
+        if exists(conn,'virtual_activity_step'):
+            has_notes=exists(conn,'virtual_note_text')
+            for activity in activities:
+                opening=conn.execute("""SELECT e.id FROM virtual_event e JOIN virtual_activity_step s ON s.event_id=e.id
+                    WHERE e.activity_id=? AND e.kind='start' AND s.step_taken='写下活动打算'""",(activity['id'],)).fetchone()
+                if not opening:
+                    continue
+                activity['notebook']=True
+                for event in events:
+                    if event['activity_id']!=activity['id']:
+                        continue
+                    note=conn.execute('SELECT content,following FROM virtual_note_text WHERE event_id=?',(event['id'],)).fetchone() if has_notes else None
+                    if note:
+                        if event['kind']=='start':
+                            event['following_proposal']=note['following']
+                        else:
+                            event['note_content']=note['content']
+                    elif event['kind']=='start':
+                        event['following_proposal']=event['progress'].partition('；随后打算：')[2]
+                        event['progress']='打开了活动笔记，登记了接下来想写的内容。'
+                    elif event['kind'] in ('continue','complete'):
+                        event.update(progress='旧笔记中登记过一项提议，实际操作未获确认。',step_taken='',thought='',question='')
         from core.room_activities import sourced_motive
         for activity in activities:
             if sourced_motive(activity['purpose'],[])!=activity['purpose']:
@@ -483,7 +510,9 @@ class VirtualWorld:
                 eligible="""SELECT e.*,a.source AS activity_source,a.source_digest AS activity_digest
                     FROM virtual_event e JOIN virtual_activity a ON a.id=e.activity_id
                     WHERE e.origin_cid=? AND a.origin_cid=e.origin_cid AND e.created<?
-                    AND e.kind IN ('start','continue','complete')"""
+                    AND e.kind IN ('start','continue','complete')
+                    AND NOT EXISTS(SELECT 1 FROM virtual_event n JOIN virtual_activity_step ns ON ns.event_id=n.id
+                        WHERE n.activity_id=e.activity_id AND ns.step_taken='写下活动打算')"""
                 if exists(conn,'virtual_life_quarantine'):
                     eligible+=' AND NOT EXISTS(SELECT 1 FROM virtual_life_quarantine q WHERE q.activity_id=a.id)'
                 prior=conn.execute(eligible,(activity['origin_cid'],activity['created']))
@@ -616,9 +645,19 @@ class VirtualWorld:
                 plan = {**plan, 'next_minutes': min(3, plan['next_minutes'])}
             world_interval=plan['next_minutes']
             from core.room_activities import furniture
+            note_opening=None
+            note_content=None
+            notebook=next((a for a in current['activities'] if a['id']==aid and a.get('notebook')),None)
+            if notebook and plan['action'] in ('continue','complete'):
+                if (row['status']!='active' or now<row['due'] or task.cid!=row['origin_cid']
+                        or plan.get('step_taken')!=notebook['next_step']
+                        or (plan['action']=='complete' and row['stage']<2)):
+                    return None
+                note_content=notebook['next_step']
             if plan['action']=='start' and not is_goal and plan.get('step_taken') and not furniture(plan['title'],plan['place']):
                 # Registering a private work note leaves its first step outstanding.
-                plan={**plan,'next_minutes':0.25}
+                note_opening=(plan['step_taken'],plan['next_step'])
+                plan={**plan,'next_minutes':0.25,'title':plan['title']+'的活动笔记'}
             elif row is not None and plan['action']=='continue' and c.execute(
                     """SELECT 1 FROM virtual_event e JOIN virtual_activity_step s ON s.event_id=e.id
                        WHERE e.activity_id=? AND e.kind='start' AND s.step_taken='写下活动打算'""",(aid,)).fetchone():
@@ -659,7 +698,7 @@ class VirtualWorld:
                 # Project the transition that this transaction actually made.
                 # A model's proposed result cannot establish a second action.
                 from core.room_activities import executed_event
-                plan=executed_event(plan,row)
+                plan=executed_event(plan,row,notebook=bool(notebook or note_opening))
             from core.event_novelty import already_shared
             share=plan['share'] and plan['action']!='rest' and not already_shared(c,plan['progress'],now,activity=aid,goal=plan.get('done_when') if plan['action']=='complete' else None)
             from core.activity_arrangements import arrangement
@@ -675,6 +714,9 @@ class VirtualWorld:
             if share_error:
                 from core.life_recovery import note
                 note(c,now,share_error,aid)
+            if note_opening or note_content is not None:
+                content,following=note_opening or (note_content,plan['next_step'])
+                c.execute('INSERT INTO virtual_note_text VALUES(?,?,?)',(event,content,following))
             save_plan(c,aid,event,plan)
             save_preference(c,plan['interest'],aid,event,plan,now)
             c.execute("UPDATE virtual_world_state SET revision=revision+1,updated=?,next_due=?,last_error='' WHERE id=1",

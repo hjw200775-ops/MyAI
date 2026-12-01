@@ -342,6 +342,10 @@ class ChatController:
         if activity:
             title = ('暂歇 · ' if activity.get('phase')=='waiting' else '正在 · ') + activity['title']
             event = next((e for e in reversed(snap['events']) if e['activity_id']==activity['id']), None)
+            if event and activity.get('notebook'):
+                detail=('笔记内容：'+event['note_content'] if event.get('note_content') else
+                        '准备写入：'+activity.get('next_step',''))
+                return '\n'.join(filter(None,(title,event['progress'],detail,event['thought'])))
             return '\n'.join(filter(None,(title,event['progress'],event['thought']))) if event else title
         latest = snap['events'][-1] if snap['events'] else None
         if latest and latest['kind']=='complete':

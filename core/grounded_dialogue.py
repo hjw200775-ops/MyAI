@@ -21,6 +21,7 @@ def source_facts(world,event_id,*,recent=False):
     facts['event_kind'] = event.get('kind','')
     if 'pages_read' in event:facts['pages_read']=event['pages_read']
     facts.update(progress=event.get('progress',''),thought=event.get('thought',''))
+    if event.get('note_content'):facts['note_content']=event['note_content']
     for key in ('step_taken','outcome'):
         if isinstance(event.get(key),str):facts[key]=event[key]
     from core.dialogue_context import relevance
@@ -382,6 +383,7 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
             '判断 candidate 是否基于这些记录接话，允许新的看法、理由和未来打算。'
             '不能新增记录没有的已发生物品、动作、数量、购买、回忆或习惯，不能把打算当作做完。'
             '上句对话只解释问句指向的想法，不能证明经历。无新增既成事实则是否支持 true，否则 false。')
+    extra=[]
     if room_intent:
         # Direct questions select their subject from the active event. The record
         # of a motive is evidence for wanting something, never for achieving it.
@@ -396,6 +398,20 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
         packet={'活动记录':evidence,'朋友的话':query,'候选答话':text}
         if room_intent=='reason' and facts.get('change_request'):
             prompt+=' 此次改约起因已经确定为朋友的邀请。事实比对要说明答话把哪件事作为起因。答话若把其他过去事件当作起因，或只描述当前动作，用“答非所问或理由不符”。'
+        if room_intent=='reason' and facts.get('change_request'):
+            prompt=('核对这句改约答话。朋友的邀请本身就是充分理由。愿意试试、现在的感受和事后理解均可新说。'
+                    '逐句区分：答话有没有把另一个过去的事件或当时的状态说成起因？'
+                    '事实比对写出附加原因和决定时的证据；只说此刻的感受，写“当前感受”。'
+                    '没有额外历史起因，或所有过去起因都有证据，选符合记录。无依据的过去起因选证据不足。')
+        if room_intent=='reason' and facts.get('change_request'):
+            # Explicitly narrated past clauses compete with a correct invitation
+            # in compound answers. Give the reviewer each clause as a target.
+            extra=[c for c in re.split(r'[，。；！？]',text)
+                   if re.search(r'当时|那时|那会儿|一(?:看|听|摸|想)自己|彼时',c)
+                   and not re.search(r'如果|假如|要是|倘若',c)]
+            if extra:
+                packet['须在决定时有依据的附加陈述']=extra
+                prompt+=' 单看列出的附加陈述：前项执行结果或选择依据明说了这件事吗？没有就选证据不足；不能从受邀本身推断。'
         source_issue=missing_action_source(text,facts)
         if room_intent=='free_share':
             prompt+=' 对照执行步骤逐项核实候选里的物品、发生的变化和观察到的结果。即使第一项动作属实，只要后半句增加未见证的事也选新增细节。朋友的话和小悠的想法都不能证实这些结果。'
@@ -420,7 +436,22 @@ def review(provider,text,facts,cancelled,*,require_progress=False,query='',propo
     if room_intent:
         if not isinstance(proof,dict) or set(proof)!={'事实比对','核对结果'} or not isinstance(proof['事实比对'],str) or not proof['事实比对'].strip():return False
         verdict=proof['核对结果']
-        if verdict=='符合记录' and not source_issue:return True
+        if verdict=='符合记录' and not source_issue:
+            if extra:
+                # Reuse the factual-clause check with the evidence available at
+                # choice time. Later feelings and the answer itself are excluded.
+                records=[evidence[k] for k in ('朋友当时的邀请','当时的意图（不证明过去经历）','前项执行结果') if evidence.get(k)]
+                source='。'.join(records)
+                for clause in extra:
+                    match=provider.chat([{'role':'system','content':'为这句过去陈述找直接证据。从决定时的记录逐字摘出能证明它的短语。只有话题相近或只能猜测，原文填空。'},
+                        {'role':'user','content':json.dumps({'决定时的记录':source,'要证明的陈述':clause},ensure_ascii=False)}],
+                        response_format=structured_format(provider,{'原文':{'type':'string'}}),timeout=15,**sampling)
+                    citation=json_object(match)
+                    quote=citation.get('原文') if isinstance(citation,dict) else ''
+                    if cancelled.is_set() or not isinstance(quote,str) or len(quote.strip())<2 or not any(quote.strip() in record for record in records):
+                        if issues is not None:issues.append('决定时的记录不能支持这段过去原因：'+clause+'。当时依据：'+source)
+                        return False
+            return True
         if issues is not None and isinstance(verdict,str):
             issues.append((source_issue or verdict)+'：'+proof['事实比对']+'。待改原话「'+text[:80]+'」。有效记录为'+json.dumps(evidence,ensure_ascii=False))
         return False
@@ -711,6 +742,7 @@ def activity_evidence(facts,kind,query):
     if kind=='free_share':
         packet={'角色自己已提交的步骤':facts['progress'],'当前活动':facts['title'],
                 '当下的想法（仅供表达，不证明物品或过去经历）':facts.get('thought','')}
+        if facts.get('note_content'):packet['笔记原文（仅是写下的提议）']=facts['note_content']
         if facts.get('source_user_text'):
             packet['朋友的原话（不证明小悠的经历）']=facts['source_user_text']
     if kind=='reason':
@@ -764,10 +796,11 @@ def activity_answer(provider,facts,query,kind,previous,cancelled,boundary_prompt
         # An opt-in already exists. The event alone grounds the new message;
         # the reviewer still has both parties' sources for independent attribution.
         packet={'刚刚亲自做的事':facts['progress']}
+        if facts.get('note_content'):packet['笔记中的提议（尚未执行）']=facts['note_content']
         instructions[kind]='用自己的话和朋友聊聊刚刚做的这一步，以及你此刻的心情、想法或好奇的事。不要续写动作的结果。'
     if kind=='reason':
         if facts.get('change_request'):
-            instructions[kind]='朋友刚刚邀请你换活动，你接受了。现在你在对这位朋友说话。用自己的口吻告诉对方，你为什么换到眼下这件事。'
+            instructions[kind]='对邀请你的朋友解释这次改约。只用决定时的依据说当时为什么选；若想说此刻的感受，分开说。'
         else:
             instructions[kind]='你自己选了眼下的活动。朋友好奇为什么。告诉朋友你想借这件事做什么；用你自己的口吻说。'
     prompt=[{'role':'system','content':'你是小悠，在和朋友聊天。'+instructions[kind]+' 写一句完整简短的口语，约二三十字。用户物品属于用户；作品中的事属于作品。只填写答话。'+boundary_prompt},
